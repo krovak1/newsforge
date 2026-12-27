@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_podklad" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/w_foto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" android:visibility="gone" />
+    <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/app_name" />
+    <FrameLayout android:id="@+id/w_misto" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingTop="50dp" android:paddingBottom="36dp">
+        <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" android:listSelector="@android:color/transparent" android:cacheColorHint="@android:color/transparent" />
+    </FrameLayout>
+    <LinearLayout android:id="@+id/w_clock" android:layout_width="wrap_content" android:layout_height="60dp" android:layout_marginStart="14dp" android:baselineAligned="true" android:orientation="horizontal" android:visibility="gone">
+        <TextClock android:id="@+id/w_cas" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="-4dp" android:format24Hour="H:mm" android:format12Hour="h:mm" android:includeFontPadding="false" android:textColor="#FFFFFFFF" android:textSize="48dp" android:shadowColor="#80000000" android:shadowDx="1" android:shadowDy="2" android:shadowRadius="4" />
+        <TextClock android:id="@+id/w_den" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:format24Hour="EEE d. MMM" android:format12Hour="EEE d. MMM" android:includeFontPadding="false" android:textColor="#FFFFFFFF" android:textSize="18dp" android:shadowColor="#80000000" android:shadowDx="1" android:shadowDy="2" android:shadowRadius="4" />
+    </LinearLayout>
+    <ImageView android:id="@+id/w_vpravo_nahore" android:layout_width="48dp" android:layout_height="44dp" android:layout_gravity="top|end" android:contentDescription="Načíst nové" android:visibility="gone" />
+    <ImageView android:id="@+id/w_vedle" android:layout_width="48dp" android:layout_height="44dp" android:layout_gravity="bottom|end" android:layout_marginEnd="46dp" android:contentDescription="Předchozí zpráva" android:visibility="gone" />
+    <ImageView android:id="@+id/w_vpravo_dole" android:layout_width="48dp" android:layout_height="44dp" android:layout_gravity="bottom|end" android:contentDescription="Načíst nové" android:visibility="gone" />
+</FrameLayout>

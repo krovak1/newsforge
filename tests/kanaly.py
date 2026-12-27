@@ -1,6 +1,6 @@
 """Vymyšlené kanály ve tvarech, které skutečné weby používají, a výroba souboru priklady.json společného s verzí pro Android.
 
-    python tests/kanaly.py      přepíše tests/priklady.json podle současného jádra (pak ho zkopírujte i do newsforge-android/app/src/test/resources)
+    python tests/kanaly.py      přepíše tests/priklady.json podle současného jádra (i ten pro Android)
 """
 import json
 import os
@@ -179,5 +179,7 @@ def build():
 
 
 if __name__ == "__main__":
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "priklady.json"), "w", encoding="utf-8") as f:
-        json.dump(build(), f, ensure_ascii=False, indent=1)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for name in ("priklady.json", "../android/app/src/test/resources/priklady.json"):
+        with open(os.path.join(here, name), "w", encoding="utf-8") as f:
+            json.dump(build(), f, ensure_ascii=False, indent=1)

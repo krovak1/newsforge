@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:minWidth="110dp" android:minHeight="40dp" android:minResizeWidth="110dp" android:minResizeHeight="40dp"
+    android:targetCellWidth="2" android:targetCellHeight="1" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget_platno" android:previewImage="@drawable/nahled_w_mini" android:description="@string/w_mini_popis"
+    android:configure="cz.marek.newsforge.WidgetConfig" android:widgetFeatures="reconfigurable|configuration_optional" android:updatePeriodMillis="3600000" tools:targetApi="31" />

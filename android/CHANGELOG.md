@@ -1,0 +1,33 @@
+# Změny
+
+## 1.2.0 – 27. 12. 2026
+
+- Oprava: změna mapy a podkladu radaru se projeví i na widgetu na ploše
+- Widget radaru: podklad (tmavý, světlý, sklo, barvy motivu) mění každou mapu, výška pohledu od celého radaru po město, srážky v pohybu nebo jen aktuální snímek
+- Šest nových widgetů: pět sportovních a Počasí podrobně
+- Vydání jedním skriptem vse.sh s trvalým podpisovým klíčem, nové verze půjdou nainstalovat přes staré
+- Oprava: neviditelné ikony stavového řádku na světlém pozadí
+- Nová karta Sport s výběrem odvětví (fotbal, hokej, tenis, motorsport, zimní sporty a další), nové zdroje Hokej.cz a Sportnet
+- Počasí: vítr s nárazy a směrem, pravděpodobnost srážek po hodinách i dnech, východ a západ slunce, fáze měsíce, úplněk a nov
+- Počasí: kvalita ovzduší, UV index, pyl a odhad biozátěže
+- Upozornění na mlhu, ledovku a sněžení v příštích 24 hodinách, každé jde vypnout
+- Nastavení má sekci Aktualizace: jak často načítat zprávy a předpověď
+
+## 1.1.0 – 27. 12. 2026
+
+- Počasí a místní zprávy podle polohy telefonu (GPS), nebo podle vybraného místa
+- Oprava widgetů: obsah se už nemačká ani neroztahuje, opravené překryvy a uříznuté názvy ve všech velikostech
+- Oprava: vzhled (velké karty, karty, řádky, kompaktní) funguje na všech kartách včetně Počasí, Zdrojů a Kdo o tom píše; každá karta si pamatuje svůj a jde ho použít všude
+- Zprávy z okolí: podle vaší obce a okruhu 10 až 60 km, řada na Domů a kategorie Okolí; 19 dalších krajských zdrojů, zdroje vašeho kraje se zapnou samy
+- Radar má čtyři podklady: barevnou mapu, letecké snímky, šedý a tmavý
+- Karta Počasí jde upravit jako Domů: části zapnout, vypnout a přerovnat
+
+## 1.0.1 – 27. 12. 2026
+
+- Další technické weby: MobilMania, Cnews, Chip, mobilenet.cz, SMARTmania, fDrive; vypnuté čekají ve Zdrojích Mobilizujeme.cz a Jablíčkář
+
+## 1.0.0 – 27. 12. 2026
+
+- První vydání: zprávy z 64 českých a slovenských zdrojů, hvězdičky zdrojů, karta Počasí s radarem a výstrahami
+- 16 widgetů pro počasí, radar a zprávy, každý s pěti podklady
+- Společná data s počítačem přes OneDrive nebo pCloud

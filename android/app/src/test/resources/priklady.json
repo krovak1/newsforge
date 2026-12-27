@@ -1,0 +1,6405 @@
+{
+ "now": 1798372800000,
+ "feeds": [
+  {
+   "name": "rss s enclosure a CDATA",
+   "src": {
+    "id": "a",
+    "lang": "cs"
+   },
+   "feed": {},
+   "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><rss version=\"2.0\"><channel><title>Web</title><image><url>https://x.cz/logo.png</url></image>\n<item><title><![CDATA[Řeka opadla, most je <b>otevřený</b>]]></title><description><![CDATA[<p>Most u&nbsp;mlýna je znovu otevřený.</p><img src=\"https://x.cz/1.gif\" width=\"1\">]]></description>\n<link>https://www.X.cz/clanek/domaci/most-1?utm_source=rss&amp;id=5#top</link><pubDate>Sun, 27 Dec 2026 07:00:00 GMT</pubDate><category domain=\"https://x.cz/5\">Domácí</category>\n<enclosure url=\"http://img.x.cz/a.jpg?w=360\" type=\"image/webp\"></enclosure></item></channel></rss>",
+   "out": [
+    {
+     "i": "f17a756eba7a7c7f",
+     "t": "Řeka opadla, most je otevřený",
+     "l": "https://www.x.cz/clanek/domaci/most-1?id=5",
+     "d": "Most u mlýna je znovu otevřený.",
+     "m": "https://img.x.cz/a.jpg?w=360",
+     "c": 1798354800000,
+     "s": "a",
+     "k": "cesko",
+     "g": "cs"
+    }
+   ]
+  },
+  {
+   "name": "szn rozšíření, sekce",
+   "src": {
+    "id": "a",
+    "lang": "cs"
+   },
+   "feed": {},
+   "xml": "<rss xmlns:szn=\"https://www.seznam.cz\"><channel><item><title>Závody lodí vyhrál domácí tým</title><link>https://s.cz/clanek/sport-zavody-lodi-22</link>\n<description>Popis &amp;amp; víc.</description><pubDate>Sat, 26 Dec 2026 16:25:05 +0100</pubDate><szn:image><szn:url>https://d.cz/i.jpeg?fl=res,1200,,3|jpg</szn:url><szn:title>t</szn:title></szn:image>\n<szn:sections><value>Právě se děje</value><value>Hokej</value></szn:sections></item></channel></rss>",
+   "out": [
+    {
+     "i": "157f02a5425ee2f5",
+     "t": "Závody lodí vyhrál domácí tým",
+     "l": "https://s.cz/clanek/sport-zavody-lodi-22",
+     "d": "Popis & víc.",
+     "m": "https://d.cz/i.jpeg?fl=res,1200,,3|jpg",
+     "c": 1798298705000,
+     "s": "a",
+     "k": "sport",
+     "g": "cs"
+    }
+   ]
+  },
+  {
+   "name": "atom",
+   "src": {
+    "id": "a",
+    "lang": "cs"
+   },
+   "feed": {},
+   "xml": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>T</title><entry><title type=\"html\">V Alpách sněží</title><link rel=\"alternate\" href=\"https://t.cz/zahranici/a-1\"/>\n<link rel=\"enclosure\" type=\"image/jpeg\" href=\"https://t.cz/i.jpg\"/><updated>2026-12-27T14:05:00+01:00</updated><published>2026-12-27T10:05:00+01:00</published><summary>Hodně.</summary>\n<category term=\"Zpravodajství\"/></entry></feed>",
+   "out": [
+    {
+     "i": "7eb53a5d7a611469",
+     "t": "V Alpách sněží",
+     "l": "https://t.cz/zahranici/a-1",
+     "d": "Hodně.",
+     "m": "https://t.cz/i.jpg",
+     "c": 1798362300000,
+     "s": "a",
+     "k": "svet",
+     "g": "cs"
+    }
+   ]
+  },
+  {
+   "name": "obrázek v popisu, bez pásma",
+   "src": {
+    "id": "b",
+    "lang": "sk"
+   },
+   "feed": {},
+   "xml": "<rss><channel><item><title>Nový most v Žiline</title><link>https://n.sk/clanok/9</link><pubDate>Sun, 27 Dec 2026 11:54:00</pubDate>\n<description>&lt;img src=&quot;//n.sk/o.jpg&quot; width=&quot;300&quot;&gt; Most stojí.</description></item></channel></rss>",
+   "out": [
+    {
+     "i": "6a5d0bdd4c59208b",
+     "t": "Nový most v Žiline",
+     "l": "https://n.sk/clanok/9",
+     "d": "Most stojí.",
+     "m": "https://n.sk/o.jpg",
+     "c": 1798368840000,
+     "s": "b",
+     "k": "slovensko",
+     "g": "sk"
+    }
+   ]
+  },
+  {
+   "name": "image:image a dvouciferný rok",
+   "src": {
+    "id": "b",
+    "lang": "sk"
+   },
+   "feed": {},
+   "xml": "<rss><channel><item><title>Veda v škole</title><link>https://d.sk/1/veda/</link><category><![CDATA[Zo Slovenska]]></category><pubDate>Fri, 25 Dec 26 23:00:00 +0000</pubDate>\n<image:image><image:url><![CDATA[ https://d.sk/f.jpg?w=450&h=300 ]]></image:url><image:title></image:title><image:link>https://d.sk/1/</image:link></image:image></item></channel></rss>",
+   "out": [
+    {
+     "i": "2b2d825d903f1b40",
+     "t": "Veda v škole",
+     "l": "https://d.sk/1/veda/",
+     "d": "",
+     "m": "https://d.sk/f.jpg?w=450&h=300",
+     "c": 1798239600000,
+     "s": "b",
+     "k": "slovensko",
+     "g": "sk"
+    }
+   ]
+  },
+  {
+   "name": "chatr:image, dlouhý obsah",
+   "src": {
+    "id": "b",
+    "lang": "sk"
+   },
+   "feed": {},
+   "xml": "<rss><channel><item><title>Výstava hračiek</title><link>https://s.sk/v</link><category>Titulka</category><category>Kultúra</category>\n<content:encoded><![CDATA[<p>Prvý odsek.</p><title>nie</title><link>nie</link>]]></content:encoded><chatr:image src='https://s.sk/i-538x303.png' original='https://s.sk/i.png'></chatr:image></item></channel></rss>",
+   "out": [
+    {
+     "i": "f29ab02c10b4cd4d",
+     "t": "Výstava hračiek",
+     "l": "https://s.sk/v",
+     "d": "Prvý odsek. nie nie",
+     "m": "https://s.sk/i-538x303.png",
+     "c": 1798372800000,
+     "s": "b",
+     "k": "kultura",
+     "g": "sk"
+    }
+   ]
+  },
+  {
+   "name": "media:content, víc velikostí",
+   "src": {
+    "id": "a",
+    "lang": "cs"
+   },
+   "feed": {
+    "cat": "ekonomika"
+   },
+   "xml": "<rss><channel><item><title>Mouka zlevnila</title><link>https://h.cz/c1-1</link><dc:date>2026-12-26T20:12:00+01:00</dc:date>\n<media:content url=\"https://h.cz/m.jpg\" medium=\"image\" width=\"200\"/><media:content url=\"https://h.cz/v.jpg\" medium=\"image\" width=\"900\"/><media:content url=\"https://h.cz/v.mp4\" type=\"video/mp4\" width=\"1900\"/></item></channel></rss>",
+   "out": [
+    {
+     "i": "94b293457257da45",
+     "t": "Mouka zlevnila",
+     "l": "https://h.cz/c1-1",
+     "d": "",
+     "m": "https://h.cz/v.jpg",
+     "c": 1798312320000,
+     "s": "a",
+     "k": "ekonomika",
+     "g": "cs"
+    }
+   ]
+  },
+  {
+   "name": "rozbité XML: holé &, neuzavřená značka",
+   "src": {
+    "id": "a",
+    "lang": "cs"
+   },
+   "feed": {},
+   "xml": "<rss><channel><item><title>Kafe & čaj</title><link>https://r.cz/a?x=1&y=2</link><description>a<br>b</description><pubDate>nesmysl</pubDate></item>\n<item><title></title><link>https://r.cz/b</link></item><item><title>Bez odkazu</title></item><item><title>Cizí odkaz</title><link>javascript:alert(1)</link></item></channel></rss>",
+   "out": [
+    {
+     "i": "c55f9ffbaa9990d1",
+     "t": "Kafe & čaj",
+     "l": "https://r.cz/a?x=1&y=2",
+     "d": "a",
+     "m": "",
+     "c": 1798372800000,
+     "s": "a",
+     "k": "cesko",
+     "g": "cs"
+    }
+   ]
+  },
+  {
+   "name": "rdf a kategorie jedním písmenem",
+   "src": {
+    "id": "a",
+    "lang": "cs",
+    "map": {
+     "e": "ekonomika"
+    }
+   },
+   "feed": {},
+   "xml": "<rdf:RDF><channel rdf:about=\"x\"><items/></channel><item rdf:about=\"z\"><title>Trhy rostou</title><link>https://c.cz/zpravy/1</link>\n<category>e</category><dc:date>2026-12-27T02:36:48Z</dc:date></item></rdf:RDF>",
+   "out": [
+    {
+     "i": "0192d428fe85b095",
+     "t": "Trhy rostou",
+     "l": "https://c.cz/zpravy/1",
+     "d": "",
+     "m": "",
+     "c": 1798339008000,
+     "s": "a",
+     "k": "ekonomika",
+     "g": "cs"
+    }
+   ]
+  },
+  {
+   "name": "entita se nenačítá",
+   "src": {
+    "id": "a",
+    "lang": "cs"
+   },
+   "feed": {},
+   "xml": "<!DOCTYPE rss [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><rss><channel><item><title>A &x; B</title><link>https://e.cz/magazin/1</link></item></channel></rss>",
+   "out": [
+    {
+     "i": "6f7a40a7ab36b427",
+     "t": "A &x; B",
+     "l": "https://e.cz/magazin/1",
+     "d": "",
+     "m": "",
+     "c": 1798372800000,
+     "s": "a",
+     "k": "magazin",
+     "g": "cs"
+    }
+   ]
+  }
+ ],
+ "dates": [
+  [
+   "Sun, 27 Dec 2026 07:00:00 GMT",
+   1798354800000
+  ],
+  [
+   "Sat, 26 Dec 2026 16:25:05 +0100",
+   1798298705000
+  ],
+  [
+   "27 Dec 26 1:02 +0000",
+   1798333320000
+  ],
+  [
+   "2026-12-27T14:05:00+01:00",
+   1798376700000
+  ],
+  [
+   "2026-12-27T02:36:48Z",
+   1798339008000
+  ],
+  [
+   "2026-12-27T02:36:48.123-0530",
+   1798358808000
+  ],
+  [
+   "Mon, 15 Jun 2026 10:00:00",
+   1781510400000
+  ],
+  [
+   "2026-03-29T01:59:00",
+   1774745940000
+  ],
+  [
+   "2026-03-29T03:00:00",
+   1774746000000
+  ],
+  [
+   "2026-10-25T03:00:00",
+   1792893600000
+  ],
+  [
+   "2026-12-27",
+   1798326000000
+  ],
+  [
+   "Tue, 15 Jun 2026 10:00:00 CEST",
+   1781510400000
+  ],
+  [
+   "Mon, 32 Dec 2026 10:00:00 GMT",
+   0
+  ],
+  [
+   "now",
+   0
+  ],
+  [
+   "",
+   0
+  ]
+ ],
+ "links": [
+  [
+   "https://www.A.cz/Clanek/1?utm_source=rss&id=7&utm_medium=x#komentare",
+   "https://www.a.cz/Clanek/1?id=7",
+   "b4f9482ab4b10ce9"
+  ],
+  [
+   "HTTP://b.cz/x",
+   "http://b.cz/x",
+   "33860d1f2bb1b347"
+  ],
+  [
+   "https://c.cz/?rss=1",
+   "https://c.cz/",
+   "68207e1be0702ff7"
+  ],
+  [
+   " https://d.cz/a?b=c&d ",
+   "https://d.cz/a?b=c&d",
+   "e016017fffad03a3"
+  ]
+ ],
+ "tokens": [
+  [
+   "Sníh zasypal Vysočinu, silničáři vyjeli se všemi sypači",
+   [
+    "snih",
+    "zasyp",
+    "vysoc",
+    "silni",
+    "vyje",
+    "vsem",
+    "sypa"
+   ]
+  ],
+  [
+   "Vysočinu zasypal sníh, sypače vyjely v noci",
+   [
+    "vysoc",
+    "zasyp",
+    "snih",
+    "sypa",
+    "vyje",
+    "noci"
+   ]
+  ],
+  [
+   "Divadlo otevřelo po opravě",
+   [
+    "divad",
+    "otevr",
+    "opra"
+   ]
+  ],
+  [
+   "Hokejisté otočili zápas z 0:3 a mají postup",
+   [
+    "hokej",
+    "otoci",
+    "zapa",
+    "post"
+   ]
+  ],
+  [
+   "Hokejisté otočili zápas ze stavu 0:3 a slaví",
+   [
+    "hokej",
+    "otoci",
+    "zapa",
+    "stav",
+    "slav"
+   ]
+  ],
+  [
+   "Pekaři zdražovat nechtějí",
+   [
+    "peka",
+    "zdraz",
+    "necht"
+   ]
+  ],
+  [
+   "Vlaky přepravily rekordní počet lidí",
+   [
+    "vlak",
+    "prepr",
+    "rekor",
+    "poce"
+   ]
+  ],
+  [
+   "Muzeum hledá pamětníky tramvaje",
+   [
+    "muze",
+    "hled",
+    "pamet",
+    "tramv"
+   ]
+  ],
+  [
+   "Robot prozkoumal zatopenou jeskyni",
+   [
+    "robo",
+    "prozk",
+    "zatop",
+    "jesky"
+   ]
+  ],
+  [
+   "Lisabon omezí auta v centru",
+   [
+    "lisab",
+    "omez",
+    "auta",
+    "cent"
+   ]
+  ]
+ ],
+ "arts": [
+  {
+   "i": "00",
+   "t": "Sníh zasypal Vysočinu, silničáři vyjeli se všemi sypači",
+   "l": "https://x.cz/0",
+   "d": "V noci napadlo dvacet centimetrů.",
+   "m": "",
+   "c": 1798372200000,
+   "s": "a",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "01",
+   "t": "Vysočinu zasypal sníh, sypače vyjely v noci",
+   "l": "https://x.cz/1",
+   "d": "",
+   "m": "i",
+   "c": 1798371960000,
+   "s": "b",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "02",
+   "t": "Divadlo otevřelo po opravě",
+   "l": "https://x.cz/2",
+   "d": "",
+   "m": "",
+   "c": 1798371600000,
+   "s": "c",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "03",
+   "t": "Hokejisté otočili zápas z 0:3 a mají postup",
+   "l": "https://x.cz/3",
+   "d": "",
+   "m": "i",
+   "c": 1798371000000,
+   "s": "b",
+   "k": "sport",
+   "g": "cs"
+  },
+  {
+   "i": "04",
+   "t": "Hokejisté otočili zápas ze stavu 0:3 a slaví",
+   "l": "https://x.cz/4",
+   "d": "Branka padla v závěru.",
+   "m": "",
+   "c": 1798370340000,
+   "s": "c",
+   "k": "sport",
+   "g": "cs"
+  },
+  {
+   "i": "05",
+   "t": "Pekaři zdražovat nechtějí",
+   "l": "https://x.cz/5",
+   "d": "",
+   "m": "i",
+   "c": 1798369500000,
+   "s": "a",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "06",
+   "t": "Vlaky přepravily rekordní počet lidí",
+   "l": "https://x.cz/6",
+   "d": "",
+   "m": "",
+   "c": 1798369140000,
+   "s": "a",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "07",
+   "t": "Muzeum hledá pamětníky tramvaje",
+   "l": "https://x.cz/7",
+   "d": "",
+   "m": "i",
+   "c": 1798368600000,
+   "s": "c",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "08",
+   "t": "Robot prozkoumal zatopenou jeskyni",
+   "l": "https://x.cz/8",
+   "d": "",
+   "m": "",
+   "c": 1798367400000,
+   "s": "b",
+   "k": "cesko",
+   "g": "cs"
+  },
+  {
+   "i": "09",
+   "t": "Lisabon omezí auta v centru",
+   "l": "https://x.cz/9",
+   "d": "",
+   "m": "i",
+   "c": 1798367100000,
+   "s": "a",
+   "k": "cesko",
+   "g": "cs"
+  }
+ ],
+ "order": {
+  "a": 0,
+  "b": 1,
+  "c": 2
+ },
+ "stories": [
+  [
+   [
+    "01",
+    "00"
+   ],
+   2.989232
+  ],
+  [
+   [
+    "03",
+    "04"
+   ],
+   1.798005
+  ],
+  [
+   [
+    "05"
+   ],
+   1.058051
+  ],
+  [
+   [
+    "07"
+   ],
+   1.034276
+  ],
+  [
+   [
+    "09"
+   ],
+   0.995831
+  ],
+  [
+   [
+    "02"
+   ],
+   0.970152
+  ],
+  [
+   [
+    "06"
+   ],
+   0.911718
+  ],
+  [
+   [
+    "08"
+   ],
+   0.872525
+  ]
+ ],
+ "match": [
+  [
+   "sněhu",
+   []
+  ],
+  [
+   "sníh",
+   [
+    "00",
+    "01"
+   ]
+  ],
+  [
+   "hokejista",
+   [
+    "03",
+    "04"
+   ]
+  ],
+  [
+   "Vysočina",
+   [
+    "00",
+    "01"
+   ]
+  ],
+  [
+   "0:3",
+   [
+    "03",
+    "04"
+   ]
+  ],
+  [
+   "pekař",
+   [
+    "05"
+   ]
+  ]
+ ],
+ "search": [
+  [
+   "vyso",
+   [
+    "00",
+    "01"
+   ]
+  ],
+  [
+   "ote div",
+   [
+    "02"
+   ]
+  ],
+  [
+   "zzz",
+   []
+  ]
+ ],
+ "foryou": [
+  "03",
+  "01",
+  "06",
+  "08",
+  "05"
+ ],
+ "layout": [
+  [
+   "cat:sport",
+   true
+  ],
+  [
+   "top",
+   false
+  ],
+  [
+   "today",
+   true
+  ],
+  [
+   "near",
+   true
+  ],
+  [
+   "foryou",
+   true
+  ],
+  [
+   "topics",
+   true
+  ],
+  [
+   "latest",
+   true
+  ],
+  [
+   "cat:region",
+   false
+  ],
+  [
+   "cat:cesko",
+   true
+  ],
+  [
+   "cat:svet",
+   true
+  ],
+  [
+   "cat:slovensko",
+   true
+  ],
+  [
+   "cat:ekonomika",
+   true
+  ],
+  [
+   "cat:tech",
+   true
+  ],
+  [
+   "cat:veda",
+   true
+  ],
+  [
+   "cat:kultura",
+   true
+  ],
+  [
+   "cat:zdravi",
+   false
+  ],
+  [
+   "cat:auto",
+   false
+  ],
+  [
+   "cat:magazin",
+   false
+  ],
+  [
+   "cat:nazory",
+   false
+  ]
+ ],
+ "sky": [
+  [
+   "compare",
+   true
+  ],
+  [
+   "radar",
+   false
+  ],
+  [
+   "alerts",
+   true
+  ],
+  [
+   "now",
+   true
+  ],
+  [
+   "days",
+   true
+  ],
+  [
+   "wind",
+   true
+  ],
+  [
+   "sun",
+   true
+  ],
+  [
+   "bio",
+   true
+  ],
+  [
+   "long",
+   true
+  ],
+  [
+   "words",
+   true
+  ]
+ ],
+ "views": [
+  [
+   "news",
+   "big",
+   "big"
+  ],
+  [
+   "news",
+   "nic",
+   "card"
+  ],
+  [
+   "home",
+   "",
+   "line"
+  ],
+  [
+   "sport",
+   "",
+   "line"
+  ],
+  [
+   "weather",
+   "",
+   "row"
+  ],
+  [
+   "src",
+   "",
+   "card"
+  ],
+  [
+   "story",
+   "",
+   "row"
+  ]
+ ],
+ "sport": [
+  [
+   "Zápas skončil",
+   "https://sport.x.cz/clanek/fotbal/zapas-skoncil-1",
+   "fotbal"
+  ],
+  [
+   "Hvězda slaví",
+   "https://www.x.cz/clanek/hokej-u20-ms-hvezda-slavi-5",
+   "hokej"
+  ],
+  [
+   "O slzách a hokeji",
+   "https://i.x.cz/clanek/tenis/483/o-slzach-a-hokeji.html",
+   "tenis"
+  ],
+  [
+   "Noc v zámoří",
+   "https://i.x.cz/clanek/ostatni-basketbal-nba/1/noc.html",
+   "basketbal"
+  ],
+  [
+   "Turnaj",
+   "https://i.x.cz/clanek/ostatni-mma-oktagon/2/turnaj.html",
+   "bojove"
+  ],
+  [
+   "Nový jezdec",
+   "https://x.sk/sportweb/formula-1/clanok/1-novy",
+   "motorsport"
+  ],
+  [
+   "Pád v cíli",
+   "https://x.sk/sportweb/zimne-sporty/clanok/2-pad",
+   "zimni"
+  ],
+  [
+   "Rozhovor",
+   "https://www.hokej.cz/rozhovor/51",
+   "hokej"
+  ],
+  [
+   "Finále",
+   "https://x.cz/clanek/stolni-tenis/finale-3",
+   "dalsi"
+  ],
+  [
+   "Titul",
+   "https://x.cz/clanek/florbal/titul-4",
+   "dalsi"
+  ],
+  [
+   "Výhra",
+   "https://x.cz/clanek/vodni-slalom/vyhra-4",
+   "dalsi"
+  ],
+  [
+   "Fotbalisté slaví postup",
+   "https://x.cz/sport/1",
+   "fotbal"
+  ],
+  [
+   "Biatlonistky dojely druhé",
+   "https://x.cz/sport/2",
+   "zimni"
+  ],
+  [
+   "Rekord v maratonu",
+   "https://x.cz/sport/3",
+   "atletika"
+  ],
+  [
+   "Etapa",
+   "https://x.cz/clanek/cyklistika/etapa-9?hokej=1",
+   "cyklistika"
+  ],
+  [
+   "Sportovec roku",
+   "https://x.cz/sport/4",
+   "dalsi"
+  ],
+  [
+   "NHL se vrací",
+   "https://x.cz/a",
+   "hokej"
+  ]
+ ],
+ "near": {
+  "places": [
+   [
+    "Lomnice",
+    49.405,
+    16.414,
+    "RPJM",
+    1300
+   ],
+   [
+    "Tišnov",
+    49.349,
+    16.424,
+    "RPJM",
+    9200
+   ],
+   [
+    "Veverská Bítýška",
+    49.276,
+    16.437,
+    "RPJM",
+    3300
+   ],
+   [
+    "Hradec",
+    49.36,
+    16.35,
+    "RPJM",
+    0
+   ],
+   [
+    "Lomnice nad Popelkou",
+    50.53,
+    15.37,
+    "RPLB",
+    5600
+   ],
+   [
+    "Lomnice",
+    50.212,
+    12.633,
+    "RPKV",
+    1200
+   ],
+   [
+    "Brno",
+    49.195,
+    16.607,
+    "RPJM",
+    380000
+   ],
+   [
+    "Praha",
+    50.088,
+    14.42,
+    "RPPH",
+    1300000
+   ],
+   [
+    "Most",
+    49.41,
+    16.5,
+    "RPJM",
+    100
+   ],
+   [
+    "Hradec",
+    49.871,
+    17.88,
+    "RPMS",
+    900
+   ]
+  ],
+  "radius": 30,
+  "city": {
+   "lat": 49.405,
+   "lon": 16.414
+  },
+  "names": [
+   [
+    "Lomnice",
+    0.0,
+    false
+   ],
+   [
+    "Most",
+    6.247,
+    false
+   ],
+   [
+    "Tišnov",
+    6.269,
+    true
+   ],
+   [
+    "Hradec",
+    6.819,
+    false
+   ],
+   [
+    "Veverská Bítýška",
+    14.441,
+    true
+   ],
+   [
+    "Brno",
+    27.223,
+    true
+   ]
+  ],
+  "stems": [
+   [
+    "lomnice",
+    [
+     "lomnic"
+    ]
+   ],
+   [
+    "hradec",
+    [
+     "hradec",
+     "hradc"
+    ]
+   ],
+   [
+    "praha",
+    [
+     "prah",
+     "praz"
+    ]
+   ],
+   [
+    "pisek",
+    [
+     "pisek",
+     "pisk"
+    ]
+   ],
+   [
+    "brno",
+    [
+     "brn"
+    ]
+   ],
+   [
+    "most",
+    [
+     "most"
+    ]
+   ],
+   [
+    "as",
+    [
+     "as"
+    ]
+   ]
+  ],
+  "find": [
+   [
+    "Z Tišnova pojede nová cyklostezka",
+    false,
+    [
+     "Tišnov",
+     6.269
+    ]
+   ],
+   [
+    "Z Tišnova pojede nová cyklostezka",
+    true,
+    [
+     "Tišnov",
+     6.269
+    ]
+   ],
+   [
+    "Turisté míří do Lomnice",
+    false,
+    null
+   ],
+   [
+    "Turisté míří do Lomnice",
+    true,
+    [
+     "Lomnice",
+     0.0
+    ]
+   ],
+   [
+    "Turisté míří do Lomnice",
+    false,
+    null
+   ],
+   [
+    "Turisté míří do Lomnice",
+    true,
+    [
+     "Lomnice",
+     0.0
+    ]
+   ],
+   [
+    "V Lomnici u Tišnova hořelo",
+    false,
+    [
+     "Lomnice",
+     0.0
+    ]
+   ],
+   [
+    "V Lomnici u Tišnova hořelo",
+    true,
+    [
+     "Lomnice",
+     0.0
+    ]
+   ],
+   [
+    "Lomnice nad Popelkou slaví",
+    false,
+    null
+   ],
+   [
+    "Lomnice nad Popelkou slaví",
+    true,
+    null
+   ],
+   [
+    "Veverské Bítýšce chybí lékař",
+    false,
+    [
+     "Veverská Bítýška",
+     14.441
+    ]
+   ],
+   [
+    "Veverské Bítýšce chybí lékař",
+    true,
+    [
+     "Veverská Bítýška",
+     14.441
+    ]
+   ],
+   [
+    "Hasiči vyjeli v noci",
+    false,
+    [
+     "Brno",
+     27.223
+    ]
+   ],
+   [
+    "Hasiči vyjeli v noci",
+    true,
+    [
+     "Brno",
+     27.223
+    ]
+   ],
+   [
+    "Praha rozšíří metro",
+    false,
+    null
+   ],
+   [
+    "Praha rozšíří metro",
+    true,
+    null
+   ],
+   [
+    "Nový most je otevřený",
+    false,
+    null
+   ],
+   [
+    "Nový most je otevřený",
+    true,
+    null
+   ],
+   [
+    "V Hradci sněží",
+    false,
+    null
+   ],
+   [
+    "V Hradci sněží",
+    true,
+    [
+     "Hradec",
+     6.819
+    ]
+   ],
+   [
+    "Nic se neděje",
+    false,
+    null
+   ],
+   [
+    "Nic se neděje",
+    true,
+    null
+   ]
+  ],
+  "arts": [
+   {
+    "i": "n00",
+    "t": "Z Tišnova pojede nová cyklostezka",
+    "l": "https://brnensky.denik.cz/0",
+    "d": "",
+    "m": "",
+    "c": 1798372800000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n01",
+    "t": "Turisté míří do Lomnice",
+    "l": "https://brnensky.denik.cz/1",
+    "d": "",
+    "m": "",
+    "c": 1798369200000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n02",
+    "t": "Turisté míří do Lomnice",
+    "l": "https://brnensky.denik.cz/2",
+    "d": "",
+    "m": "",
+    "c": 1798365600000,
+    "s": "r",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n03",
+    "t": "V Lomnici u Tišnova hořelo",
+    "l": "https://brnensky.denik.cz/3",
+    "d": "",
+    "m": "",
+    "c": 1798362000000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n04",
+    "t": "Lomnice nad Popelkou slaví",
+    "l": "https://brnensky.denik.cz/4",
+    "d": "",
+    "m": "",
+    "c": 1798358400000,
+    "s": "r",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n05",
+    "t": "Veverské Bítýšce chybí lékař",
+    "l": "https://brnensky.denik.cz/5",
+    "d": "",
+    "m": "",
+    "c": 1798354800000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n06",
+    "t": "Hasiči vyjeli v noci",
+    "l": "https://brnensky.denik.cz/6",
+    "d": "Požár v Brně zaměstnal tři jednotky.",
+    "m": "",
+    "c": 1798351200000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n07",
+    "t": "Praha rozšíří metro",
+    "l": "https://brnensky.denik.cz/7",
+    "d": "",
+    "m": "",
+    "c": 1798347600000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n08",
+    "t": "Nový most je otevřený",
+    "l": "https://www.denik.cz/8",
+    "d": "",
+    "m": "",
+    "c": 1798344000000,
+    "s": "r",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n09",
+    "t": "V Hradci sněží",
+    "l": "https://brnensky.denik.cz/9",
+    "d": "",
+    "m": "",
+    "c": 1798340400000,
+    "s": "r",
+    "k": "region",
+    "g": "cs"
+   },
+   {
+    "i": "n10",
+    "t": "Nic se neděje",
+    "l": "https://brnensky.denik.cz/10",
+    "d": "",
+    "m": "",
+    "c": 1798336800000,
+    "s": "a",
+    "k": "region",
+    "g": "cs"
+   }
+  ],
+  "out": [
+   [
+    "n00",
+    "Tišnov"
+   ],
+   [
+    "n02",
+    "Lomnice"
+   ],
+   [
+    "n03",
+    "Lomnice"
+   ],
+   [
+    "n09",
+    "Hradec"
+   ],
+   [
+    "n10",
+    "Tišnov"
+   ],
+   [
+    "n05",
+    "Veverská Bítýška"
+   ],
+   [
+    "n06",
+    "Brno"
+   ],
+   [
+    "n04",
+    ""
+   ]
+  ]
+ },
+ "merge": {
+  "a": {
+   "src:x": [
+    5,
+    true
+   ],
+   "save:1": [
+    9,
+    null
+   ],
+   "opt:lang": [
+    3,
+    "cs"
+   ],
+   "read:r": [
+    1797076800000,
+    [
+     "t",
+     "cesko",
+     "a"
+    ]
+   ],
+   "mute:q": [
+    1781092800000,
+    null
+   ]
+  },
+  "b": {
+   "items": {
+    "src:x": [
+     6,
+     false
+    ],
+    "save:1": [
+     9,
+     {
+      "i": "1",
+      "t": "t",
+      "l": "l",
+      "c": 1,
+      "s": "s",
+      "k": "k"
+     }
+    ],
+    "opt:lang": [
+     2,
+     "sk"
+    ],
+    "topic:sníh": [
+     1,
+     true
+    ],
+    "opt:view": [
+     4,
+     7
+    ],
+    "zmetek": 3
+   }
+  },
+  "now": 1798372800000,
+  "out": {
+   "src:x": [
+    6,
+    false
+   ],
+   "save:1": [
+    9,
+    {
+     "i": "1",
+     "t": "t",
+     "l": "l",
+     "c": 1,
+     "s": "s",
+     "k": "k"
+    }
+   ],
+   "opt:lang": [
+    3,
+    "cs"
+   ],
+   "topic:sníh": [
+    1,
+    true
+   ]
+  }
+ },
+ "weather": {
+  "yr": {
+   "type": "Feature",
+   "properties": {
+    "timeseries": [
+     {
+      "time": "2026-12-27T10:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 0.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T11:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 3.7,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T12:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -3.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T13:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -0.4,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fair_night"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fair_night"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T14:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 2.8,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T15:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 6.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "cloudy"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "cloudy"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T16:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -1.2,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T17:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 1.9,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "heavyrain"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "heavyrain"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T18:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 5.1,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T19:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -2.1,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "rainshowersandthunder_day"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "rainshowersandthunder_day"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T20:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 1.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T21:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 4.2,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T22:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -3.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-27T23:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 0.1,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fair_night"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fair_night"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T00:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 3.2,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T01:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 6.4,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "cloudy"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "cloudy"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T02:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -0.8,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T03:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 2.4,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "heavyrain"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "heavyrain"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T04:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 5.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T05:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -1.7,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "rainshowersandthunder_day"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "rainshowersandthunder_day"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T06:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 1.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T07:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 4.6,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T08:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -2.6,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T09:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 0.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fair_night"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fair_night"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T10:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 3.7,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T11:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -3.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "cloudy"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "cloudy"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T12:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -0.4,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T13:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 2.8,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "heavyrain"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "heavyrain"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T14:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 6.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 0.7
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T15:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -1.2,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "rainshowersandthunder_day"
+        },
+        "details": {
+         "precipitation_amount": 1.0499999999999998
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "rainshowersandthunder_day"
+        },
+        "details": {
+         "precipitation_amount": 2.4000000000000004,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T16:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 1.9,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.0
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 5.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T17:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 5.1,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_1_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 0.35
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_night"
+        },
+        "details": {
+         "precipitation_amount": 0.8,
+         "air_temperature_max": 6.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-28T18:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -2.1,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-29T00:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 6.4,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-29T06:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 4.6,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-29T12:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 2.8,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-29T18:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 1.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-30T00:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -0.8,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-30T06:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -2.6,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-30T12:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 6.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-30T18:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 4.2,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-31T00:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 2.4,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "lightsnowshowers_day"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -10.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-31T06:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 0.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "clearsky_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -6.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-31T12:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -1.2,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "sleet"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -7.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2026-12-31T18:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": -3.0,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "partlycloudy_day"
+        },
+        "details": {
+         "precipitation_amount": 1.6,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -8.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2027-01-01T00:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 5.5,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       },
+       "next_6_hours": {
+        "summary": {
+         "symbol_code": "fog"
+        },
+        "details": {
+         "precipitation_amount": 0.0,
+         "air_temperature_max": 4.5,
+         "air_temperature_min": -9.5
+        }
+       }
+      }
+     },
+     {
+      "time": "2027-01-01T06:00:00Z",
+      "data": {
+       "instant": {
+        "details": {
+         "air_temperature": 3.7,
+         "relative_humidity": 81.5,
+         "wind_speed": 3.5,
+         "apparent_air_temperature": -7.2
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "yr_out": {
+   "src": "yr",
+   "t": -3,
+   "text": "jasno",
+   "icon": "sun",
+   "wind": 4,
+   "hum": 82,
+   "feels": -7,
+   "hours": [
+    {
+     "h": 1798372800000,
+     "t": -3,
+     "icon": "sun",
+     "mm": 0.0
+    },
+    {
+     "h": 1798376400000,
+     "t": 0,
+     "icon": "moon",
+     "mm": 0.4
+    },
+    {
+     "h": 1798380000000,
+     "t": 3,
+     "icon": "partly",
+     "mm": 0.7
+    },
+    {
+     "h": 1798383600000,
+     "t": 6,
+     "icon": "cloud",
+     "mm": 1.0
+    },
+    {
+     "h": 1798387200000,
+     "t": -1,
+     "icon": "snow",
+     "mm": 0.0
+    },
+    {
+     "h": 1798390800000,
+     "t": 2,
+     "icon": "rain",
+     "mm": 0.4
+    },
+    {
+     "h": 1798394400000,
+     "t": 5,
+     "icon": "sleet",
+     "mm": 0.7
+    },
+    {
+     "h": 1798398000000,
+     "t": -2,
+     "icon": "storm",
+     "mm": 1.0
+    },
+    {
+     "h": 1798401600000,
+     "t": 1,
+     "icon": "fog",
+     "mm": 0.0
+    },
+    {
+     "h": 1798405200000,
+     "t": 4,
+     "icon": "moon",
+     "mm": 0.4
+    },
+    {
+     "h": 1798408800000,
+     "t": -3,
+     "icon": "sun",
+     "mm": 0.7
+    },
+    {
+     "h": 1798412400000,
+     "t": 0,
+     "icon": "moon",
+     "mm": 1.0
+    },
+    {
+     "h": 1798416000000,
+     "t": 3,
+     "icon": "partly",
+     "mm": 0.0
+    },
+    {
+     "h": 1798419600000,
+     "t": 6,
+     "icon": "cloud",
+     "mm": 0.4
+    },
+    {
+     "h": 1798423200000,
+     "t": -1,
+     "icon": "snow",
+     "mm": 0.7
+    },
+    {
+     "h": 1798426800000,
+     "t": 2,
+     "icon": "rain",
+     "mm": 1.0
+    },
+    {
+     "h": 1798430400000,
+     "t": 6,
+     "icon": "sleet",
+     "mm": 0.0
+    },
+    {
+     "h": 1798434000000,
+     "t": -2,
+     "icon": "storm",
+     "mm": 0.4
+    },
+    {
+     "h": 1798437600000,
+     "t": 2,
+     "icon": "fog",
+     "mm": 0.7
+    },
+    {
+     "h": 1798441200000,
+     "t": 5,
+     "icon": "moon",
+     "mm": 1.0
+    },
+    {
+     "h": 1798444800000,
+     "t": -3,
+     "icon": "sun",
+     "mm": 0.0
+    },
+    {
+     "h": 1798448400000,
+     "t": 1,
+     "icon": "moon",
+     "mm": 0.4
+    },
+    {
+     "h": 1798452000000,
+     "t": 4,
+     "icon": "partly",
+     "mm": 0.7
+    },
+    {
+     "h": 1798455600000,
+     "t": -3,
+     "icon": "cloud",
+     "mm": 1.0
+    },
+    {
+     "h": 1798459200000,
+     "t": 0,
+     "icon": "snow",
+     "mm": 0.0
+    },
+    {
+     "h": 1798462800000,
+     "t": 3,
+     "icon": "rain",
+     "mm": 0.4
+    },
+    {
+     "h": 1798466400000,
+     "t": 6,
+     "icon": "sleet",
+     "mm": 0.7
+    },
+    {
+     "h": 1798470000000,
+     "t": -1,
+     "icon": "storm",
+     "mm": 1.0
+    },
+    {
+     "h": 1798473600000,
+     "t": 2,
+     "icon": "fog",
+     "mm": 0.0
+    },
+    {
+     "h": 1798477200000,
+     "t": 5,
+     "icon": "moon",
+     "mm": 0.4
+    }
+   ],
+   "days": [
+    {
+     "d": "2026-12-27",
+     "hi": 6,
+     "lo": -3,
+     "mm": 7.0,
+     "icon": "fog",
+     "text": "mlha"
+    },
+    {
+     "d": "2026-12-28",
+     "hi": 6,
+     "lo": -3,
+     "mm": 11.4,
+     "icon": "partly",
+     "text": "polojasno"
+    },
+    {
+     "d": "2026-12-29",
+     "hi": 6,
+     "lo": -9,
+     "mm": 3.2,
+     "icon": "fog",
+     "text": "mlha"
+    },
+    {
+     "d": "2026-12-30",
+     "hi": 6,
+     "lo": -8,
+     "mm": 3.2,
+     "icon": "partly",
+     "text": "polojasno"
+    },
+    {
+     "d": "2026-12-31",
+     "hi": 5,
+     "lo": -10,
+     "mm": 3.2,
+     "icon": "sleet",
+     "text": "déšť se sněhem"
+    },
+    {
+     "d": "2027-01-01",
+     "hi": 6,
+     "lo": -9,
+     "mm": 0.0,
+     "icon": "fog",
+     "text": "mlha"
+    }
+   ]
+  },
+  "om": {
+   "current": {
+    "time": "2026-12-27T13:00",
+    "temperature_2m": -0.5,
+    "apparent_temperature": -4.6,
+    "relative_humidity_2m": 90,
+    "weather_code": 0,
+    "wind_speed_10m": 2.5,
+    "is_day": 0
+   },
+   "hourly": {
+    "time": [
+     "2026-12-27T00:00",
+     "2026-12-27T01:00",
+     "2026-12-27T02:00",
+     "2026-12-27T03:00",
+     "2026-12-27T04:00",
+     "2026-12-27T05:00",
+     "2026-12-27T06:00",
+     "2026-12-27T07:00",
+     "2026-12-27T08:00",
+     "2026-12-27T09:00",
+     "2026-12-27T10:00",
+     "2026-12-27T11:00",
+     "2026-12-27T12:00",
+     "2026-12-27T13:00",
+     "2026-12-27T14:00",
+     "2026-12-27T15:00",
+     "2026-12-27T16:00",
+     "2026-12-27T17:00",
+     "2026-12-27T18:00",
+     "2026-12-27T19:00",
+     "2026-12-27T20:00",
+     "2026-12-27T21:00",
+     "2026-12-27T22:00",
+     "2026-12-27T23:00",
+     "2026-12-28T00:00",
+     "2026-12-28T01:00",
+     "2026-12-28T02:00",
+     "2026-12-28T03:00",
+     "2026-12-28T04:00",
+     "2026-12-28T05:00",
+     "2026-12-28T06:00",
+     "2026-12-28T07:00",
+     "2026-12-28T08:00",
+     "2026-12-28T09:00",
+     "2026-12-28T10:00",
+     "2026-12-28T11:00",
+     "2026-12-28T12:00",
+     "2026-12-28T13:00",
+     "2026-12-28T14:00",
+     "2026-12-28T15:00",
+     "2026-12-28T16:00",
+     "2026-12-28T17:00",
+     "2026-12-28T18:00",
+     "2026-12-28T19:00",
+     "2026-12-28T20:00",
+     "2026-12-28T21:00",
+     "2026-12-28T22:00",
+     "2026-12-28T23:00",
+     "2026-12-29T00:00",
+     "2026-12-29T01:00",
+     "2026-12-29T02:00",
+     "2026-12-29T03:00",
+     "2026-12-29T04:00",
+     "2026-12-29T05:00",
+     "2026-12-29T06:00",
+     "2026-12-29T07:00",
+     "2026-12-29T08:00",
+     "2026-12-29T09:00",
+     "2026-12-29T10:00",
+     "2026-12-29T11:00",
+     "2026-12-29T12:00",
+     "2026-12-29T13:00",
+     "2026-12-29T14:00",
+     "2026-12-29T15:00",
+     "2026-12-29T16:00",
+     "2026-12-29T17:00",
+     "2026-12-29T18:00",
+     "2026-12-29T19:00",
+     "2026-12-29T20:00",
+     "2026-12-29T21:00",
+     "2026-12-29T22:00",
+     "2026-12-29T23:00",
+     "2026-12-30T00:00",
+     "2026-12-30T01:00",
+     "2026-12-30T02:00",
+     "2026-12-30T03:00",
+     "2026-12-30T04:00",
+     "2026-12-30T05:00",
+     "2026-12-30T06:00",
+     "2026-12-30T07:00",
+     "2026-12-30T08:00",
+     "2026-12-30T09:00",
+     "2026-12-30T10:00",
+     "2026-12-30T11:00",
+     "2026-12-30T12:00",
+     "2026-12-30T13:00",
+     "2026-12-30T14:00",
+     "2026-12-30T15:00",
+     "2026-12-30T16:00",
+     "2026-12-30T17:00",
+     "2026-12-30T18:00",
+     "2026-12-30T19:00",
+     "2026-12-30T20:00",
+     "2026-12-30T21:00",
+     "2026-12-30T22:00",
+     "2026-12-30T23:00"
+    ],
+    "temperature_2m": [
+     -4.0,
+     -3.7,
+     -3.4,
+     -3.1,
+     -2.8,
+     -2.5,
+     -2.1,
+     -1.8,
+     -1.5,
+     -1.2,
+     -0.9,
+     -0.6,
+     -0.3,
+     0.0,
+     0.3,
+     0.7,
+     1.0,
+     1.3,
+     1.6,
+     1.9,
+     2.2,
+     2.5,
+     2.8,
+     3.1,
+     3.4,
+     3.8,
+     4.1,
+     4.4,
+     4.7,
+     5.0,
+     -3.7,
+     -3.4,
+     -3.1,
+     -2.8,
+     -2.5,
+     -2.2,
+     -1.8,
+     -1.5,
+     -1.2,
+     -0.9,
+     -0.6,
+     -0.3,
+     0.0,
+     0.3,
+     0.6,
+     0.9,
+     1.3,
+     1.6,
+     1.9,
+     2.2,
+     2.5,
+     2.8,
+     3.1,
+     3.4,
+     3.7,
+     4.1,
+     4.4,
+     4.7,
+     5.0,
+     -3.7,
+     -3.4,
+     -3.1,
+     -2.8,
+     -2.5,
+     -2.2,
+     -1.9,
+     -1.5,
+     -1.2,
+     -0.9,
+     -0.6,
+     -0.3,
+     0.0,
+     0.3,
+     0.6,
+     0.9,
+     1.2,
+     1.6,
+     1.9,
+     2.2,
+     2.5,
+     2.8,
+     3.1,
+     3.4,
+     3.7,
+     4.0,
+     4.4,
+     4.7,
+     5.0,
+     -3.7,
+     -3.4,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "weather_code": [
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0,
+     3,
+     71,
+     63,
+     95,
+     0
+    ],
+    "precipitation": [
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6,
+     0.75,
+     0.8999999999999999,
+     0.0,
+     0.15,
+     0.3,
+     0.44999999999999996,
+     0.6
+    ]
+   },
+   "daily": {
+    "time": [
+     "2026-12-26",
+     "2026-12-27",
+     "2026-12-28",
+     "2026-12-29",
+     "2026-12-30",
+     "2026-12-31"
+    ],
+    "weather_code": [
+     0,
+     71,
+     45,
+     3,
+     80,
+     null
+    ],
+    "temperature_2m_max": [
+     1,
+     0.5,
+     2.5,
+     -1.5,
+     3.2,
+     null
+    ],
+    "temperature_2m_min": [
+     -3,
+     -2.5,
+     -0.5,
+     -9.4,
+     0,
+     null
+    ],
+    "precipitation_sum": [
+     0,
+     1.25,
+     null,
+     0.04,
+     7,
+     null
+    ]
+   }
+  },
+  "om_out": {
+   "src": "om",
+   "t": 0,
+   "text": "jasno",
+   "icon": "moon",
+   "wind": 3,
+   "hum": 90,
+   "feels": -5,
+   "hours": [
+    {
+     "h": 1798372800000,
+     "t": 0,
+     "icon": "rain",
+     "mm": 0.9
+    },
+    {
+     "h": 1798376400000,
+     "t": 0,
+     "icon": "storm",
+     "mm": 0.0
+    },
+    {
+     "h": 1798380000000,
+     "t": 1,
+     "icon": "sun",
+     "mm": 0.2
+    },
+    {
+     "h": 1798383600000,
+     "t": 1,
+     "icon": "cloud",
+     "mm": 0.3
+    },
+    {
+     "h": 1798387200000,
+     "t": 1,
+     "icon": "snow",
+     "mm": 0.5
+    },
+    {
+     "h": 1798390800000,
+     "t": 2,
+     "icon": "rain",
+     "mm": 0.6
+    },
+    {
+     "h": 1798394400000,
+     "t": 2,
+     "icon": "storm",
+     "mm": 0.8
+    },
+    {
+     "h": 1798398000000,
+     "t": 2,
+     "icon": "moon",
+     "mm": 0.9
+    },
+    {
+     "h": 1798401600000,
+     "t": 3,
+     "icon": "cloud",
+     "mm": 0.0
+    },
+    {
+     "h": 1798405200000,
+     "t": 3,
+     "icon": "snow",
+     "mm": 0.2
+    },
+    {
+     "h": 1798408800000,
+     "t": 3,
+     "icon": "rain",
+     "mm": 0.3
+    },
+    {
+     "h": 1798412400000,
+     "t": 3,
+     "icon": "storm",
+     "mm": 0.5
+    },
+    {
+     "h": 1798416000000,
+     "t": 4,
+     "icon": "moon",
+     "mm": 0.6
+    },
+    {
+     "h": 1798419600000,
+     "t": 4,
+     "icon": "cloud",
+     "mm": 0.8
+    },
+    {
+     "h": 1798423200000,
+     "t": 4,
+     "icon": "snow",
+     "mm": 0.9
+    },
+    {
+     "h": 1798426800000,
+     "t": 5,
+     "icon": "rain",
+     "mm": 0.0
+    },
+    {
+     "h": 1798430400000,
+     "t": 5,
+     "icon": "storm",
+     "mm": 0.2
+    },
+    {
+     "h": 1798434000000,
+     "t": -4,
+     "icon": "sun",
+     "mm": 0.3
+    },
+    {
+     "h": 1798437600000,
+     "t": -3,
+     "icon": "cloud",
+     "mm": 0.5
+    },
+    {
+     "h": 1798441200000,
+     "t": -3,
+     "icon": "snow",
+     "mm": 0.6
+    },
+    {
+     "h": 1798444800000,
+     "t": -3,
+     "icon": "rain",
+     "mm": 0.8
+    },
+    {
+     "h": 1798448400000,
+     "t": -2,
+     "icon": "storm",
+     "mm": 0.9
+    },
+    {
+     "h": 1798452000000,
+     "t": -2,
+     "icon": "sun",
+     "mm": 0.0
+    },
+    {
+     "h": 1798455600000,
+     "t": -2,
+     "icon": "cloud",
+     "mm": 0.2
+    },
+    {
+     "h": 1798459200000,
+     "t": -1,
+     "icon": "snow",
+     "mm": 0.3
+    },
+    {
+     "h": 1798462800000,
+     "t": -1,
+     "icon": "rain",
+     "mm": 0.5
+    },
+    {
+     "h": 1798466400000,
+     "t": -1,
+     "icon": "storm",
+     "mm": 0.6
+    },
+    {
+     "h": 1798470000000,
+     "t": -1,
+     "icon": "sun",
+     "mm": 0.8
+    },
+    {
+     "h": 1798473600000,
+     "t": 0,
+     "icon": "cloud",
+     "mm": 0.9
+    },
+    {
+     "h": 1798477200000,
+     "t": 0,
+     "icon": "snow",
+     "mm": 0.0
+    },
+    {
+     "h": 1798480800000,
+     "t": 0,
+     "icon": "rain",
+     "mm": 0.2
+    },
+    {
+     "h": 1798484400000,
+     "t": 1,
+     "icon": "storm",
+     "mm": 0.3
+    },
+    {
+     "h": 1798488000000,
+     "t": 1,
+     "icon": "moon",
+     "mm": 0.5
+    },
+    {
+     "h": 1798491600000,
+     "t": 1,
+     "icon": "cloud",
+     "mm": 0.6
+    },
+    {
+     "h": 1798495200000,
+     "t": 2,
+     "icon": "snow",
+     "mm": 0.8
+    },
+    {
+     "h": 1798498800000,
+     "t": 2,
+     "icon": "rain",
+     "mm": 0.9
+    },
+    {
+     "h": 1798502400000,
+     "t": 2,
+     "icon": "storm",
+     "mm": 0.0
+    },
+    {
+     "h": 1798506000000,
+     "t": 3,
+     "icon": "moon",
+     "mm": 0.2
+    },
+    {
+     "h": 1798509600000,
+     "t": 3,
+     "icon": "cloud",
+     "mm": 0.3
+    },
+    {
+     "h": 1798513200000,
+     "t": 3,
+     "icon": "snow",
+     "mm": 0.5
+    },
+    {
+     "h": 1798516800000,
+     "t": 3,
+     "icon": "rain",
+     "mm": 0.6
+    },
+    {
+     "h": 1798520400000,
+     "t": 4,
+     "icon": "storm",
+     "mm": 0.8
+    },
+    {
+     "h": 1798524000000,
+     "t": 4,
+     "icon": "sun",
+     "mm": 0.9
+    },
+    {
+     "h": 1798527600000,
+     "t": 4,
+     "icon": "cloud",
+     "mm": 0.0
+    },
+    {
+     "h": 1798531200000,
+     "t": 5,
+     "icon": "snow",
+     "mm": 0.2
+    },
+    {
+     "h": 1798534800000,
+     "t": 5,
+     "icon": "rain",
+     "mm": 0.3
+    },
+    {
+     "h": 1798538400000,
+     "t": -4,
+     "icon": "storm",
+     "mm": 0.5
+    },
+    {
+     "h": 1798542000000,
+     "t": -3,
+     "icon": "sun",
+     "mm": 0.6
+    }
+   ],
+   "days": [
+    {
+     "d": "2026-12-27",
+     "hi": 1,
+     "lo": -2,
+     "mm": 1.3,
+     "icon": "snow",
+     "text": "sněžení"
+    },
+    {
+     "d": "2026-12-28",
+     "hi": 3,
+     "lo": 0,
+     "mm": 0.0,
+     "icon": "fog",
+     "text": "mlha"
+    },
+    {
+     "d": "2026-12-29",
+     "hi": -1,
+     "lo": -9,
+     "mm": 0.0,
+     "icon": "cloud",
+     "text": "zataženo"
+    },
+    {
+     "d": "2026-12-30",
+     "hi": 3,
+     "lo": 0,
+     "mm": 7.0,
+     "icon": "rain",
+     "text": "přeháňky"
+    }
+   ]
+  },
+  "cap": "<?xml version=\"1.0\" encoding=\"utf-8\"?><alert xmlns=\"urn:oasis:names:tc:emergency:cap:1.2\"><identifier>x</identifier><sender>chmi@chmi.cz</sender>\n<info><language>cs</language><category>Met</category><event>Silná ledovka</event><responseType>Prepare</responseType><severity>Severe</severity><onset>2026-12-27T10:00:00+01:00</onset><expires>2026-12-28T09:00:00+01:00</expires>\n<description>Tvorba ledovky &amp; náledí.</description><instruction>Jezděte opatrně.</instruction><parameter><valueName>awareness_level</valueName><value>3; orange; Severe</value></parameter>\n<area><areaDesc>Jihomoravský kraj</areaDesc><geocode><valueName>CISORP</valueName><value>6201</value></geocode></area><area><areaDesc>Zlínský kraj</areaDesc></area><area><areaDesc>Beroun</areaDesc><geocode><valueName>CISORP</valueName><value>2101</value></geocode></area></info>\n<info><language>en</language><event>Severe ice</event><severity>Severe</severity><expires>2026-12-28T09:00:00+01:00</expires><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>\n<info><language>cs</language><event>Silný vítr</event><severity>Moderate</severity><onset>2026-12-27T20:00:00+01:00</onset><description>Nárazy 20 m/s.</description><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>\n<info><language>cs</language><event>Sněhové jazyky</event><severity>Moderate</severity><expires>2026-12-26T09:00:00+01:00</expires><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>\n<info><language>cs</language><event>Žádná výstraha</event><severity>Minor</severity><parameter><valueName>awareness_level</valueName><value>1; green; Minor</value></parameter><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>\n<info><language>cs</language><event>Extrémní mráz</event><severity>Extreme</severity><expires>2026-12-29T09:00:00+01:00</expires><area><areaDesc>Karlovarský kraj</areaDesc></area></info></alert>",
+  "cap_out": {
+   "RPJM": [
+    {
+     "event": "Silná ledovka",
+     "level": 3,
+     "from": 1798362000000,
+     "to": 1798444800000,
+     "text": "Tvorba ledovky & náledí.",
+     "what": "Jezděte opatrně.",
+     "area": "Jihomoravský kraj"
+    },
+    {
+     "event": "Silný vítr",
+     "level": 2,
+     "from": 1798398000000,
+     "to": 0,
+     "text": "Nárazy 20 m/s.",
+     "what": "",
+     "area": "Jihomoravský kraj"
+    }
+   ],
+   "RPKV": [
+    {
+     "event": "Extrémní mráz",
+     "level": 4,
+     "from": 0,
+     "to": 1798531200000,
+     "text": "",
+     "what": "",
+     "area": "Karlovarský kraj"
+    }
+   ],
+   "RPSC": [
+    {
+     "event": "Silná ledovka",
+     "level": 3,
+     "from": 1798362000000,
+     "to": 1798444800000,
+     "text": "Tvorba ledovky & náledí.",
+     "what": "Jezděte opatrně.",
+     "area": "Beroun"
+    }
+   ],
+   "RPPH": [],
+   "": [
+    {
+     "event": "Extrémní mráz",
+     "level": 4,
+     "from": 0,
+     "to": 1798531200000,
+     "text": "",
+     "what": "",
+     "area": "Karlovarský kraj"
+    },
+    {
+     "event": "Silná ledovka",
+     "level": 3,
+     "from": 1798362000000,
+     "to": 1798444800000,
+     "text": "Tvorba ledovky & náledí.",
+     "what": "Jezděte opatrně.",
+     "area": "Jihomoravský kraj; Zlínský kraj; Beroun"
+    },
+    {
+     "event": "Silný vítr",
+     "level": 2,
+     "from": 1798398000000,
+     "to": 0,
+     "text": "Nárazy 20 m/s.",
+     "what": "",
+     "area": "Jihomoravský kraj"
+    }
+   ]
+  },
+  "words": {
+   "data": {
+    "type": "FeatureCollection",
+    "features": [
+     {
+      "properties": {
+       "sent": "2026-12-27T10:00:00+01:00",
+       "senderName": "Jan Mráz",
+       "headline-main": {
+        "headline": "Předpověď na neděli",
+        "startTime": "2026-12-27T12:00:00+01:00",
+        "endTime": "2026-12-27T22:00:00+01:00"
+       },
+       "data": [
+        {
+         "displayOrder": 2,
+         "headline": "Vítr",
+         "displayText": "Slabý."
+        },
+        {
+         "displayOrder": 1,
+         "headline": "Počasí (12-22):",
+         "displayText": "Zataženo, <b>sněžení</b>."
+        },
+        {
+         "displayOrder": 3,
+         "headline": "Nic"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "words_out": {
+   "title": "Předpověď na neděli",
+   "from": 1798369200000,
+   "to": 1798405200000,
+   "sent": 1798362000000,
+   "who": "Jan Mráz",
+   "parts": [
+    [
+     "Počasí (12-22)",
+     "Zataženo, sněžení."
+    ],
+    [
+     "Vítr",
+     "Slabý."
+    ]
+   ]
+  },
+  "index": "<a href=\"../\">../</a>\n<a href=\"web_pCK0tx_RPJM_301000.json\">web_pCK0tx_RPJM_301000.json</a>   30-Nov-2026 10:01   2199\n<a href=\"web_pCK0tx_RPJM_271000.json\">web_pCK0tx_RPJM_271000.json</a>   27-Dec-2026 10:01   2199\n<a href=\"web_pCK0tx_RPJM_270400.json\">web_pCK0tx_RPJM_270400.json</a>   27-Dec-2026 04:01   2199",
+  "index_out": "web_pCK0tx_RPJM_271000.json",
+  "local": [
+   [
+    "2026-12-27T12:00:00Z",
+    "2026-12-27",
+    13
+   ],
+   [
+    "2026-03-29T00:59:00Z",
+    "2026-03-29",
+    1
+   ],
+   [
+    "2026-03-29T01:00:00Z",
+    "2026-03-29",
+    3
+   ],
+   [
+    "2026-10-25T00:59:00Z",
+    "2026-10-25",
+    2
+   ],
+   [
+    "2026-10-25T01:00:00Z",
+    "2026-10-25",
+    2
+   ]
+  ],
+  "regions": [
+   [
+    "Jihomoravský kraj",
+    0,
+    0,
+    "RPJM"
+   ],
+   [
+    "South Moravian",
+    0,
+    0,
+    "RPJM"
+   ],
+   [
+    "Středočeský kraj",
+    0,
+    0,
+    "RPSC"
+   ],
+   [
+    "Praha",
+    0,
+    0,
+    "RPPH"
+   ],
+   [
+    "",
+    49.4,
+    16.4,
+    "RPJM"
+   ],
+   [
+    "Kraj Vysočina",
+    0,
+    0,
+    "RPVY"
+   ],
+   [
+    "Moravskoslezský kraj",
+    0,
+    0,
+    "RPMS"
+   ],
+   [
+    "Ústecký kraj",
+    0,
+    0,
+    "RPUL"
+   ]
+  ],
+  "pixel": [
+   [
+    50.088,
+    14.42,
+    225.619,
+    155.037
+   ],
+   [
+    49.405,
+    16.414,
+    368.303,
+    230.675
+   ]
+  ],
+  "slot": [
+   "20261227.1205",
+   "20261227.1200",
+   "20261227.1135"
+  ]
+ },
+ "more": {
+  "fc": {
+   "hourly": {
+    "time": [
+     "2026-12-26T00:00",
+     "2026-12-26T01:00",
+     "2026-12-26T02:00",
+     "2026-12-26T03:00",
+     "2026-12-26T04:00",
+     "2026-12-26T05:00",
+     "2026-12-26T06:00",
+     "2026-12-26T07:00",
+     "2026-12-26T08:00",
+     "2026-12-26T09:00",
+     "2026-12-26T10:00",
+     "2026-12-26T11:00",
+     "2026-12-26T12:00",
+     "2026-12-26T13:00",
+     "2026-12-26T14:00",
+     "2026-12-26T15:00",
+     "2026-12-26T16:00",
+     "2026-12-26T17:00",
+     "2026-12-26T18:00",
+     "2026-12-26T19:00",
+     "2026-12-26T20:00",
+     "2026-12-26T21:00",
+     "2026-12-26T22:00",
+     "2026-12-26T23:00",
+     "2026-12-27T00:00",
+     "2026-12-27T01:00",
+     "2026-12-27T02:00",
+     "2026-12-27T03:00",
+     "2026-12-27T04:00",
+     "2026-12-27T05:00",
+     "2026-12-27T06:00",
+     "2026-12-27T07:00",
+     "2026-12-27T08:00",
+     "2026-12-27T09:00",
+     "2026-12-27T10:00",
+     "2026-12-27T11:00",
+     "2026-12-27T12:00",
+     "2026-12-27T13:00",
+     "2026-12-27T14:00",
+     "2026-12-27T15:00",
+     "2026-12-27T16:00",
+     "2026-12-27T17:00",
+     "2026-12-27T18:00",
+     "2026-12-27T19:00",
+     "2026-12-27T20:00",
+     "2026-12-27T21:00",
+     "2026-12-27T22:00",
+     "2026-12-27T23:00",
+     "2026-12-28T00:00",
+     "2026-12-28T01:00",
+     "2026-12-28T02:00",
+     "2026-12-28T03:00",
+     "2026-12-28T04:00",
+     "2026-12-28T05:00",
+     "2026-12-28T06:00",
+     "2026-12-28T07:00",
+     "2026-12-28T08:00",
+     "2026-12-28T09:00",
+     "2026-12-28T10:00",
+     "2026-12-28T11:00",
+     "2026-12-28T12:00",
+     "2026-12-28T13:00",
+     "2026-12-28T14:00",
+     "2026-12-28T15:00",
+     "2026-12-28T16:00",
+     "2026-12-28T17:00",
+     "2026-12-28T18:00",
+     "2026-12-28T19:00",
+     "2026-12-28T20:00",
+     "2026-12-28T21:00",
+     "2026-12-28T22:00",
+     "2026-12-28T23:00",
+     "2026-12-29T00:00",
+     "2026-12-29T01:00",
+     "2026-12-29T02:00",
+     "2026-12-29T03:00",
+     "2026-12-29T04:00",
+     "2026-12-29T05:00",
+     "2026-12-29T06:00",
+     "2026-12-29T07:00",
+     "2026-12-29T08:00",
+     "2026-12-29T09:00",
+     "2026-12-29T10:00",
+     "2026-12-29T11:00",
+     "2026-12-29T12:00",
+     "2026-12-29T13:00",
+     "2026-12-29T14:00",
+     "2026-12-29T15:00",
+     "2026-12-29T16:00",
+     "2026-12-29T17:00",
+     "2026-12-29T18:00",
+     "2026-12-29T19:00",
+     "2026-12-29T20:00",
+     "2026-12-29T21:00",
+     "2026-12-29T22:00",
+     "2026-12-29T23:00"
+    ],
+    "temperature_2m": [
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     5.5,
+     4.9,
+     4.3,
+     3.8,
+     3.2,
+     2.7,
+     2.1,
+     1.6,
+     1.0,
+     0.5,
+     -0.1,
+     -0.6,
+     -1.2,
+     -1.7,
+     -2.2,
+     -2.8,
+     -3.4,
+     -3.9,
+     -4.5,
+     -5.0,
+     -5.6,
+     -6.1,
+     -6.7,
+     -7.2,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5,
+     -7.5
+    ],
+    "precipitation": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "precipitation_probability": [
+     null,
+     7,
+     14,
+     21,
+     28,
+     35,
+     42,
+     49,
+     56,
+     null,
+     70,
+     77,
+     84,
+     91,
+     98,
+     4,
+     11,
+     18,
+     null,
+     32,
+     39,
+     46,
+     53,
+     60,
+     67,
+     74,
+     81,
+     null,
+     95,
+     1,
+     8,
+     15,
+     22,
+     29,
+     36,
+     43,
+     null,
+     57,
+     64,
+     71,
+     78,
+     85,
+     92,
+     99,
+     5,
+     null,
+     19,
+     26,
+     33,
+     40,
+     47,
+     54,
+     61,
+     68,
+     null,
+     82,
+     89,
+     96,
+     2,
+     9,
+     16,
+     23,
+     30,
+     null,
+     44,
+     51,
+     58,
+     65,
+     72,
+     79,
+     86,
+     93,
+     null,
+     6,
+     13,
+     20,
+     27,
+     34,
+     41,
+     48,
+     55,
+     null,
+     69,
+     76,
+     83,
+     90,
+     97,
+     3,
+     10,
+     17,
+     null,
+     31,
+     38,
+     45,
+     52,
+     59
+    ],
+    "snowfall": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.42,
+     0.42,
+     0.42,
+     0.42,
+     0.42,
+     0.42,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "weather_code": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     61,
+     61,
+     61,
+     61,
+     61,
+     61,
+     3,
+     3,
+     3,
+     3,
+     45,
+     45,
+     45,
+     45,
+     3,
+     3,
+     73,
+     73,
+     73,
+     73,
+     73,
+     73,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "wind_speed_10m": [
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0,
+     2.7,
+     3.4,
+     4.1,
+     4.8,
+     2.0
+    ],
+    "wind_gusts_10m": [
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3,
+     13.2,
+     14.1,
+     15.0,
+     6.0,
+     6.9,
+     7.8,
+     8.7,
+     9.6,
+     10.5,
+     11.4,
+     12.3
+    ],
+    "wind_direction_10m": [
+     0,
+     17,
+     34,
+     51,
+     68,
+     85,
+     102,
+     119,
+     136,
+     153,
+     170,
+     187,
+     204,
+     221,
+     238,
+     255,
+     272,
+     289,
+     306,
+     323,
+     340,
+     357,
+     14,
+     31,
+     48,
+     65,
+     82,
+     99,
+     116,
+     133,
+     150,
+     167,
+     184,
+     201,
+     218,
+     235,
+     252,
+     269,
+     286,
+     303,
+     320,
+     337,
+     354,
+     11,
+     28,
+     45,
+     62,
+     79,
+     96,
+     113,
+     130,
+     147,
+     164,
+     181,
+     198,
+     215,
+     232,
+     249,
+     266,
+     283,
+     300,
+     317,
+     334,
+     351,
+     8,
+     25,
+     42,
+     59,
+     76,
+     93,
+     110,
+     127,
+     144,
+     161,
+     178,
+     195,
+     212,
+     229,
+     246,
+     263,
+     280,
+     297,
+     314,
+     331,
+     348,
+     5,
+     22,
+     39,
+     56,
+     73,
+     90,
+     107,
+     124,
+     141,
+     158,
+     175
+    ],
+    "visibility": [
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     800,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000,
+     20000
+    ],
+    "pressure_msl": [
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1022.0,
+     1021.25,
+     1020.5,
+     1019.75,
+     1019.0,
+     1018.25,
+     1017.5,
+     1016.75,
+     1016.0,
+     1015.25,
+     1014.5,
+     1013.75,
+     1013.0,
+     1012.25,
+     1011.5,
+     1010.75,
+     1010.0,
+     1009.25,
+     1008.5,
+     1007.75,
+     1007.0,
+     1006.25,
+     1005.5,
+     1004.75,
+     1004.0,
+     1003.25,
+     1002.5,
+     1001.75,
+     1001.0,
+     1000.25,
+     999.5,
+     998.75,
+     998.0,
+     997.25,
+     996.5,
+     995.75,
+     995.0,
+     994.25,
+     993.5,
+     992.75,
+     992.0,
+     991.25,
+     990.5,
+     989.75,
+     989.0,
+     988.25,
+     987.5,
+     986.75,
+     986.0,
+     985.25,
+     984.5,
+     983.75,
+     983.0,
+     982.25,
+     981.5,
+     980.75,
+     980.0,
+     979.25,
+     978.5,
+     977.75
+    ]
+   },
+   "daily": {
+    "time": [
+     "2026-12-26",
+     "2026-12-27",
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "precipitation_probability_max": [
+     80,
+     95,
+     null,
+     10
+    ],
+    "wind_speed_10m_max": [
+     5.5,
+     7.4,
+     3,
+     2
+    ],
+    "wind_gusts_10m_max": [
+     9,
+     15.5,
+     8,
+     6
+    ],
+    "wind_direction_10m_dominant": [
+     200,
+     338,
+     10,
+     90
+    ],
+    "snowfall_sum": [
+     0,
+     0,
+     2.52,
+     null
+    ]
+   }
+  },
+  "air": {
+   "current": {
+    "european_aqi": 47,
+    "pm10": 31.5,
+    "pm2_5": 22.4,
+    "nitrogen_dioxide": 12.5,
+    "ozone": null
+   },
+   "hourly": {
+    "time": [
+     "2026-12-27T00:00",
+     "2026-12-27T01:00",
+     "2026-12-27T02:00",
+     "2026-12-27T03:00",
+     "2026-12-27T04:00",
+     "2026-12-27T05:00",
+     "2026-12-27T06:00",
+     "2026-12-27T07:00",
+     "2026-12-27T08:00",
+     "2026-12-27T09:00",
+     "2026-12-27T10:00",
+     "2026-12-27T11:00",
+     "2026-12-27T12:00",
+     "2026-12-27T13:00",
+     "2026-12-27T14:00",
+     "2026-12-27T15:00",
+     "2026-12-27T16:00",
+     "2026-12-27T17:00",
+     "2026-12-27T18:00",
+     "2026-12-27T19:00",
+     "2026-12-27T20:00",
+     "2026-12-27T21:00",
+     "2026-12-27T22:00",
+     "2026-12-27T23:00",
+     "2026-12-28T00:00",
+     "2026-12-28T01:00",
+     "2026-12-28T02:00",
+     "2026-12-28T03:00",
+     "2026-12-28T04:00",
+     "2026-12-28T05:00",
+     "2026-12-28T06:00",
+     "2026-12-28T07:00",
+     "2026-12-28T08:00",
+     "2026-12-28T09:00",
+     "2026-12-28T10:00",
+     "2026-12-28T11:00",
+     "2026-12-28T12:00",
+     "2026-12-28T13:00",
+     "2026-12-28T14:00",
+     "2026-12-28T15:00",
+     "2026-12-28T16:00",
+     "2026-12-28T17:00",
+     "2026-12-28T18:00",
+     "2026-12-28T19:00",
+     "2026-12-28T20:00",
+     "2026-12-28T21:00",
+     "2026-12-28T22:00",
+     "2026-12-28T23:00"
+    ],
+    "uv_index": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.45,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.45,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "birch_pollen": [
+     0.0,
+     1.5,
+     3.0,
+     4.5,
+     6.0,
+     7.5,
+     9.0,
+     10.5,
+     12.0,
+     13.5,
+     15.0,
+     16.5,
+     18.0,
+     19.5,
+     21.0,
+     22.5,
+     24.0,
+     25.5,
+     27.0,
+     28.5,
+     30.0,
+     31.5,
+     33.0,
+     34.5,
+     36.0,
+     37.5,
+     39.0,
+     40.5,
+     42.0,
+     43.5,
+     45.0,
+     46.5,
+     48.0,
+     49.5,
+     51.0,
+     52.5,
+     54.0,
+     55.5,
+     57.0,
+     58.5,
+     60.0,
+     61.5,
+     63.0,
+     64.5,
+     66.0,
+     67.5,
+     69.0,
+     70.5
+    ],
+    "grass_pollen": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "alder_pollen": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  "out": {
+   "hours": [
+    {
+     "h": 1798372800000,
+     "p": 57,
+     "w": 3,
+     "g": 10,
+     "dir": 269
+    },
+    {
+     "h": 1798376400000,
+     "p": 64,
+     "w": 4,
+     "g": 11,
+     "dir": 286
+    },
+    {
+     "h": 1798380000000,
+     "p": 71,
+     "w": 5,
+     "g": 11,
+     "dir": 303
+    },
+    {
+     "h": 1798383600000,
+     "p": 78,
+     "w": 2,
+     "g": 12,
+     "dir": 320
+    },
+    {
+     "h": 1798387200000,
+     "p": 85,
+     "w": 3,
+     "g": 13,
+     "dir": 337
+    },
+    {
+     "h": 1798390800000,
+     "p": 92,
+     "w": 3,
+     "g": 14,
+     "dir": 354
+    },
+    {
+     "h": 1798394400000,
+     "p": 99,
+     "w": 4,
+     "g": 15,
+     "dir": 11
+    },
+    {
+     "h": 1798398000000,
+     "p": 5,
+     "w": 5,
+     "g": 6,
+     "dir": 28
+    },
+    {
+     "h": 1798401600000,
+     "p": null,
+     "w": 2,
+     "g": 7,
+     "dir": 45
+    },
+    {
+     "h": 1798405200000,
+     "p": 19,
+     "w": 3,
+     "g": 8,
+     "dir": 62
+    },
+    {
+     "h": 1798408800000,
+     "p": 26,
+     "w": 3,
+     "g": 9,
+     "dir": 79
+    },
+    {
+     "h": 1798412400000,
+     "p": 33,
+     "w": 4,
+     "g": 10,
+     "dir": 96
+    },
+    {
+     "h": 1798416000000,
+     "p": 40,
+     "w": 5,
+     "g": 11,
+     "dir": 113
+    },
+    {
+     "h": 1798419600000,
+     "p": 47,
+     "w": 2,
+     "g": 11,
+     "dir": 130
+    },
+    {
+     "h": 1798423200000,
+     "p": 54,
+     "w": 3,
+     "g": 12,
+     "dir": 147
+    },
+    {
+     "h": 1798426800000,
+     "p": 61,
+     "w": 3,
+     "g": 13,
+     "dir": 164
+    },
+    {
+     "h": 1798430400000,
+     "p": 68,
+     "w": 4,
+     "g": 14,
+     "dir": 181
+    },
+    {
+     "h": 1798434000000,
+     "p": null,
+     "w": 5,
+     "g": 15,
+     "dir": 198
+    },
+    {
+     "h": 1798437600000,
+     "p": 82,
+     "w": 2,
+     "g": 6,
+     "dir": 215
+    },
+    {
+     "h": 1798441200000,
+     "p": 89,
+     "w": 3,
+     "g": 7,
+     "dir": 232
+    },
+    {
+     "h": 1798444800000,
+     "p": 96,
+     "w": 3,
+     "g": 8,
+     "dir": 249
+    },
+    {
+     "h": 1798448400000,
+     "p": 2,
+     "w": 4,
+     "g": 9,
+     "dir": 266
+    },
+    {
+     "h": 1798452000000,
+     "p": 9,
+     "w": 5,
+     "g": 10,
+     "dir": 283
+    },
+    {
+     "h": 1798455600000,
+     "p": 16,
+     "w": 2,
+     "g": 11,
+     "dir": 300
+    },
+    {
+     "h": 1798459200000,
+     "p": 23,
+     "w": 3,
+     "g": 11,
+     "dir": 317
+    },
+    {
+     "h": 1798462800000,
+     "p": 30,
+     "w": 3,
+     "g": 12,
+     "dir": 334
+    },
+    {
+     "h": 1798466400000,
+     "p": null,
+     "w": 4,
+     "g": 13,
+     "dir": 351
+    },
+    {
+     "h": 1798470000000,
+     "p": 44,
+     "w": 5,
+     "g": 14,
+     "dir": 8
+    },
+    {
+     "h": 1798473600000,
+     "p": 51,
+     "w": 2,
+     "g": 15,
+     "dir": 25
+    },
+    {
+     "h": 1798477200000,
+     "p": 58,
+     "w": 3,
+     "g": 6,
+     "dir": 42
+    },
+    {
+     "h": 1798480800000,
+     "p": 65,
+     "w": 3,
+     "g": 7,
+     "dir": 59
+    },
+    {
+     "h": 1798484400000,
+     "p": 72,
+     "w": 4,
+     "g": 8,
+     "dir": 76
+    },
+    {
+     "h": 1798488000000,
+     "p": 79,
+     "w": 5,
+     "g": 9,
+     "dir": 93
+    },
+    {
+     "h": 1798491600000,
+     "p": 86,
+     "w": 2,
+     "g": 10,
+     "dir": 110
+    },
+    {
+     "h": 1798495200000,
+     "p": 93,
+     "w": 3,
+     "g": 11,
+     "dir": 127
+    },
+    {
+     "h": 1798498800000,
+     "p": null,
+     "w": 3,
+     "g": 11,
+     "dir": 144
+    },
+    {
+     "h": 1798502400000,
+     "p": 6,
+     "w": 4,
+     "g": 12,
+     "dir": 161
+    },
+    {
+     "h": 1798506000000,
+     "p": 13,
+     "w": 5,
+     "g": 13,
+     "dir": 178
+    },
+    {
+     "h": 1798509600000,
+     "p": 20,
+     "w": 2,
+     "g": 14,
+     "dir": 195
+    },
+    {
+     "h": 1798513200000,
+     "p": 27,
+     "w": 3,
+     "g": 15,
+     "dir": 212
+    },
+    {
+     "h": 1798516800000,
+     "p": 34,
+     "w": 3,
+     "g": 6,
+     "dir": 229
+    },
+    {
+     "h": 1798520400000,
+     "p": 41,
+     "w": 4,
+     "g": 7,
+     "dir": 246
+    },
+    {
+     "h": 1798524000000,
+     "p": 48,
+     "w": 5,
+     "g": 8,
+     "dir": 263
+    },
+    {
+     "h": 1798527600000,
+     "p": 55,
+     "w": 2,
+     "g": 9,
+     "dir": 280
+    },
+    {
+     "h": 1798531200000,
+     "p": null,
+     "w": 3,
+     "g": 10,
+     "dir": 297
+    },
+    {
+     "h": 1798534800000,
+     "p": 69,
+     "w": 3,
+     "g": 11,
+     "dir": 314
+    },
+    {
+     "h": 1798538400000,
+     "p": 76,
+     "w": 4,
+     "g": 11,
+     "dir": 331
+    },
+    {
+     "h": 1798542000000,
+     "p": 83,
+     "w": 5,
+     "g": 12,
+     "dir": 348
+    }
+   ],
+   "days": [
+    {
+     "d": "2026-12-27",
+     "p": 95,
+     "w": 7,
+     "g": 16,
+     "dir": 338,
+     "snow": 0.0
+    },
+    {
+     "d": "2026-12-28",
+     "p": null,
+     "w": 3,
+     "g": 8,
+     "dir": 10,
+     "snow": 2.5
+    },
+    {
+     "d": "2026-12-29",
+     "p": 10,
+     "w": 2,
+     "g": 6,
+     "dir": 90,
+     "snow": 0.0
+    }
+   ],
+   "risk": [
+    {
+     "kind": "ice",
+     "from": 1798387200000,
+     "to": 1798405200000,
+     "cm": 0.0
+    },
+    {
+     "kind": "snow",
+     "from": 1798419600000,
+     "to": 1798441200000,
+     "cm": 2.5
+    },
+    {
+     "kind": "fog",
+     "from": 1798398000000,
+     "to": 1798412400000,
+     "cm": 0.0
+    }
+   ],
+   "air": {
+    "aqi": 47,
+    "pm10": 32,
+    "pm25": 22,
+    "no2": 13,
+    "o3": null,
+    "uv": 0,
+    "pollen": [
+     [
+      "birch",
+      56
+     ]
+    ]
+   },
+   "bio": {
+    "level": 2,
+    "why": [
+     "rychle se mění tlak vzduchu",
+     "výrazně se mění teplota",
+     "silně fouká",
+     "je horší vzduch"
+    ]
+   }
+  },
+  "only_air": {
+   "hours": [],
+   "days": [],
+   "risk": [],
+   "air": {
+    "aqi": 47,
+    "pm10": 32,
+    "pm25": 22,
+    "no2": 13,
+    "o3": null,
+    "uv": 0,
+    "pollen": [
+     [
+      "birch",
+      56
+     ]
+    ]
+   },
+   "bio": null
+  },
+  "only_fc": {
+   "hours": [
+    {
+     "h": 1798372800000,
+     "p": 57,
+     "w": 3,
+     "g": 10,
+     "dir": 269
+    },
+    {
+     "h": 1798376400000,
+     "p": 64,
+     "w": 4,
+     "g": 11,
+     "dir": 286
+    },
+    {
+     "h": 1798380000000,
+     "p": 71,
+     "w": 5,
+     "g": 11,
+     "dir": 303
+    },
+    {
+     "h": 1798383600000,
+     "p": 78,
+     "w": 2,
+     "g": 12,
+     "dir": 320
+    },
+    {
+     "h": 1798387200000,
+     "p": 85,
+     "w": 3,
+     "g": 13,
+     "dir": 337
+    },
+    {
+     "h": 1798390800000,
+     "p": 92,
+     "w": 3,
+     "g": 14,
+     "dir": 354
+    },
+    {
+     "h": 1798394400000,
+     "p": 99,
+     "w": 4,
+     "g": 15,
+     "dir": 11
+    },
+    {
+     "h": 1798398000000,
+     "p": 5,
+     "w": 5,
+     "g": 6,
+     "dir": 28
+    },
+    {
+     "h": 1798401600000,
+     "p": null,
+     "w": 2,
+     "g": 7,
+     "dir": 45
+    },
+    {
+     "h": 1798405200000,
+     "p": 19,
+     "w": 3,
+     "g": 8,
+     "dir": 62
+    },
+    {
+     "h": 1798408800000,
+     "p": 26,
+     "w": 3,
+     "g": 9,
+     "dir": 79
+    },
+    {
+     "h": 1798412400000,
+     "p": 33,
+     "w": 4,
+     "g": 10,
+     "dir": 96
+    },
+    {
+     "h": 1798416000000,
+     "p": 40,
+     "w": 5,
+     "g": 11,
+     "dir": 113
+    },
+    {
+     "h": 1798419600000,
+     "p": 47,
+     "w": 2,
+     "g": 11,
+     "dir": 130
+    },
+    {
+     "h": 1798423200000,
+     "p": 54,
+     "w": 3,
+     "g": 12,
+     "dir": 147
+    },
+    {
+     "h": 1798426800000,
+     "p": 61,
+     "w": 3,
+     "g": 13,
+     "dir": 164
+    },
+    {
+     "h": 1798430400000,
+     "p": 68,
+     "w": 4,
+     "g": 14,
+     "dir": 181
+    },
+    {
+     "h": 1798434000000,
+     "p": null,
+     "w": 5,
+     "g": 15,
+     "dir": 198
+    },
+    {
+     "h": 1798437600000,
+     "p": 82,
+     "w": 2,
+     "g": 6,
+     "dir": 215
+    },
+    {
+     "h": 1798441200000,
+     "p": 89,
+     "w": 3,
+     "g": 7,
+     "dir": 232
+    },
+    {
+     "h": 1798444800000,
+     "p": 96,
+     "w": 3,
+     "g": 8,
+     "dir": 249
+    },
+    {
+     "h": 1798448400000,
+     "p": 2,
+     "w": 4,
+     "g": 9,
+     "dir": 266
+    },
+    {
+     "h": 1798452000000,
+     "p": 9,
+     "w": 5,
+     "g": 10,
+     "dir": 283
+    },
+    {
+     "h": 1798455600000,
+     "p": 16,
+     "w": 2,
+     "g": 11,
+     "dir": 300
+    },
+    {
+     "h": 1798459200000,
+     "p": 23,
+     "w": 3,
+     "g": 11,
+     "dir": 317
+    },
+    {
+     "h": 1798462800000,
+     "p": 30,
+     "w": 3,
+     "g": 12,
+     "dir": 334
+    },
+    {
+     "h": 1798466400000,
+     "p": null,
+     "w": 4,
+     "g": 13,
+     "dir": 351
+    },
+    {
+     "h": 1798470000000,
+     "p": 44,
+     "w": 5,
+     "g": 14,
+     "dir": 8
+    },
+    {
+     "h": 1798473600000,
+     "p": 51,
+     "w": 2,
+     "g": 15,
+     "dir": 25
+    },
+    {
+     "h": 1798477200000,
+     "p": 58,
+     "w": 3,
+     "g": 6,
+     "dir": 42
+    },
+    {
+     "h": 1798480800000,
+     "p": 65,
+     "w": 3,
+     "g": 7,
+     "dir": 59
+    },
+    {
+     "h": 1798484400000,
+     "p": 72,
+     "w": 4,
+     "g": 8,
+     "dir": 76
+    },
+    {
+     "h": 1798488000000,
+     "p": 79,
+     "w": 5,
+     "g": 9,
+     "dir": 93
+    },
+    {
+     "h": 1798491600000,
+     "p": 86,
+     "w": 2,
+     "g": 10,
+     "dir": 110
+    },
+    {
+     "h": 1798495200000,
+     "p": 93,
+     "w": 3,
+     "g": 11,
+     "dir": 127
+    },
+    {
+     "h": 1798498800000,
+     "p": null,
+     "w": 3,
+     "g": 11,
+     "dir": 144
+    },
+    {
+     "h": 1798502400000,
+     "p": 6,
+     "w": 4,
+     "g": 12,
+     "dir": 161
+    },
+    {
+     "h": 1798506000000,
+     "p": 13,
+     "w": 5,
+     "g": 13,
+     "dir": 178
+    },
+    {
+     "h": 1798509600000,
+     "p": 20,
+     "w": 2,
+     "g": 14,
+     "dir": 195
+    },
+    {
+     "h": 1798513200000,
+     "p": 27,
+     "w": 3,
+     "g": 15,
+     "dir": 212
+    },
+    {
+     "h": 1798516800000,
+     "p": 34,
+     "w": 3,
+     "g": 6,
+     "dir": 229
+    },
+    {
+     "h": 1798520400000,
+     "p": 41,
+     "w": 4,
+     "g": 7,
+     "dir": 246
+    },
+    {
+     "h": 1798524000000,
+     "p": 48,
+     "w": 5,
+     "g": 8,
+     "dir": 263
+    },
+    {
+     "h": 1798527600000,
+     "p": 55,
+     "w": 2,
+     "g": 9,
+     "dir": 280
+    },
+    {
+     "h": 1798531200000,
+     "p": null,
+     "w": 3,
+     "g": 10,
+     "dir": 297
+    },
+    {
+     "h": 1798534800000,
+     "p": 69,
+     "w": 3,
+     "g": 11,
+     "dir": 314
+    },
+    {
+     "h": 1798538400000,
+     "p": 76,
+     "w": 4,
+     "g": 11,
+     "dir": 331
+    },
+    {
+     "h": 1798542000000,
+     "p": 83,
+     "w": 5,
+     "g": 12,
+     "dir": 348
+    }
+   ],
+   "days": [
+    {
+     "d": "2026-12-27",
+     "p": 95,
+     "w": 7,
+     "g": 16,
+     "dir": 338,
+     "snow": 0.0
+    },
+    {
+     "d": "2026-12-28",
+     "p": null,
+     "w": 3,
+     "g": 8,
+     "dir": 10,
+     "snow": 2.5
+    },
+    {
+     "d": "2026-12-29",
+     "p": 10,
+     "w": 2,
+     "g": 6,
+     "dir": 90,
+     "snow": 0.0
+    }
+   ],
+   "risk": [
+    {
+     "kind": "ice",
+     "from": 1798387200000,
+     "to": 1798405200000,
+     "cm": 0.0
+    },
+    {
+     "kind": "snow",
+     "from": 1798419600000,
+     "to": 1798441200000,
+     "cm": 2.5
+    },
+    {
+     "kind": "fog",
+     "from": 1798398000000,
+     "to": 1798412400000,
+     "cm": 0.0
+    }
+   ],
+   "air": null,
+   "bio": {
+    "level": 1,
+    "why": [
+     "rychle se mění tlak vzduchu",
+     "výrazně se mění teplota",
+     "silně fouká"
+    ]
+   }
+  },
+  "texts": [
+   "Silnice a chodníky mohou klouzat, dnes od 17 do 22 h.",
+   "Má napadnout asi 2,5 cm sněhu, zítra od 2 do 8 h.",
+   "Dohlednost může klesnout pod kilometr, dnes od 20 do 24 h."
+  ],
+  "winds": [
+   [
+    0,
+    "severní"
+   ],
+   [
+    22,
+    "severní"
+   ],
+   [
+    23,
+    "severovýchodní"
+   ],
+   [
+    180,
+    "jižní"
+   ],
+   [
+    337,
+    "severozápadní"
+   ],
+   [
+    338,
+    "severní"
+   ],
+   [
+    359,
+    "severní"
+   ]
+  ],
+  "sun": [
+   [
+    "2026-12-27",
+    49.405,
+    16.414,
+    1798354179897,
+    1798383639022
+   ],
+   [
+    "2026-06-21",
+    50.088,
+    14.42,
+    1782010347574,
+    1782069333817
+   ],
+   [
+    "2026-03-20",
+    48.15,
+    17.11,
+    1773982512096,
+    1774026183124
+   ]
+  ],
+  "moon": [
+   [
+    1798372800000,
+    {
+     "a": 228,
+     "lit": 84,
+     "name": "couvající měsíc",
+     "full": "2027-01-22",
+     "new": "2027-01-07"
+    }
+   ],
+   [
+    1799064000000,
+    {
+     "a": 323,
+     "lit": 10,
+     "name": "ubývající srpek",
+     "full": "2027-01-22",
+     "new": "2027-01-07"
+    }
+   ],
+   [
+    1799841600000,
+    {
+     "a": 62,
+     "lit": 27,
+     "name": "dorůstající srpek",
+     "full": "2027-01-22",
+     "new": "2027-02-06"
+    }
+   ],
+   [
+    1781092800000,
+    {
+     "a": 296,
+     "lit": 28,
+     "name": "ubývající srpek",
+     "full": "2026-06-30",
+     "new": "2026-06-15"
+    }
+   ]
+  ]
+ },
+ "rep": {
+  "d": {
+   "rating": {
+    "denik.cz": "A",
+    "x.cz": "B-"
+   },
+   "bad": [
+    "spatny.cz"
+   ],
+   "kon": {
+    "klam.sk": 7.5
+   }
+  },
+  "out": [
+   [
+    "denik.cz",
+    5.0,
+    "Známka A v MediaRatingu Nadačního fondu nezávislé žurnalistiky"
+   ],
+   [
+    "brnensky.denik.cz",
+    5.0,
+    "Známka A v MediaRatingu Nadačního fondu nezávislé žurnalistiky"
+   ],
+   [
+    "x.cz",
+    2.0,
+    "Známka B- v MediaRatingu Nadačního fondu nezávislé žurnalistiky"
+   ],
+   [
+    "spatny.cz",
+    1.0,
+    "Na seznamu dezinformačních a konspiračních webů Nadačního fondu nezávislé žurnalistiky"
+   ],
+   [
+    "www2.spatny.cz",
+    1.0,
+    "Na seznamu dezinformačních a konspiračních webů Nadačního fondu nezávislé žurnalistiky"
+   ],
+   [
+    "klam.sk",
+    1.0,
+    "Na seznamu webů se sporným obsahem konspiratori.sk (skóre 7,5 z 10)"
+   ],
+   [
+    "nic.cz",
+    null,
+    "Bez veřejného hodnocení"
+   ],
+   [
+    "xdenik.cz",
+    null,
+    "Bez veřejného hodnocení"
+   ]
+  ]
+ },
+ "ago": [
+  [
+   0,
+   "právě teď"
+  ],
+  [
+   5,
+   "před 5 min"
+  ],
+  [
+   60,
+   "před 1 h"
+  ],
+  [
+   1439,
+   "před 23 h"
+  ],
+  [
+   1440,
+   "včera"
+  ],
+  [
+   4000,
+   "před 2 dny"
+  ]
+ ]
+}

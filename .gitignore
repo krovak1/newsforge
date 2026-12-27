@@ -11,3 +11,12 @@ build/
 .vscode/
 *.exe
 tools/
+
+# podpisový klíč sem nepatří
+*.jks
+*.keystore
+heslo.txt
+klic/
+KEYSTORE*
+android/debug.apk
+android/shots/

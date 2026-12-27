@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["README.md", "CHANGELOG.md", "docs/**"]
+    paths-ignore: ["README.md", "CHANGELOG.md", "docs/**", "android/**", ".github/workflows/android.yml", "vse.*"]
   workflow_dispatch:
 
 permissions:
@@ -45,10 +45,13 @@ jobs:
               libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 fonts-noto-core && break
           done
           pip install PyQt6 certifi
+      - name: Stejná verze pro počítač a Android
+        run: grep -q "versionName = \"$(python -c 'from newsforge_app.config import VERSION; print(VERSION)')\"" android/app/build.gradle.kts
       - name: Testy
         run: |
           set -e
           for t in tests/test_*.py; do echo "== $t"; timeout 300 python "$t"; done
+          cmp tests/priklady.json android/app/src/test/resources/priklady.json
       # Weby občas adresu kanálu změní nebo dotazy ze serverů GitHubu odmítnou, proto je to jen upozornění.
       - name: Zkouška všech zdrojů zpráv
         continue-on-error: true
@@ -154,15 +157,24 @@ jobs:
             dist/*.exe
             dist/*.zip
 
+  android:
+    needs: test
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+
   # Vydání vznikne jen z tagu nebo ručním spuštěním.
   release:
-    needs: [test, deb, rpm, arch, windows]
+    needs: [test, deb, rpm, arch, windows, android]
     if: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
-      - run: ls -la out
+      - name: APK jen s vlastním podpisem
+        if: ${{ needs.android.outputs.own != 'true' }}
+        run: rm -f out/*.apk; echo "::warning title=Vydání bez APK::Chybí podpisový klíč, viz android/README.md"
+      - run: rm -f out/debug.apk; ls -la out
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.test.outputs.tag }}
@@ -172,8 +184,9 @@ jobs:
           files: out/*
           overwrite_files: true
           body: |
-            České a slovenské zprávy na jednom místě, pro Linux a Windows. Novinky jsou v [seznamu změn](https://github.com/krovak1/newsforge/blob/main/CHANGELOG.md).
+            České a slovenské zprávy, sport a počasí na jednom místě, pro Linux, Windows a Android. Novinky: [počítač](https://github.com/krovak1/newsforge/blob/main/CHANGELOG.md), [Android](https://github.com/krovak1/newsforge/blob/main/android/CHANGELOG.md).
 
+            - **Android 8 a novější:** `NewsForge-*-android.apk`
             - **Fedora:** `sudo dnf install ./newsforge-*.rpm`
             - **Debian, Ubuntu, Kubuntu:** `sudo apt install ./newsforge_*.deb`
             - **Arch, Manjaro:** `sudo pacman -U newsforge-*.pkg.tar.zst`

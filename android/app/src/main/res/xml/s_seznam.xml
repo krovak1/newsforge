@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:minWidth="250dp" android:minHeight="250dp" android:minResizeWidth="180dp" android:minResizeHeight="110dp"
+    android:targetCellWidth="4" android:targetCellHeight="4" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget_seznam" android:previewImage="@drawable/nahled_s_seznam" android:description="@string/s_seznam_popis"
+    android:configure="cz.marek.newsforge.WidgetConfig" android:widgetFeatures="reconfigurable|configuration_optional" android:updatePeriodMillis="3600000" tools:targetApi="31" />
