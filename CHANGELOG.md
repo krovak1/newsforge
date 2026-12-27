@@ -1,0 +1,29 @@
+# Změny
+
+## 1.1.0 – 27. 12. 2026
+
+- Oprava: vzhled (velké karty, karty, řádky, kompaktní) funguje na všech kartách včetně Počasí, Zdrojů a Kdo o tom píše; každá karta si pamatuje svůj a jde ho použít všude
+- Zprávy z okolí: podle vaší obce a okruhu 10 až 60 km, řada na Domů a kategorie Okolí; 19 dalších krajských zdrojů, zdroje vašeho kraje se zapnou samy
+- Radar má čtyři podklady: barevnou mapu, letecké snímky, šedý a tmavý
+- Karta Počasí jde upravit jako Domů: části zapnout, vypnout a přerovnat
+- Nabídka vzhledu už nevyčnívá z okna
+
+## 1.0.2 – 27. 12. 2026
+
+- Počasí je v postranním panelu hned pod Zprávami
+
+## 1.0.1 – 27. 12. 2026
+
+- Další technické weby: MobilMania, Cnews, Chip, mobilenet.cz, SMARTmania, fDrive; vypnuté čekají ve Zdrojích Mobilizujeme.cz a Jablíčkář
+
+## 1.0.0 – 27. 12. 2026
+
+- První vydání pro Linux a Windows
+- 64 českých a slovenských zdrojů, vlastní zdroje podle adresy webu nebo RSS
+- Domů s hlavními zprávami, výběrem Pro vás, sledovanými tématy, kategoriemi, krátkým počasím, svátkem a kurzy; řady jde vypnout a přerovnat
+- Karta Počasí: hodiny, dny, dlouhodobý výhled, radar, výstrahy a slovní předpověď ČHMÚ, srovnání pěti zdrojů
+- Hvězdičky zdrojů podle MediaRatingu NFNZ, seznamů dezinformačních webů a vlastního hodnocení, filtr podle hvězdiček
+- Stejné zprávy z různých médií spojené do jedné karty, česky i slovensky
+- Filtry podle kategorie, zdroje, jazyka a přečtení, hledání, skrytá slova
+- Společná data s mobilem a dalšími počítači přes OneDrive nebo pCloud ve složce Databáze/newsforge
+- Okénko se zprávami na ploše, oznamovací oblast, šest motivů z AudioForge

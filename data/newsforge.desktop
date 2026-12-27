@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=NewsForge
+GenericName=News Reader
+GenericName[cs]=Čtečka zpráv
+Comment=Czech and Slovak news in one place
+Comment[cs]=České a slovenské zprávy na jednom místě
+Exec=newsforge
+Icon=newsforge
+Terminal=false
+StartupNotify=true
+Categories=Network;News;Feed;
+Keywords=news;rss;feed;
+Keywords[cs]=zprávy;noviny;rss;zpravodajství;
+StartupWMClass=newsforge

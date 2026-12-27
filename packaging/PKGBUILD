@@ -1,0 +1,17 @@
+# Maintainer: Marek Chromý <marekchromy@seznam.cz>
+pkgname=newsforge
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="NewsForge – české a slovenské zprávy na jednom místě"
+arch=('any')
+url="https://github.com/krovak1/newsforge"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-pyqt6' 'qt6-svg' 'qt6-imageformats')
+optdepends=('python-certifi: přibalené kořenové certifikáty')
+source=("newsforge-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/newsforge-$pkgver"
+  bash packaging/install-files.sh "$pkgdir"
+}

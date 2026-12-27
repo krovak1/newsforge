@@ -1,0 +1,13 @@
+Package: newsforge
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: all
+Maintainer: Marek Chromý <marekchromy@seznam.cz>
+Depends: python3 (>= 3.10), python3-pyqt6, python3-pyqt6.qtsvg, qt6-image-formats-plugins
+Recommends: ca-certificates, python3-certifi
+Homepage: https://github.com/krovak1/newsforge
+Description: NewsForge – české a slovenské zprávy na jednom místě
+ Čtečka zpráv z veřejných RSS kanálů českých a slovenských médií. Stejné
+ zprávy spojuje dohromady, třídí je do kategorií a přes OneDrive nebo pCloud
+ má společné uložené zprávy a nastavení s verzí pro Android.

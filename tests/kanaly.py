@@ -1,0 +1,154 @@
+"""Vymyšlené kanály ve tvarech, které skutečné weby používají, a výroba souboru priklady.json společného s verzí pro Android.
+
+    python tests/kanaly.py      přepíše tests/priklady.json podle současného jádra (pak ho zkopírujte i do newsforge-android/app/src/test/resources)
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from newsforge_app import core, reputation, state, weather  # noqa: E402
+
+NOW = 1798372800000          # 27. 12. 2026 12:00 UTC
+CS, SK = {"id": "a", "lang": "cs"}, {"id": "b", "lang": "sk"}
+FEEDS = [
+    ("rss s enclosure a CDATA", CS, {}, """<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>Web</title><image><url>https://x.cz/logo.png</url></image>
+<item><title><![CDATA[Řeka opadla, most je <b>otevřený</b>]]></title><description><![CDATA[<p>Most u&nbsp;mlýna je znovu otevřený.</p><img src="https://x.cz/1.gif" width="1">]]></description>
+<link>https://www.X.cz/clanek/domaci/most-1?utm_source=rss&amp;id=5#top</link><pubDate>Sun, 27 Dec 2026 07:00:00 GMT</pubDate><category domain="https://x.cz/5">Domácí</category>
+<enclosure url="http://img.x.cz/a.jpg?w=360" type="image/webp"></enclosure></item></channel></rss>"""),
+    ("szn rozšíření, sekce", CS, {}, """<rss xmlns:szn="https://www.seznam.cz"><channel><item><title>Závody lodí vyhrál domácí tým</title><link>https://s.cz/clanek/sport-zavody-lodi-22</link>
+<description>Popis &amp;amp; víc.</description><pubDate>Sat, 26 Dec 2026 16:25:05 +0100</pubDate><szn:image><szn:url>https://d.cz/i.jpeg?fl=res,1200,,3|jpg</szn:url><szn:title>t</szn:title></szn:image>
+<szn:sections><value>Právě se děje</value><value>Hokej</value></szn:sections></item></channel></rss>"""),
+    ("atom", CS, {}, """<feed xmlns="http://www.w3.org/2005/Atom"><title>T</title><entry><title type="html">V Alpách sněží</title><link rel="alternate" href="https://t.cz/zahranici/a-1"/>
+<link rel="enclosure" type="image/jpeg" href="https://t.cz/i.jpg"/><updated>2026-12-27T14:05:00+01:00</updated><published>2026-12-27T10:05:00+01:00</published><summary>Hodně.</summary>
+<category term="Zpravodajství"/></entry></feed>"""),
+    ("obrázek v popisu, bez pásma", SK, {}, """<rss><channel><item><title>Nový most v Žiline</title><link>https://n.sk/clanok/9</link><pubDate>Sun, 27 Dec 2026 11:54:00</pubDate>
+<description>&lt;img src=&quot;//n.sk/o.jpg&quot; width=&quot;300&quot;&gt; Most stojí.</description></item></channel></rss>"""),
+    ("image:image a dvouciferný rok", SK, {}, """<rss><channel><item><title>Veda v škole</title><link>https://d.sk/1/veda/</link><category><![CDATA[Zo Slovenska]]></category><pubDate>Fri, 25 Dec 26 23:00:00 +0000</pubDate>
+<image:image><image:url><![CDATA[ https://d.sk/f.jpg?w=450&h=300 ]]></image:url><image:title></image:title><image:link>https://d.sk/1/</image:link></image:image></item></channel></rss>"""),
+    ("chatr:image, dlouhý obsah", SK, {}, """<rss><channel><item><title>Výstava hračiek</title><link>https://s.sk/v</link><category>Titulka</category><category>Kultúra</category>
+<content:encoded><![CDATA[<p>Prvý odsek.</p><title>nie</title><link>nie</link>]]></content:encoded><chatr:image src='https://s.sk/i-538x303.png' original='https://s.sk/i.png'></chatr:image></item></channel></rss>"""),
+    ("media:content, víc velikostí", CS, {"cat": "ekonomika"}, """<rss><channel><item><title>Mouka zlevnila</title><link>https://h.cz/c1-1</link><dc:date>2026-12-26T20:12:00+01:00</dc:date>
+<media:content url="https://h.cz/m.jpg" medium="image" width="200"/><media:content url="https://h.cz/v.jpg" medium="image" width="900"/><media:content url="https://h.cz/v.mp4" type="video/mp4" width="1900"/></item></channel></rss>"""),
+    ("rozbité XML: holé &, neuzavřená značka", CS, {}, """<rss><channel><item><title>Kafe & čaj</title><link>https://r.cz/a?x=1&y=2</link><description>a<br>b</description><pubDate>nesmysl</pubDate></item>
+<item><title></title><link>https://r.cz/b</link></item><item><title>Bez odkazu</title></item><item><title>Cizí odkaz</title><link>javascript:alert(1)</link></item></channel></rss>"""),
+    ("rdf a kategorie jedním písmenem", {**CS, "map": {"e": "ekonomika"}}, {}, """<rdf:RDF><channel rdf:about="x"><items/></channel><item rdf:about="z"><title>Trhy rostou</title><link>https://c.cz/zpravy/1</link>
+<category>e</category><dc:date>2026-12-27T02:36:48Z</dc:date></item></rdf:RDF>"""),
+    ("entita se nenačítá", CS, {}, """<!DOCTYPE rss [<!ENTITY x SYSTEM "file:///etc/passwd">]><rss><channel><item><title>A &x; B</title><link>https://e.cz/magazin/1</link></item></channel></rss>"""),
+]
+DATES = ["Sun, 27 Dec 2026 07:00:00 GMT", "Sat, 26 Dec 2026 16:25:05 +0100", "27 Dec 26 1:02 +0000", "2026-12-27T14:05:00+01:00", "2026-12-27T02:36:48Z", "2026-12-27T02:36:48.123-0530",
+         "Mon, 15 Jun 2026 10:00:00", "2026-03-29T01:59:00", "2026-03-29T03:00:00", "2026-10-25T03:00:00", "2026-12-27", "Tue, 15 Jun 2026 10:00:00 CEST", "Mon, 32 Dec 2026 10:00:00 GMT", "now", ""]
+LINKS = ["https://www.A.cz/Clanek/1?utm_source=rss&id=7&utm_medium=x#komentare", "HTTP://b.cz/x", "https://c.cz/?rss=1", " https://d.cz/a?b=c&d "]
+TITLES = [("a", 10, "Sníh zasypal Vysočinu, silničáři vyjeli se všemi sypači", "V noci napadlo dvacet centimetrů."), ("b", 14, "Vysočinu zasypal sníh, sypače vyjely v noci", ""), ("c", 20, "Divadlo otevřelo po opravě", ""),
+          ("b", 30, "Hokejisté otočili zápas z 0:3 a mají postup", ""), ("c", 41, "Hokejisté otočili zápas ze stavu 0:3 a slaví", "Branka padla v závěru."), ("a", 55, "Pekaři zdražovat nechtějí", ""),
+          ("a", 61, "Vlaky přepravily rekordní počet lidí", ""), ("c", 70, "Muzeum hledá pamětníky tramvaje", ""), ("b", 90, "Robot prozkoumal zatopenou jeskyni", ""), ("a", 95, "Lisabon omezí auta v centru", "")]
+
+
+H = core.HOUR
+
+
+def iso(ts):
+    import time
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts / 1000))
+
+
+def yr():
+    """Odpověď ve tvaru Locationforecast: 30 h po hodině, pak po šesti."""
+    codes, l = ["clearsky_day", "fair_night", "partlycloudy_day", "cloudy", "lightsnowshowers_day", "heavyrain", "sleet", "rainshowersandthunder_day", "fog", "clearsky_night"], []
+    for i in [*range(-2, 30), *range(30, 120, 6)]:
+        n = {"summary": {"symbol_code": codes[i % 10]}, "details": {"precipitation_amount": i % 4 * .35}}
+        d = {"instant": {"details": {"air_temperature": round(-3.5 + (i * 7 % 23) * .45, 1), "relative_humidity": 81.5, "wind_speed": 3.5, "apparent_air_temperature": -7.2}}}
+        if i < 30:
+            d["next_1_hours"] = n
+        if i < 114:
+            d["next_6_hours"] = {**n, "details": {"precipitation_amount": i % 4 * .8, "air_temperature_max": 4.5 + i % 3, "air_temperature_min": -6.5 - i % 5}}
+        l.append({"time": iso(NOW + i * H), "data": d})
+    return {"type": "Feature", "properties": {"timeseries": l}}
+
+
+def om():
+    import datetime
+    d0 = datetime.datetime(2026, 12, 27)
+    h = [(d0 + datetime.timedelta(hours=i)) for i in range(96)]
+    return {"current": {"time": "2026-12-27T13:00", "temperature_2m": -.5, "apparent_temperature": -4.6, "relative_humidity_2m": 90, "weather_code": 0, "wind_speed_10m": 2.5, "is_day": 0},
+            "hourly": {"time": [f"{x:%Y-%m-%dT%H:%M}" for x in h], "temperature_2m": [round(i * .31 % 9 - 4, 1) if i < 90 else None for i in range(96)], "weather_code": [(0, 3, 71, 63, 95)[i % 5] for i in range(96)],
+                       "precipitation": [i % 7 * .15 for i in range(96)]},
+            "daily": {"time": [f"{d0 + datetime.timedelta(i):%Y-%m-%d}" for i in range(-1, 5)], "weather_code": [0, 71, 45, 3, 80, None], "temperature_2m_max": [1, .5, 2.5, -1.5, 3.2, None],
+                      "temperature_2m_min": [-3, -2.5, -.5, -9.4, 0, None], "precipitation_sum": [0, 1.25, None, .04, 7, None]}}
+
+
+CAP = """<?xml version="1.0" encoding="utf-8"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>x</identifier><sender>chmi@chmi.cz</sender>
+<info><language>cs</language><category>Met</category><event>Silná ledovka</event><responseType>Prepare</responseType><severity>Severe</severity><onset>2026-12-27T10:00:00+01:00</onset><expires>2026-12-28T09:00:00+01:00</expires>
+<description>Tvorba ledovky &amp; náledí.</description><instruction>Jezděte opatrně.</instruction><parameter><valueName>awareness_level</valueName><value>3; orange; Severe</value></parameter>
+<area><areaDesc>Jihomoravský kraj</areaDesc><geocode><valueName>CISORP</valueName><value>6201</value></geocode></area><area><areaDesc>Zlínský kraj</areaDesc></area><area><areaDesc>Beroun</areaDesc><geocode><valueName>CISORP</valueName><value>2101</value></geocode></area></info>
+<info><language>en</language><event>Severe ice</event><severity>Severe</severity><expires>2026-12-28T09:00:00+01:00</expires><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>
+<info><language>cs</language><event>Silný vítr</event><severity>Moderate</severity><onset>2026-12-27T20:00:00+01:00</onset><description>Nárazy 20 m/s.</description><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>
+<info><language>cs</language><event>Sněhové jazyky</event><severity>Moderate</severity><expires>2026-12-26T09:00:00+01:00</expires><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>
+<info><language>cs</language><event>Žádná výstraha</event><severity>Minor</severity><parameter><valueName>awareness_level</valueName><value>1; green; Minor</value></parameter><area><areaDesc>Jihomoravský kraj</areaDesc></area></info>
+<info><language>cs</language><event>Extrémní mráz</event><severity>Extreme</severity><expires>2026-12-29T09:00:00+01:00</expires><area><areaDesc>Karlovarský kraj</areaDesc></area></info></alert>"""
+WORDS = {"data": {"type": "FeatureCollection", "features": [{"properties": {"sent": "2026-12-27T10:00:00+01:00", "senderName": "Jan Mráz", "headline-main": {"headline": "Předpověď na neděli", "startTime":
+         "2026-12-27T12:00:00+01:00", "endTime": "2026-12-27T22:00:00+01:00"}, "data": [{"displayOrder": 2, "headline": "Vítr", "displayText": "Slabý."}, {"displayOrder": 1, "headline": "Počasí (12-22):",
+         "displayText": "Zataženo, <b>sněžení</b>."}, {"displayOrder": 3, "headline": "Nic"}]}}]}}
+INDEX = """<a href="../">../</a>
+<a href="web_pCK0tx_RPJM_301000.json">web_pCK0tx_RPJM_301000.json</a>   30-Nov-2026 10:01   2199
+<a href="web_pCK0tx_RPJM_271000.json">web_pCK0tx_RPJM_271000.json</a>   27-Dec-2026 10:01   2199
+<a href="web_pCK0tx_RPJM_270400.json">web_pCK0tx_RPJM_270400.json</a>   27-Dec-2026 04:01   2199"""
+REP = {"rating": {"denik.cz": "A", "x.cz": "B-"}, "bad": ["spatny.cz"], "kon": {"klam.sk": 7.5}}
+
+
+def arts():
+    return [core.Article(f"{i:02}", t, f"https://x.cz/{i}", d, "i" if i % 2 else "", NOW - m * 60_000, s, "sport" if "Hokej" in t else "cesko") for i, (s, m, t, d) in enumerate(TITLES)]
+
+
+PLACES = [["Lomnice", 49.405, 16.414, "RPJM", 1300], ["Tišnov", 49.349, 16.424, "RPJM", 9200], ["Veverská Bítýška", 49.276, 16.437, "RPJM", 3300], ["Hradec", 49.36, 16.35, "RPJM", 0], ["Lomnice nad Popelkou", 50.53, 15.37, "RPLB", 5600],
+          ["Lomnice", 50.212, 12.633, "RPKV", 1200], ["Brno", 49.195, 16.607, "RPJM", 380000], ["Praha", 50.088, 14.42, "RPPH", 1300000], ["Most", 49.41, 16.5, "RPJM", 100], ["Hradec", 49.871, 17.88, "RPMS", 900]]
+NEAR = [("a", "Z Tišnova pojede nová cyklostezka", ""), ("a", "Turisté míří do Lomnice", ""), ("r", "Turisté míří do Lomnice", ""), ("a", "V Lomnici u Tišnova hořelo", ""), ("r", "Lomnice nad Popelkou slaví", ""),
+        ("a", "Veverské Bítýšce chybí lékař", ""), ("a", "Hasiči vyjeli v noci", "Požár v Brně zaměstnal tři jednotky."), ("a", "Praha rozšíří metro", ""), ("r", "Nový most je otevřený", ""), ("r", "V Hradci sněží", ""), ("a", "Nic se neděje", "")]
+
+
+def near():
+    c = {"lat": 49.405, "lon": 16.414}
+    p = core.Places(PLACES, c, 30)
+    l = [core.Article(f"n{i:02}", t, f"https://{'www.denik' if i == 8 else 'brnensky.denik'}.cz/{i}", d, "", NOW - i * core.HOUR, s, "region") for i, (s, t, d) in enumerate(NEAR)]
+    sts = [core.Story([a]) for a in l[:-1]] + [core.Story([l[-1], l[0]])]
+    return {"places": PLACES, "radius": 30, "city": c, "names": [[n, round(d, 3), s] for n, d, _w, s in p.near], "stems": [[w, core.stems(w)] for w in ("lomnice", "hradec", "praha", "pisek", "brno", "most", "as")],
+            "find": [[t, loc, (lambda r: r and [r[0], round(r[1], 3)])(p.find(t + ". " + d, loc))] for s, t, d in NEAR for loc in (False, True)],
+            "arts": [a.json() for a in l], "out": [[s.lead.id, n] for s, n in core.near(sts, p, "RPJM", {"r": "RPJM"})]}
+
+
+def build():
+    order = {"a": 0, "b": 1, "c": 2}
+    sts = core.stories(arts(), order, NOW)
+    s1 = {"src:x": [5, True], "save:1": [9, None], "opt:lang": [3, "cs"], "read:r": [NOW - 15 * state.DAY, ["t", "cesko", "a"]], "mute:q": [NOW - 200 * state.DAY, None]}
+    s2 = {"src:x": [6, False], "save:1": [9, {"i": "1", "t": "t", "l": "l", "c": 1, "s": "s", "k": "k"}], "opt:lang": [2, "sk"], "topic:sníh": [1, True], "opt:view": [4, 7], "zmetek": 3}
+    return {
+        "now": NOW,
+        "feeds": [{"name": n, "src": s, "feed": f, "xml": x, "out": [a.json() for a in core.parse(x, s, f, NOW)]} for n, s, f, x in FEEDS],
+        "dates": [[d, core.when(d)] for d in DATES],
+        "links": [[u, core.canonical(u), core.article_id(u)] for u in LINKS],
+        "tokens": [[t, core.tokens(t)] for _s, _m, t, _d in TITLES],
+        "arts": [a.json() for a in arts()], "order": order,
+        "stories": [[[a.id for a in s.items], round(s.score, 6)] for s in sts],
+        "match": [[q, [a.id for a in arts() if core.matches(q, a)]] for q in ("sněhu", "sníh", "hokejista", "Vysočina", "0:3", "pekař")],
+        "search": [[q, [a.id for a in core.search(q, arts())]] for q in ("vyso", "ote div", "zzz")],
+        "foryou": [s.lead.id for s in core.for_you(sts, [["Hokejisté slaví", "sport", "b"]] * 6 + [["Vlaky jezdí", "cesko", "a"]] * 2, NOW, 5)],
+        "layout": [[k, on] for k, on in core.layout([["cat:sport", True], ["top", False], ["nic", True]])],
+        "sky": [[k, on] for k, on in core.layout([["compare", True], ["cat:sport", True], ["radar", False]], core.SKY)],
+        "views": [[p, v, core.view_of({"opt:view": "line", "opt:view.src": "card", "opt:view.news": v}.get, p)] for p, v in (("news", "big"), ("news", "nic"), ("home", ""), ("weather", ""), ("src", ""), ("story", ""))],
+        "near": near(),
+        "merge": {"a": s1, "b": {"items": s2}, "now": NOW, "out": state.prune(state.merge([s1, state.parse({"items": s2})]), NOW)},
+        "weather": {"yr": yr(), "yr_out": weather.parse_yr(yr(), NOW), "om": om(), "om_out": weather.parse_om("om", om(), NOW),
+                    "cap": CAP, "cap_out": {k: weather.parse_cap(CAP, k, NOW) for k in ("RPJM", "RPKV", "RPSC", "RPPH", "")}, "words": WORDS, "words_out": weather.parse_words(WORDS),
+                    "index": INDEX, "index_out": weather.newest(INDEX, r"web_pCK0tx_RPJM_\d+(?:_[A-Z]+)?\.json"),
+                    "local": [[iso(t), *weather.local(t)] for t in (NOW, core.when("2026-03-29T00:59:00Z"), core.when("2026-03-29T01:00:00Z"), core.when("2026-10-25T00:59:00Z"), core.when("2026-10-25T01:00:00Z"))],
+                    "regions": [[a, la, lo, weather.region(a, la, lo)] for a, la, lo in (("Jihomoravský kraj", 0, 0), ("South Moravian", 0, 0), ("Středočeský kraj", 0, 0), ("Praha", 0, 0), ("", 49.4, 16.4),
+                                ("Kraj Vysočina", 0, 0), ("Moravskoslezský kraj", 0, 0), ("Ústecký kraj", 0, 0))],
+                    "pixel": [[la, lo, *(round(v, 3) for v in weather.pixel(la, lo))] for la, lo in ((50.088, 14.42), (49.405, 16.414))], "slot": [weather.slot(NOW + 7 * 60_000, b) for b in (0, 5, 30)]},
+        "rep": {"d": REP, "out": [[h, *reputation.rate(h, REP)] for h in ("denik.cz", "brnensky.denik.cz", "x.cz", "spatny.cz", "www2.spatny.cz", "klam.sk", "nic.cz", "xdenik.cz")]},
+        "ago": [[m, core.ago(NOW - m * 60_000, NOW)] for m in (0, 5, 60, 1439, 1440, 4000)],
+    }
+
+
+if __name__ == "__main__":
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "priklady.json"), "w", encoding="utf-8") as f:
+        json.dump(build(), f, ensure_ascii=False, indent=1)
