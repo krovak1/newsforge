@@ -43,9 +43,9 @@ object Maps {
     suspend fun get(kind: String, home: Pair<Double, Double>?, zoom: Int): Base? {
         if (kind == "tmava" || kind == "seda") return null
         val near = zoom > 2 && home != null
-        val z = if (!near) 8 else if (zoom == 3) 9 else 10
+        val z = if (zoom == 0) 7 else if (!near) 8 else if (zoom == 3) 9 else 10
         // výřez po větších krocích, aby se při malém posunu místa nestahoval znovu
-        val r = if (!near) floatArrayOf(0f, 0f, Weather.RW.toFloat(), Weather.RH.toFloat()) else Weather.pixel(home!!.first, home.second).let { (x, y) ->
+        val r = if (zoom == 0) Draw.WIDE else if (!near) floatArrayOf(0f, 0f, Weather.RW.toFloat(), Weather.RH.toFloat()) else Weather.pixel(home!!.first, home.second).let { (x, y) ->
             val w = if (zoom == 3) 300f else 140f; val h = if (zoom == 3) 220f else 100f; val step = if (zoom == 3) 20f else 10f
             fun at(c: Double, len: Float, all: Float) = (floor((c.toFloat() - len / 2) / step) * step).coerceIn(0f, all - len)
             floatArrayOf(at(x, w, Weather.RW.toFloat()), at(y, h, Weather.RH.toFloat()), w, h)

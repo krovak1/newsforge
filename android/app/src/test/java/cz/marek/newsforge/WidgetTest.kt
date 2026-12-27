@@ -81,6 +81,16 @@ class WidgetTest {
         }
     }
 
+    /** Každá výška pohledu musí v každém tvaru widgetu ukázat něco jiného: čím výš, tím větší kus mapy. */
+    @Test fun vyskyRadaruSeLisi() {
+        for (w in listOf(170, 333, 382, 416)) for (h in listOf(110, 150, 190, 240, 330, 420)) {
+            val k = Draw.ZOOMS.indices.map { Draw.view(w.toFloat(), h.toFloat(), 49.4 to 16.4, it)[2] }
+            assertTrue("$w $h $k", k[0] < k[1] * .85f && k.zipWithNext().all { (a, b) -> a <= b })
+            val v = Draw.view(w.toFloat(), h.toFloat(), null, 0)
+            assertTrue("okraj $w $h", v[0] >= Draw.WIDE[0] - 1 && v[1] >= Draw.WIDE[1] - 1 && v[0] + w / v[2] <= Draw.WIDE[0] + Draw.WIDE[2] + 1 && v[1] + h / v[2] <= Draw.WIDE[1] + Draw.WIDE[3] + 1)
+        }
+    }
+
     @Test fun radarMaPopiskyUvnitr() {
         for (w in listOf(110, 170, 250, 333, 381, 520)) for (h in listOf(110, 160, 200, 229, 320)) for (font in listOf(.88f, 1.08f)) for (kind in listOf("mapa", "letecka")) {
             val p = CheckPen(w.toFloat(), h.toFloat(), font)

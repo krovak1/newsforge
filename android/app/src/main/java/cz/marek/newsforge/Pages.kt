@@ -344,6 +344,7 @@ class WidgetConfig : ComponentActivity() {
                             if (Maps.problem.isNotEmpty() && Maps.kind(map).let { it == "mapa" || it == "letecka" }) Text(Maps.problem, fontSize = 12.sp, color = Bad)
                             Text("Výška pohledu", fontWeight = FontWeight.SemiBold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) { Draw.ZOOMS.forEachIndexed { i, n -> FilterChip(zoom == i, { zoom = i }, { Text(n) }) } }
+                            if (zoom == 0) Note("Celá střední Evropa. České radary vidí jen kousek za hranice, dál je mapa ztmavená a srážky tam nejsou vidět.")
                             Text("Srážky", fontWeight = FontWeight.SemiBold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) { FilterChip(!stop, { stop = false }, { Text("V pohybu") }); FilterChip(stop, { stop = true }, { Text("Jen aktuální snímek") }) }
                         }

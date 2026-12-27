@@ -88,7 +88,7 @@ fun main(a: Array<String>) {
     val face = arrayOf(Font.createFont(Font.TRUETYPE_FONT, File(a[2])), Font.createFont(Font.TRUETYPE_FONT, File(a[3])))
     val m = Json.parse(File(a[4]).readText()) as Map<*, *>
     fun lines(k: String) = (m[k] as List<*>).map { l -> (l as List<*>).map { (it as Number).toDouble() }.chunked(2).flatMap { (o, la) -> Weather.pixel(la, o).let { listOf(it.first.toFloat(), it.second.toFloat()) } }.toFloatArray() }
-    val map = RadarMap(lines("staty"), lines("kraje"), (m["mesta"] as List<*>).map { it as List<*> }.map { c -> Weather.pixel((c[1] as Number).toDouble(), (c[2] as Number).toDouble()).let { Triple(c[0] as String, it.first.toFloat(), it.second.toFloat()) } })
+    val map = RadarMap(lines("staty"), lines("kraje"), (m["mesta"] as List<*>).map { it as List<*> }.map { c -> Weather.pixel((c[1] as Number).toDouble(), (c[2] as Number).toDouble()).let { Triple(c[0] as String, it.first.toFloat(), it.second.toFloat()) } }, wide = lines("evropa"))
     val alert = Alert("Silné sněžení", 3, NOW, NOW, "V polohách nad 400 metrů napadne 15 až 25 cm nového sněhu.", "", "")
     val more = mapOf("hours" to List(24) { i -> mapOf("h" to NOW + i * Core.HOUR, "p" to 60L, "w" to 5L, "g" to 11L, "dir" to 290L) }, "days" to listOf(mapOf("d" to Weather.local(NOW).first, "p" to 65L)), "air" to mapOf("aqi" to 27L), "bio" to mapOf("level" to 1L))
     fun data(ic: String, text: String, t: Int, al: Boolean = false) = WData("Lomnice", forecast(ic, text, t), if (al) listOf(alert) else emptyList(), ITEMS, "Hlavní zprávy", "Dnes 14:43", map, null, 49.405 to 16.414, NOW, 0, 6, more = more)
@@ -151,11 +151,12 @@ fun main(a: Array<String>) {
         val q = AwtPen(w, h, 1.6f, face); val l = Look(bg)
         val towns = (Json.parse(File(a[4]).resolveSibling("obce.json").readText()) as List<*>).map { it as List<*> }.filter { (it[4] as Number).toInt() > 800 }.sortedByDescending { (it[4] as Number).toInt() }
             .map { t -> Weather.pixel((t[1] as Number).toDouble(), (t[2] as Number).toDouble()).let { Triple(t[0] as String, it.first.toFloat(), it.second.toFloat()) } }
-        val d = WData(map = RadarMap(map.states, map.regions, map.cities, towns), base = if (b) Base("letecka", fake, 0f, 0f, 598f, 378f) else null, home = 49.405 to 16.414, now = NOW, style = style)
+        val d = WData(map = RadarMap(map.states, map.regions, map.cities, towns, map.wide), base = if (b) Base("letecka", fake, 0f, 0f, 598f, 378f) else null, home = 49.405 to 16.414, now = NOW, style = style)
         Draw.mapBase(q, l, d, z); Draw.mapFrame(q, img, d, z); Draw.mapTop(q, l, d, z); Draw.drawCredit(q, d.base?.kind, w); Draw.chip(q, "14:40", w - 10, h - 36, false, 1)
         return q
     }
-    sheet("widgety-radar.png", 2, 366f, listOf("Šedá, celé Česko" to rad(1, "puvodni", "seda", false), "Tmavá, kraj" to rad(2, "puvodni", "tmava", false), "Šedá světlá, okolí" to rad(3, "svetly", "seda", false), "Šedá, město" to rad(4, "puvodni", "seda", false), w("r_pocasi", Look("puvodni"), day)))
+    sheet("widgety-radar.png", 2, 366f, listOf("Šedá, nejvýš" to rad(0, "puvodni", "seda", false), "Šedá, celé Česko" to rad(1, "puvodni", "seda", false), "Tmavá, kraj" to rad(2, "puvodni", "tmava", false), "Šedá světlá, okolí" to rad(3, "svetly", "seda", false), "Šedá, město" to rad(4, "puvodni", "seda", false), w("r_pocasi", Look("puvodni"), day)))
+    if (a.size > 5) sheet("zkouska-vyska.png", 2, 382f, listOf(382f to 240f, 382f to 150f, 180f to 180f).flatMap { (x, y) -> listOf("nejvýš" to rad(0, "puvodni", "seda", false, x, y), "nejvýš tmavá" to rad(0, "puvodni", "tmava", false, x, y), "Česko" to rad(1, "puvodni", "seda", false, x, y)) })
     if (a.size > 5) sheet("zkouska-tony.png", 3, 366f, Draw.TONES.flatMap { (k, n) -> listOf("$n snímek" to rad(1, k, "seda", true), "$n šedá" to rad(0, k, "seda", false), "$n tmavá" to rad(3, k, "tmava", false)) })
     sheet("widgety-zpravy.png", 2, 366f, listOf(w("n_seznam", Look("tmavy"), day), w("n_seznam", Look("svetly"), day), w("n_velka", Look("tmavy"), day), w("n_titulky", Look("barva"), day), w("m_prehled", Look("obloha"), data("rain", "déšť", 5)), w("n_mala", Look("tmavy"), day), w("n_radek", Look("tmavy"), day), w("n_radek", Look("svetly"), day)))
 }

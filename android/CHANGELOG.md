@@ -4,6 +4,8 @@
 
 - Oprava: widget Počasí s hodinami ukazuje celý týden vždy, i na velikosti 4×2
 - Widgety a radar správně vyplní místo i na plochách, které hlásí jinou velikost, než jakou widget má
+- Oprava: pohled na radar „Nejvýš“ ukazoval totéž co „Celé Česko“, teď ukáže celou střední Evropu
+- Oprava: šipky na další a předchozí zprávu jsou teď skutečná tlačítka, takže reagují přesně tam, kde jsou vidět, a přepnou hned
 - Ve vyšším widgetu jsou pod dny i srážky
 
 ## 1.2.1 – 27. 12. 2026

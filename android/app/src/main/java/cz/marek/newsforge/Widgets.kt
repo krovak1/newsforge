@@ -40,7 +40,7 @@ abstract class Wid(val id: String) : AppWidgetProvider() {
     override fun onReceive(c: Context, i: Intent) {
         val w = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         when (i.action) {
-            Widgets.STEP -> later { WidgetPrefs.step(w, i.getIntExtra("o", 1)); Widgets.draw(listOf(w)) }
+            Widgets.STEP -> later { Widgets.step(id, w, i.getIntExtra("o", 1)) }
             Widgets.PLAY -> later { WidgetPrefs.toggle(w); Widgets.draw(listOf(w)) }
             Widgets.LOAD -> later { Widgets.reload(id, w) }
             else -> super.onReceive(c, i)
@@ -93,7 +93,7 @@ object WidgetPrefs {
     /** Podklad radaru; prázdné = stejný jako v aplikaci. */
     fun map(w: Int) = App.prefs.str(k(w, "mapa"))
     fun set(w: Int, bg: String, opacity: Int, cat: String, zoom: Int, stop: Boolean, map: String) { App.prefs.p.edit().putString(k(w, "bg"), bg).putInt(k(w, "kryti"), opacity).putString(k(w, "kat"), cat).putInt(k(w, "vyska"), zoom).putBoolean(k(w, "stoji"), stop).putString(k(w, "mapa"), map).putInt(k(w, "poradi"), 0).apply() }
-    fun step(w: Int, o: Int) = App.prefs.put(k(w, "poradi"), Math.floorMod(index(w) + o, Widgets.STORIES))
+    fun step(w: Int, o: Int, of: Int) = App.prefs.put(k(w, "poradi"), Math.floorMod(index(w) + o, maxOf(1, of)))
     fun toggle(w: Int) = App.prefs.put(k(w, "stoji"), !paused(w))
     fun forget(w: Int) = App.prefs.p.edit().apply { App.prefs.p.all.keys.filter { it.startsWith("w${w}_") }.forEach { remove(it) } }.apply()
 }
@@ -132,6 +132,13 @@ object Widgets {
         if (id[0] in "nms" && News.arts.isEmpty()) News.refresh()
     }
 
+    /** Další nebo předchozí zpráva. */
+    suspend fun step(id: String, w: Int, o: Int) {
+        News.load()
+        WidgetPrefs.step(w, o, News.pick(WidgetPrefs.cat(w, Draw.KIND.getValue(id)), STORIES).size)
+        draw(listOf(w))
+    }
+
     suspend fun reload(id: String, w: Int) {
         busy = busy + w
         draw(listOf(w))
@@ -148,7 +155,7 @@ object Widgets {
         fun n(x: Any?) = (x as Number).toDouble()
         fun lines(k: String) = (m[k] as List<*>).map { l -> (l as List<*>).chunked(2).flatMap { (o, a) -> Weather.pixel(n(a), n(o)).let { listOf(it.first.toFloat(), it.second.toFloat()) } }.toFloatArray() }
         RadarMap(lines("staty"), lines("kraje"), (m["mesta"] as List<*>).map { it as List<*> }.map { c -> Weather.pixel(n(c[1]), n(c[2])).let { Triple(c[0] as String, it.first.toFloat(), it.second.toFloat()) } },
-            Where.towns.filter { it.people > 800 }.sortedByDescending { it.people }.map { t -> Weather.pixel(t.lat, t.lon).let { Triple(t.name, it.first.toFloat(), it.second.toFloat()) } })
+            Where.towns.filter { it.people > 800 }.sortedByDescending { it.people }.map { t -> Weather.pixel(t.lat, t.lon).let { Triple(t.name, it.first.toFloat(), it.second.toFloat()) } }, lines("evropa"))
     }
     fun radarMap() = map
 
@@ -232,7 +239,10 @@ object Widgets {
         val sts = if (kind.draw[0] in "nm") News.pick(cat, STORIES) else emptyList()
         val i = if (sts.isEmpty()) 0 else WidgetPrefs.index(w) % sts.size
         val single = kind.draw in setOf("n_velka", "n_mala", "n_radek")
-        val items = if (single && sts.isNotEmpty()) listOf(item(sts[i], picture(sts[i].lead.image, (a * density(a, b, .3f * q)).toInt().coerceAtMost(900)))) else sts.map { item(it, null) }
+        val px = (a * density(a, b, .3f * q)).toInt().coerceAtMost(900)
+        // fotky sousedních zpráv stáhnout dopředu, aby šipka přepnula hned
+        if (kind.draw == "n_velka" && sts.size > 1) App.scope.launch { for (o in listOf(1, -1)) runCatching { picture(sts[Math.floorMod(i + o, sts.size)].lead.image, px) } }
+        val items = if (single && sts.isNotEmpty()) listOf(item(sts[i], picture(sts[i].lead.image, px))) else sts.map { item(it, null) }
         val d = data(items, cat, 0, w in busy)
         // seznam drží pohromadě rozložení samo: hlavička, řádky a patička mají pevnou výšku
         if (kind.id in LISTS) return@withContext list(kind, w, a, b, l, d, sts, q)
@@ -273,11 +283,17 @@ object Widgets {
             v.setImageViewBitmap(R.id.w_img, pen(a, (b - Draw.CLOCK - 56).coerceIn(36f, 190f), k) { Draw.week(it, l, d) })
             v.setOnClickPendingIntent(R.id.w_ted, tap); v.setOnClickPendingIntent(R.id.w_podklad, tap); v.setContentDescription(R.id.w_ted, name); v.setContentDescription(R.id.w_img, "Předpověď na týden")
             v.setOnClickPendingIntent(R.id.w_vpravo_nahore, tell(kind, w, LOAD))
-        } else v.setImageViewBitmap(R.id.w_img, pen(a, b, k) { Draw.paint(kind.draw, it, l, d, Draw.TOP) })
+        } else {
+            // titulek přes fotku drží u spodního okraje i ve widgetu, který je ve skutečnosti vyšší
+            val pic = if (photo) R.id.w_titulek else R.id.w_img
+            v.setViewVisibility(R.id.w_titulek, if (photo) View.VISIBLE else View.GONE)
+            v.setImageViewBitmap(pic, pen(a, b, k) { Draw.paint(kind.draw, it, l, d, Draw.TOP) })
+            if (photo) v.setImageViewBitmap(R.id.w_img, null)
+        }
         v.setOnClickPendingIntent(R.id.w_img, tap)
         if (!clock) {
             v.setContentDescription(R.id.w_img, name)
-            val more = kind.draw == "n_velka"
+            val more = kind.draw == "n_velka" && s != null
             for (x in listOf(R.id.w_vpravo_dole, R.id.w_vedle)) v.setViewVisibility(x, if (more) View.VISIBLE else View.GONE)
             if (more) { v.setOnClickPendingIntent(R.id.w_vpravo_dole, tell(kind, w, STEP, 1)); v.setOnClickPendingIntent(R.id.w_vedle, tell(kind, w, STEP, -1)) }
         }

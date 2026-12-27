@@ -50,7 +50,8 @@ class Part(private val p: Pen, private val x0: Float, private val y0: Float, ove
 class Item(val title: String, val source: String, val ago: String, val stars: String = "", val cat: String = "", val image: Any? = null, val more: Int = 0)
 
 /** Podklad radaru: hranice jako body ve výřezu radaru, velká města a obce od největší pro bližší pohled. */
-class RadarMap(val states: List<FloatArray>, val regions: List<FloatArray>, val cities: List<Triple<String, Float, Float>>, val towns: List<Triple<String, Float, Float>> = emptyList())
+class RadarMap(val states: List<FloatArray>, val regions: List<FloatArray>, val cities: List<Triple<String, Float, Float>>, val towns: List<Triple<String, Float, Float>> = emptyList(),
+               /** Hranice celé střední Evropy pro pohled nejvýš. */ val wide: List<FloatArray> = emptyList())
 
 /** Obrázkový podklad radaru: barevná mapa nebo letecké snímky. Poloha a velikost v bodech radaru. */
 class Base(val kind: String, val img: Any, val x: Float, val y: Float, val w: Float, val h: Float)
@@ -500,15 +501,37 @@ object Draw {
     // ============================================================ radar
     /** Výřez radaru pro plochu w × h: levý horní roh a měřítko (dp na bod radaru). */
     fun view(w: Float, h: Float, home: Pair<Double, Double>?, zoom: Int): FloatArray {
+        // nejvýš: střední Evropa, tedy i to, kam už české radary nedohlédnou
+        if (zoom == 0) { val (x0, y0, ew, eh) = WIDE; val k = max(min(w / (Weather.RW * 1.5f), h / (Weather.RH * 1.5f)), max(w / ew, h / eh))
+            return floatArrayOf((301f - w / k / 2).coerceIn(x0, x0 + ew - w / k), (184f - h / k / 2).coerceIn(y0, y0 + eh - h / k), k) }
         val at = home?.takeIf { zoom > 1 }?.let { Weather.pixel(it.first, it.second) }
         // bod radaru je zhruba kilometr
         val side = if (zoom == 2) 240f else if (zoom == 3) 130f else 60f
         val (cx, cy, bw, bh) = if (at != null) floatArrayOf(at.first.toFloat(), at.second.toFloat(), side, side)
-            else if (zoom == 0) floatArrayOf(Weather.RW / 2f, Weather.RH / 2f, Weather.RW.toFloat(), Weather.RH.toFloat()) else floatArrayOf(301f, 184f, 500f, 296f)
+            else floatArrayOf(301f, 184f, 500f, 296f)
         // nikdy neukázat prázdné okraje mimo data a mimo stažený výřez mapy
         val k = max(max(min(w / bw, h / bh), max(w / Weather.RW, h / Weather.RH)), if (at != null) max(w / (2 * bw), h / (1.5f * bh)) else 0f)
         fun fit(c: Float, len: Float, all: Float) = if (len >= all) (all - len) / 2 else (c - len / 2).coerceIn(0f, all - len)
         return floatArrayOf(fit(cx, w / k, Weather.RW.toFloat()), fit(cy, h / k, Weather.RH.toFloat()), k)
+    }
+
+    /** Mapa pro pohled nejvýš v bodech radaru: x, y, šířka, výška. */
+    val WIDE = floatArrayOf(-359f, -227f, 1316f, 832f)
+    private val WIDE_LANDS = listOf(Triple("ČESKO", 49.75, 15.4), Triple("SLOVENSKO", 48.72, 19.4), Triple("RAKOUSKO", 47.45, 14.1), Triple("NĚMECKO", 50.75, 9.9), Triple("POLSKO", 51.9, 19.0), Triple("MAĎARSKO", 46.9, 19.3))
+    private val WIDE_CITIES = listOf(Triple("Praha", 50.088, 14.42), Triple("Brno", 49.195, 16.607), Triple("Vídeň", 48.208, 16.373), Triple("Berlín", 52.52, 13.405), Triple("Mnichov", 48.137, 11.575), Triple("Budapešť", 47.498, 19.04), Triple("Varšava", 52.23, 21.01),
+        Triple("Vratislav", 51.11, 17.03), Triple("Krakov", 50.06, 19.94), Triple("Košice", 48.72, 21.26), Triple("Bratislava", 48.149, 17.107), Triple("Ostrava", 49.821, 18.263), Triple("Norimberk", 49.45, 11.08), Triple("Drážďany", 51.05, 13.74), Triple("Poznaň", 52.41, 16.93), Triple("Frankfurt", 50.11, 8.68))
+
+    /** Pohled nejvýš: kam radary nedohlédnou, tam mapa ztmavne, ať je jasné, že tam srážky nejsou vidět, i kdyby byly. */
+    private fun reach(p: Pen, l: Look, v: FloatArray) {
+        val f = Fill(argb((if (l.bg == "svetly") 26 else 40) * l.opacity / 100, 0x000000))
+        val x1 = -v[0] * v[2]; val y1 = -v[1] * v[2]; val x2 = x1 + Weather.RW * v[2]; val y2 = y1 + Weather.RH * v[2]
+        p.clip(0f, 0f, p.w, p.h, R) {
+            if (y1 > 0) p.rect(0f, 0f, p.w, y1, 0f, f)
+            if (y2 < p.h) p.rect(0f, y2, p.w, p.h - y2, 0f, f)
+            val a = max(0f, y1); val b = min(p.h, y2)
+            if (x1 > 0) p.rect(0f, a, x1, b - a, 0f, f)
+            if (x2 < p.w) p.rect(x2, a, p.w - x2, b - a, 0f, f)
+        }
     }
 
     private val LANDS = listOf(Triple("ČESKO", 49.62, 15.2), Triple("SLOVENSKO", 48.68, 18.75), Triple("RAKOUSKO", 48.28, 14.9), Triple("NĚMECKO", 50.95, 12.1), Triple("POLSKO", 51.15, 17.3))
@@ -529,6 +552,7 @@ object Draw {
                 "barva" -> Fill(argb(130 * l.opacity / 100, l.accent), argb(130 * l.opacity / 100, l.accent2), 0f, 0f, p.w, p.h)
                 else -> veil(if (b.kind == "mapa") 70 else 24, 0xFFFFFF)
             })
+            if (zoom == 0) reach(p, l, v)
             return
         }
         val seda = d.style == "seda"
@@ -541,6 +565,7 @@ object Draw {
         })
         val m = d.map ?: return
         p.clip(0f, 0f, p.w, p.h, R) { for (q in m.regions) p.poly(shift(q, v), null, .7f, if (d.style == "seda") 0x2E000000 else if (l.light) 0x40000000 else 0x40FFFFFF) }
+        if (zoom == 0) reach(p, l, v)
     }
 
     private fun shift(q: FloatArray, v: FloatArray) = FloatArray(q.size) { i -> (q[i] - v[i % 2]) * v[2] }
@@ -574,14 +599,14 @@ object Draw {
             return true
         }
         p.clip(0f, 0f, p.w, p.h, R) {
-            if (!map) for (q in m.states) p.poly(shift(q, v), null, 1.1f, if (grey) 0xC8303337.toInt() else argb(200, ink))
-            if (grey && !near) for ((n, la, lo) in LANDS) {
-                val (x, y) = Weather.pixel(la, lo); val z = if (p.w < 220) 10f else 13f; val tw = p.measure(n, z)
+            if (!map) for (q in if (zoom == 0) m.wide else m.states) p.poly(shift(q, v), null, 1.1f, if (grey) 0xC8303337.toInt() else argb(200, ink))
+            if (grey && !near) for ((n, la, lo) in if (zoom == 0) WIDE_LANDS else LANDS) {
+                val (x, y) = Weather.pixel(la, lo); val z = if (p.w < 220) 10f else if (zoom == 0) 11.5f else 13f; val tw = p.measure(n, z)
                 val a = (x.toFloat() - v[0]) * v[2] - tw / 2; val b = (y.toFloat() - v[1]) * v[2]
                 if (free(a, b - z, tw, z + 3)) { halo(p, l, n, a, b, z, false); p.text(n, a, b, z, argb(200, ink)) }
             }
             var left = if (near) 14 else 99
-            if (!map) for ((n, x, y) in if (near) m.cities + m.towns else m.cities) {
+            if (!map) for ((n, x, y) in if (zoom == 0) WIDE_CITIES.map { (n, la, lo) -> Weather.pixel(la, lo).let { Triple(n, it.first.toFloat(), it.second.toFloat()) } } else if (near) m.cities + m.towns else m.cities) {
                 if (left == 0) break
                 val a = (x - v[0]) * v[2]; val b = (y - v[1]) * v[2]
                 val tw = p.measure(n, 10.5f, d.base != null)
@@ -694,17 +719,18 @@ object Draw {
         val small = small0 || p.w < 210
         val m = if (small) 13f else 18f
         val size = if (small) min(17f, max(13f, p.w / 12.5f)) else if (p.h < 150) 16f else min(22f, max(18f, p.w / 19))
-        val foot = if (small) 26f else 40f
+        val foot = if (small0) 26f else 50f
         val lh = size * 1.22f
         val most = max(1, min(if (small) 5 else 4, ((p.h - foot - 16) / lh).toInt()))
         val t = wrap(p, i.title, p.w - 2 * m, size, most, true)
         val top = p.h - foot - t.size * lh - 4
         p.lines(t, m, top, size, lh, -1, true, true)
         if (!small) p.line(m, p.h - foot + 1, p.w - m, p.h - foot + 1, .7f, 0x55FFFFFF)
-        meta(p, i, true, m, p.h - if (small) 12f else 15f, p.w - 2 * m - if (small0) 0f else 62f, if (small) 11f else 13f, 0xEBFFFFFF.toInt(), true)
+        meta(p, i, true, m, p.h - if (small0) 12f else 21f, if (small0) p.w - 2 * m else p.w - m - 102f, if (small) 11f else 13f, 0xEBFFFFFF.toInt(), true)
         if (!small0) {
-            // šipky mají stálé místo v rohu, stejné jako průhledná tlačítka nad nimi
-            for (k in 0..1) { val x = p.w - 56 + k * 28; val y = p.h - if (small) 16f else 20f; val s = if (k == 0) -1 else 1; p.zone("šipka", x - 5, y - 7, 10f, 14f); p.poly(floatArrayOf(x - 3.5f * s, y - 7, x + 3.5f * s, y, x - 3.5f * s, y + 7), null, 2.6f, -1) }
+            // na ploše jsou šipky skutečná tlačítka v rozložení widgetu (widget_platno), tady se kreslí jen do náhledu
+            for (k in 0..1) { val x = p.w - 76 + k * 48; val y = p.h - 26; val z = if (k == 0) -1 else 1; p.zone("šipka", x - 18, y - 18, 36f, 36f)
+                if (layer != TOP) { p.circle(x, y, 18f, Fill(0x59000000)); p.poly(floatArrayOf(x - 3.5f * z, y - 7, x + 3.5f * z, y, x - 3.5f * z, y + 7), null, 2.4f, -1) } }
             if (i.more > 0 && top > 44) { val s = "+ " + Core.plural(i.more, "zdroj", "zdroje", "zdrojů"); val w = p.measure(s, 11.5f, true) + 18; p.rect(m, 14f, w, 22f, 11f, Fill(0x99000000.toInt())); p.text(s, m + w / 2, 29f, 11.5f, -1, true, 1) }
         }
     }
