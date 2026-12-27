@@ -468,7 +468,7 @@ object Draw {
                 "dest" -> icon(p, "rain", q - s / 2, m - s / 2, s)
                 "slunce" -> icon(p, "sun", q - s / 2, m - s / 2, s)
                 "mesic" -> moon(p, q, m, s / 2 - 1, Weather.moon(d.now).a)
-                "vzduch" -> { val z = ((d.more?.get("air") as? Map<*, *>)?.get("aqi") as? Long ?: 0).toInt(); p.circle(q, m, s / 2 - 1, Fill(c(if (z <= 20) 0x34D399 else if (z <= 40) 0xA3E635 else if (z <= 60) 0xFACC15 else if (z <= 80) 0xFB923C else 0xEF4444))) }
+                "vzduch" -> { val z = ((d.more?.get("air") as? Map<*, *>)?.get("aqi") as? Long ?: -1).toInt(); p.circle(q, m, s / 2 - 1, Fill(c(if (z < 0) 0x94A3B8 else if (z <= 20) 0x34D399 else if (z <= 40) 0xA3E635 else if (z <= 60) 0xFACC15 else if (z <= 80) 0xFB923C else 0xEF4444))) }
                 else -> { val b = ((d.more?.get("bio") as? Map<*, *>)?.get("level") as? Long ?: 0).toInt(); for (z in 0..2) { val bh = s * (.35f + z * .28f); p.rect(q - s / 2 + 1 + z * s / 3, m + s / 2 - bh, s / 3 - 3, bh, 2f, Fill(if (z <= b) c(listOf(0x34D399, 0xFACC15, 0xEF4444)[b].toLong()) else if (l.light) 0x22000000 else 0x40FFFFFF)) } }
             }
             val tx = cx + s + 10; val tw = cw - s - 14
