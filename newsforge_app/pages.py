@@ -188,7 +188,22 @@ class HomePage(Page):
     def __init__(self, app):
         super().__init__(app, "Domů")
         self.head.addWidget(button("Upravit Domů", "edit", self.edit))
-        self.strip = None
+        self.strip = self.market = None
+
+    def fill_market(self):
+        """Řada sledovaných kurzů; překreslí se sama, bez zbytku stránky."""
+        if self.market is None:
+            return
+        from .finance_page import LOW as WIDTH
+        from .finance_page import quotes
+        try:
+            wipe(self.market.layout())
+            g = quotes(self, self.app.market.watch, "card")
+            g.low, g.rows = WIDTH["card"], 1
+            g.place()
+            self.market.layout().addWidget(g)
+        except RuntimeError:
+            self.market = None
 
     def edit(self):
         d = LayoutDialog(self, "Upravit Domů", "opt:home", core.SECTIONS)
@@ -219,7 +234,7 @@ class HomePage(Page):
         app, st = self.app, self.app.state
         view = app.view("home")
         sts = app.stories
-        self.strip = None
+        self.strip = self.market = None
         lay = core.layout(st.get("opt:home"))
         if not sts:
             if app.busy:
@@ -247,6 +262,13 @@ class HomePage(Page):
             if k == "today":
                 self.strip = TodayStrip(app)
                 self.b.addWidget(self.strip)
+            elif k == "market":
+                self.section("Burza", "ekonomika", lambda: app.go("finance"))
+                self.market = QWidget()
+                self.market.setLayout(QVBoxLayout())
+                self.market.layout().setContentsMargins(0, 0, 0, 0)
+                self.b.addWidget(self.market)
+                self.fill_market()
             elif not sts:
                 continue
             elif k == "top":

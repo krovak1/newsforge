@@ -72,6 +72,7 @@ object Store {
         if ("opt:minutes" in ks || "mob:wifi" in ks || "mob:bg" in ks) Work.plan()
         if (ks.any { it.startsWith("mob:theme") }) Widgets.changed()
         if ("opt:map" in ks) Widgets.changed("r")
+        if ("opt:stocks" in ks) Widgets.changed("f")
     }
 
     private fun save() {

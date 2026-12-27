@@ -1,5 +1,14 @@
 # Změny
 
+## 1.3.0 – 27. 12. 2026
+
+- Nová karta **Finance**: sledované kurzy, pražská burza, světové indexy, měny, komodity (ropa Brent a WTI, benzin, nafta, plyn, zlato), kryptoměny, americké a evropské akcie, podílové fondy
+- Co sledovat si vyberete ze seznamu nebo vyhledáte podle názvu, značky či ISIN; výběr je společný pro počítač, mobil i widgety
+- Podrobnosti kurzu s grafem od jednoho dne po celou historii, nejvyšší a nejnižší cena dne i roku
+- Kurzovní lístek ČNB a převodník měn
+- Řada Burza na Domů, jde vypnout i přesunout
+- Nové zdroje zpráv ve skupině Finance a burza: Patria, Kurzy.cz, Finance.cz, Investujeme.cz, Roklen24, Finex a Kryptomagazín
+
 ## 1.2.2 – 27. 12. 2026
 
 - Společné vydání s opravou widgetů v Androidu

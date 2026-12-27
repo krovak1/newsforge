@@ -29,7 +29,7 @@ object Msg {
 
 /** Kde se uživatel v aplikaci nachází. */
 object Nav {
-    val TABS = listOf("home" to "Domů", "news" to "Zprávy", "sport" to "Sport", "weather" to "Počasí", "topics" to "Sledované", "saved" to "Uložené", "src" to "Zdroje")
+    val TABS = listOf("home" to "Domů", "news" to "Zprávy", "sport" to "Sport", "weather" to "Počasí", "finance" to "Finance", "topics" to "Sledované", "saved" to "Uložené", "src" to "Zdroje")
     var tab by mutableStateOf("home")
     var query by mutableStateOf("")
     var search by mutableStateOf(false)
@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
     private fun showWidgets(group: String) = App.scope.launch {
         News.load(); Sky.load()
         if (group == "radar") Sky.radar()
+        if (group == "finance") { Market.load(); Market.update() }
         App.ui {
             val d = resources.displayMetrics.density
             val man = android.appwidget.AppWidgetManager.getInstance(this@MainActivity)
@@ -132,6 +133,7 @@ class MainActivity : ComponentActivity() {
             if (News.arts.isEmpty() || m > 0 && System.currentTimeMillis() - News.last > m * 60_000L) News.refresh()
         }
         App.scope.launch { Sky.locate(); Sky.update() }
+        App.scope.launch { Market.load(); Market.update() }
         // otevřená aplikace se obnovuje sama
         clock?.cancel()
         clock = App.scope.launch {
@@ -140,6 +142,7 @@ class MainActivity : ComponentActivity() {
                 val m = Store.int("opt:minutes", 20)
                 if (m > 0 && !News.busy && System.currentTimeMillis() - News.last > m * 60_000L) News.refresh()
                 Sky.update()
+                Market.update()
             }
         }
         if (Sync.target() != null && Sync.due(60_000)) App.scope.launch { Sync.run() }          // třeba se mezitím něco změnilo v počítači

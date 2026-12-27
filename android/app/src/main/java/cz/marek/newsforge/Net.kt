@@ -20,8 +20,8 @@ object Net {
     /** Předpověď Yr žádá, aby se odpověď držela po dobu, kterou uvádí. */
     private val cached: OkHttpClient by lazy { http.newBuilder().cache(Cache(App.ctx.cacheDir.resolve("pocasi"), 8_000_000)).build() }
 
-    fun fetch(url: String, etag: String = "", modified: String = "", accept: String = "", limit: Long = 25_000_000, cache: Boolean = false): Reply {
-        val r = Request.Builder().url(url).header("User-Agent", UA)
+    fun fetch(url: String, etag: String = "", modified: String = "", accept: String = "", limit: Long = 25_000_000, cache: Boolean = false, agent: String = UA): Reply {
+        val r = Request.Builder().url(url).header("User-Agent", agent)
         if (etag.isNotEmpty()) r.header("If-None-Match", etag)
         if (modified.isNotEmpty()) r.header("If-Modified-Since", modified)
         if (accept.isNotEmpty()) r.header("Accept", accept)

@@ -74,6 +74,27 @@ def sky(w):
     w.frames = [(now - (12 - i) * 600_000, _blob(i), i > 12) for i in range(19)]
 
 
+def stocks(m, today):
+    """Smyšlené kurzy: pro každou značku stejná řada při každém spuštění."""
+    import random
+
+    from . import market
+    p = {"HBH.DE": 96.4, "VOW3.DE": 69.44, "HUSQ-B.ST": 32.31, "AT0000A2STH3": 139.27, "CEZ.PR": 1274, "KOMB.PR": 997.5, "^GSPC": 7430.93, "BZ=F": 87.94, "CL=F": 80.63, "RB=F": 2.4259, "TTF=F": 63.82, "GC=F": 3651.5, "EURCZK=X": 24.416,
+         "USDCZK=X": 22.821, "BTC-USD": 49947.3}
+    now = int(time.time() * 1000)
+    for _g, _n, l in market.GROUPS:
+        for s, _x in l:
+            r = random.Random(s)
+            a = p.get(s) or r.uniform(20, 400)
+            b = a * (1 + r.uniform(-.03, .03))
+            v = [b]
+            for i in range(33):
+                v.append(v[-1] + (a - v[-1]) / (34 - i) + r.uniform(-1, 1) * a * .002)
+            m.q[s] = {"p": a, "d": a - b, "c": (a - b) / b * 100, "s": [*v, a], "t": now, **({"u": "CZK"} if market.is_fund(s) else {})}
+    m.at = time.time()
+    today.d = {"r": {"EUR": 24.47, "USD": 22.915, "GBP": 29.238, "PLN": 5.522, "CHF": 26.459, "HUF": .06675, "SEK": 2.18, "NOK": 2.302, "DKK": 3.273, "JPY": .14164, "CAD": 15.936}, "r_day": "23.12.2026"}
+
+
 def _blob(i):
     from PyQt6.QtCore import QBuffer, QPointF, Qt
     from PyQt6.QtGui import QColor, QImage, QPainter

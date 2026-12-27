@@ -141,7 +141,7 @@ def test_uprava_domu():
     d.l.setCurrentRow(1)
     d.move_row(1)
     v = d.value()
-    assert v[2][0] == "top" and len(v) == len(core.SECTIONS)
+    assert v[2][0] == "market" and len(v) == len(core.SECTIONS)
     w.state.put("opt:home", [["cat:sport", True], ["today", False], ["top", False]])
     w.go("home")
     w.changed_state({"opt:home"})
@@ -215,7 +215,7 @@ def test_uprava_pocasi():
 
 def test_vzhled_na_vsech_kartach():
     """Přepínač vzhledu musí na každé kartě něco udělat a každá si pamatuje svůj."""
-    from newsforge_app import weather_page
+    from newsforge_app import finance_page, weather_page
     from newsforge_app.pages import SourceRow
 
     def seen(p, cls):
@@ -235,6 +235,8 @@ def test_vzhled_na_vsech_kartach():
             w.changed_state({"opt:view." + p})
             if p == "weather":
                 look.add((len(seen(p, weather_page.DayTile)), sum(x.height() for x in seen(p, weather_page.Day)), sum(x.height() for x in seen(p, weather_page.DayTile))))
+            elif p == "finance":
+                look.add(seen(p, finance_page.QuoteCard)[0].mode)
             elif p == "src":
                 look.add(tuple(x.mode for x in seen(p, SourceRow))[:2])
             else:
@@ -251,6 +253,60 @@ def test_vzhled_na_vsech_kartach():
     w.search.clear()
     w.go("cloud")
     assert not w.view_b.isVisible()
+
+
+def test_finance():
+    from newsforge_app import finance_page as fp
+
+    def seen(q, cls):
+        app.processEvents()
+        return [x for x in q.findChildren(cls) if x.isVisible()]
+    p = w.pages["finance"]
+    looks = set()
+    for v in ("big", "card", "row", "line"):
+        w.state.put("opt:view.finance", v)
+        w.go("finance")
+        w.changed_state({"opt:view.finance"})
+        l = seen(p, fp.QuoteCard)
+        assert len(l) > 40, len(l)
+        looks.add(l[0].height())
+    assert len(looks) == 4
+    w.state.put("opt:view.finance", None)
+    n = len(w.market.watch)
+    w.watch_stock("AAPL", "Apple")
+    assert len(w.market.watch) == n + 1 and w.market.is_watched("AAPL")
+    w.watch_stock("AAPL", "Apple")
+    assert len(w.market.watch) == n and not w.market.is_watched("AAPL")
+    for sym in ("HBH.DE", "AT0000A2STH3"):
+        d = fp.StockDialog(p, sym, "x")
+        d.load("1y") if sym == "HBH.DE" else None
+        assert "€" in d.price.text() or "Kč" in d.price.text(), d.price.text()
+        d.g.at = 3
+        assert not d.grab().isNull()
+        d.close()
+    k = fp.PickDialog(p)
+    assert len(k.findChildren(fp.QCheckBox)) > 70
+    k.e.setText("husq")
+    spin(lambda: len(k.findChildren(fp.QCheckBox)) == 1)
+    assert "HUSQ-B.ST" in k.findChildren(fp.QCheckBox)[0].text()
+    k.close()
+    o = fp.OrderDialog(p)
+    o.l.setCurrentRow(1)
+    o.move_row(-1)
+    assert o.value()[0][0] == "VOW3.DE" and len(o.value()) == n
+    w.state.put("opt:home", None)
+    w.go("home")
+    assert seen(w.pages["home"], fp.QuoteCard)
+
+
+def test_barvy_kurzu():
+    from newsforge_app import finance_page as fp
+    from newsforge_app import theme
+    for k in theme.THEMES:
+        theme.set_colors(theme.THEMES[k])
+        up, down = fp.tone(1), fp.tone(-1)
+        assert up.green() > up.red() and down.red() > down.green() + 60, k
+    w.set_theme("dark")
 
 
 def test_okoli():

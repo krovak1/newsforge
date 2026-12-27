@@ -45,4 +45,16 @@
     <string name="s_mala_popis">Fotka s titulkem na čtverci</string>
     <string name="w_detail">Počasí podrobně</string>
     <string name="w_detail_popis">Vítr, srážky, slunce, měsíc, ovzduší a biozátěž</string>
+    <string name="f_prehled">Burza přehled</string>
+    <string name="f_prehled_popis">Kurzy v dlaždicích s průběhem dne</string>
+    <string name="f_seznam">Burza seznam</string>
+    <string name="f_seznam_popis">Kurzy pod sebou s průběhem dne</string>
+    <string name="f_velke">Burza velká</string>
+    <string name="f_velke_popis">První kurz s grafem a další pod ním</string>
+    <string name="f_graf">Graf kurzu</string>
+    <string name="f_graf_popis">Jeden kurz s velkým grafem, šipkami další</string>
+    <string name="f_radek">Burza řádek</string>
+    <string name="f_radek_popis">Několik kurzů v jednom řádku</string>
+    <string name="f_mala">Kurz malý</string>
+    <string name="f_mala_popis">Jeden kurz na čtverci</string>
 </resources>

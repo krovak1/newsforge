@@ -52,7 +52,7 @@ object Core {
     val CATS = listOf("cesko" to "Česko", "slovensko" to "Slovensko", "svet" to "Svět", "ekonomika" to "Ekonomika", "sport" to "Sport", "tech" to "Technika", "veda" to "Věda",
         "kultura" to "Kultura", "zdravi" to "Zdraví", "auto" to "Auto", "magazin" to "Magazín", "nazory" to "Názory", "region" to "Regiony")
     val CAT_NAME = CATS.toMap()
-    val GROUPS = listOf("zpravy" to "Zpravodajství", "magaziny" to "Magazíny a reportáže", "ekonomika" to "Ekonomika", "sport" to "Sport", "technika" to "Technika a věda",
+    val GROUPS = listOf("zpravy" to "Zpravodajství", "magaziny" to "Magazíny a reportáže", "ekonomika" to "Ekonomika", "finance" to "Finance a burza", "sport" to "Sport", "technika" to "Technika a věda",
         "auto" to "Auto", "regiony" to "Regiony", "vlastni" to "Vlastní zdroje")
 
     // ------------------------------------------------------------ text
@@ -568,7 +568,7 @@ object Core {
     }.sortedWith(compareBy({ -it.first }, { it.second.lead.id })).map { it.second to it.third }
 
     // ------------------------------------------------------------ karta Domů
-    val SECTIONS = listOf(Triple("today", "Dnes: svátek, počasí, kurzy", true), Triple("top", "Hlavní zprávy", true), Triple("near", "Z okolí", true), Triple("foryou", "Pro vás", true), Triple("topics", "Sledovaná témata", true),
+    val SECTIONS = listOf(Triple("today", "Dnes: svátek, počasí, kurzy", true), Triple("market", "Burza: sledované kurzy", true), Triple("top", "Hlavní zprávy", true), Triple("near", "Z okolí", true), Triple("foryou", "Pro vás", true), Triple("topics", "Sledovaná témata", true),
         Triple("latest", "Nejnovější", true), Triple("cat:region", "Regiony", false), Triple("cat:cesko", "Česko", true), Triple("cat:svet", "Svět", true), Triple("cat:slovensko", "Slovensko", true),
         Triple("cat:ekonomika", "Ekonomika", true), Triple("cat:sport", "Sport", true), Triple("cat:tech", "Technika", true), Triple("cat:veda", "Věda", true), Triple("cat:kultura", "Kultura", true),
         Triple("cat:zdravi", "Zdraví", false), Triple("cat:auto", "Auto", false), Triple("cat:magazin", "Magazín", false), Triple("cat:nazory", "Názory", false))
@@ -577,6 +577,10 @@ object Core {
     /** Karta Počasí. */
     val SKY = listOf(Triple("alerts", "Výstrahy a upozornění", true), Triple("now", "Teď a po hodinách", true), Triple("radar", "Radar", true), Triple("days", "Další dny", true), Triple("wind", "Vítr a srážky", true), Triple("sun", "Slunce a měsíc", true), Triple("bio", "Biozátěž, ovzduší a pyl", true), Triple("long", "Dlouhodobý výhled", true),
         Triple("words", "Slovy meteorologa", true), Triple("compare", "Srovnání předpovědí", true))
+
+    /** Karta Finance. */
+    val FIN = listOf(Triple("watch", "Sledované", true), Triple("praha", "Pražská burza", true), Triple("indexy", "Světové burzy", true), Triple("meny", "Měny", true), Triple("komodity", "Komodity", true), Triple("krypto", "Kryptoměny", true), Triple("usa", "Americké akcie", true),
+        Triple("evropa", "Evropské akcie", false), Triple("fondy", "Fondy", false), Triple("cnb", "Kurzovní lístek ČNB a převodník", true), Triple("news", "Zprávy z ekonomiky", true))
 
     /** Uložené pořadí karty doplněné o řady z novějších verzí. */
     fun layout(saved: Any?, sections: List<Triple<String, String, Boolean>> = SECTIONS): List<Pair<String, Boolean>> {

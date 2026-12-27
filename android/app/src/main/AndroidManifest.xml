@@ -140,6 +140,30 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/s_mala" />
         </receiver>
+        <receiver android:name=".WFPrehled" android:exported="false" android:label="@string/f_prehled">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/f_prehled" />
+        </receiver>
+        <receiver android:name=".WFSeznam" android:exported="false" android:label="@string/f_seznam">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/f_seznam" />
+        </receiver>
+        <receiver android:name=".WFVelke" android:exported="false" android:label="@string/f_velke">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/f_velke" />
+        </receiver>
+        <receiver android:name=".WFGraf" android:exported="false" android:label="@string/f_graf">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/f_graf" />
+        </receiver>
+        <receiver android:name=".WFRadek" android:exported="false" android:label="@string/f_radek">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/f_radek" />
+        </receiver>
+        <receiver android:name=".WFMala" android:exported="false" android:label="@string/f_mala">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/f_mala" />
+        </receiver>
         <receiver android:name=".WMPrehled" android:exported="false" android:label="@string/m_prehled">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/m_prehled" />

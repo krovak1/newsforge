@@ -51,7 +51,7 @@ fun catIcon(c: String): ImageVector = when (c) {
 }
 fun catBrush(c: String): Brush = Draw.tile(c).let { Brush.linearGradient(listOf(Color(it.first), Color(it.second))) }
 @Composable fun wide() = LocalConfiguration.current.screenWidthDp >= 600
-val PAGES = listOf("home", "news", "sport", "weather", "topics", "saved", "src", "search", "story")
+val PAGES = listOf("home", "news", "sport", "weather", "finance", "topics", "saved", "src", "search", "story")
 /** Vzhled karty, která je právě vidět. */
 fun view(page: String = Nav.page) = Core.viewOf(page) { Store.raw(it) as? String }
 
@@ -113,6 +113,7 @@ private fun MainPane() {
             "news" -> Pull { NewsTab(false) }
             "sport" -> Pull { NewsTab(true) }
             "weather" -> WeatherTab()
+            "finance" -> FinanceTab()
             "topics" -> Pull { TopicsTab() }
             "saved" -> SavedTab()
             "src" -> SourcesTab()
@@ -142,6 +143,7 @@ fun ViewButton(modifier: Modifier = Modifier) {
 
 suspend fun reload() {
     App.scope.launch { Sky.locate(true); Sky.update(true) }
+    App.scope.launch { Market.update(force = true) }
     val n = News.refresh()
     Msg.show(if (n < 0) "Zprávy se nepodařilo načíst, zkontrolujte připojení." else if (n == 0) "Nic nového." else Core.plural(n, "nová zpráva", "nové zprávy", "nových zpráv"))
 }
@@ -331,6 +333,7 @@ private fun HomeTab() {
         lay.filter { it.second && it.first != "today" }.flatMap { (k, _) ->
             when {
                 k == "top" -> listOf(Triple(k, "", Core.top(sts, 7).also { x -> used += x.map { it.lead.id } }))
+                k == "market" -> listOf(Triple(k, "Burza", emptyList<Story>()))
                 k == "near" -> listOf(Triple(k, "Z okolí", take(around.map { it.first })))
                 k == "foryou" -> listOf(Triple(k, "Pro vás", take(Core.forYou(sts.filter { !News.isRead(it.lead) && it.lead.id !in used }, News.history(), now, 12))))
                 k == "latest" -> listOf(Triple(k, "Nejnovější", take(sts.sortedByDescending { it.lead.ts })))
@@ -338,7 +341,7 @@ private fun HomeTab() {
                 k.startsWith("cat:") -> k.drop(4).let { c -> val l = sts.filter { it.lead.cat == c }; listOf(Triple(k, Core.CAT_NAME.getValue(c), take(l).ifEmpty { l.take(12) })) }
                 else -> emptyList()
             }
-        }.filter { it.third.isNotEmpty() || (it.first == "cat:region" || it.first == "near" && Sky.city == null) && sts.isNotEmpty() }
+        }.filter { it.third.isNotEmpty() || it.first == "market" || (it.first == "cat:region" || it.first == "near" && Sky.city == null) && sts.isNotEmpty() }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
         if (lay.any { it.first == "today" && it.second }) item(key = "today") { TodayStrip() }
@@ -350,6 +353,7 @@ private fun HomeTab() {
                 Column {
                     when {
                         k == "top" -> TopNews(l)
+                        k == "market" -> { Head(title, Icons.AutoMirrored.Filled.TrendingUp, "ekonomika") { Nav.go("finance") }; MarketStrip() }
                         k.startsWith("cat:") -> { val c = k.drop(4); Head(title, catIcon(c), c) { Nav.news(c) }; if (l.isEmpty()) Center("Zprávy z vašeho kraje: zapněte si některý z místních zdrojů.", "Vybrat region") { Nav.go("src"); Nav.group = "regiony" } }
                         k.startsWith("topic:") -> Head(title, Icons.Default.Star, "magazin") { Nav.go("topics"); Nav.topic = k.drop(6) }
                         k == "near" -> { Head(title, Icons.Default.Place, "region") { Nav.news("near") }; if (l.isEmpty()) Center("Vyberte své místo nebo povolte polohu a uvidíte tu zprávy z okolí.", "Vybrat místo") { place = true } }

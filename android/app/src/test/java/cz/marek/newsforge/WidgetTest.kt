@@ -51,6 +51,8 @@ class WidgetTest {
         List(10) { Day(java.time.LocalDate.parse("2026-12-27").plusDays(it.toLong()).toString(), t + it % 4 + 1, t - 8 - it % 3, if (it % 2 == 0) 12.4 else 0.0, "snow", "") })
     private val more = mapOf("hours" to listOf(mapOf("h" to now, "w" to 14L, "dir" to 290L)), "days" to listOf(mapOf("d" to "2026-12-27", "p" to 100L)), "air" to mapOf("aqi" to 130L), "bio" to mapOf("level" to 2L))
     private val items = List(6) { Item(listOf("Sníh zasypal Vysočinu, silničáři vyjeli se všemi sypači a prosí řidiče o trpělivost", "Nejneobhospodařovávatelnější pole", "Krátká zpráva")[it % 3], listOf("Hospodářské noviny", "ČT24")[it % 2], "před 14 min", listOf("4,5", "")[it % 2], "sport", null, 4) }
+    private fun ticks(long: Boolean) = List(12) { i -> Tick(listOf("CEZ.PR", "^GSPC", "BTC-USD", "AT0000A2STH3", "EURCZK=X", "HUSQ-B.ST")[i % 6], if (long) listOf("Philip Morris Česká republika", "Vanguard celý svět s dlouhým názvem", "Bitcoin")[i % 3] else "ČEZ",
+        if (i == 5) null else Quote(listOf(1274.0, 25187.15, 1140471.0, 139.27, 24.416)[i % 5], -2.0 + i, listOf(-.157, 12.35, 0.0, 104.2)[i % 4], List(if (i == 4) 1 else 30) { 100 + 8 * sin(it / 3.0 + i) }, now, if (i % 6 == 3) "CZK" else null)) }
     private val alert = Alert("Silné sněžení a závěje", 3, now, now, "V polohách nad 400 metrů napadne 15 až 25 cm nového sněhu.", "", "")
 
     @Test fun nicSeNeprekryva() {
@@ -60,7 +62,7 @@ class WidgetTest {
             for (w in if (k.w == 2) listOf(105, 120, 140, 160, 175, 200, 240, 300, 380) else listOf(175, 200, 225, 250, 280, 310, 333, 350, 381, 420, 520, 640))
                 for (h in if (k.h == 1) listOf(40, 48, 56, 66, 80, 100, 130, 180) else listOf(105, 120, 140, 160, 180, 200, 229, 260, 300, 350, 420, 520))
                     for ((t, a) in listOf(7 to false, -12 to true, 21 to true)) {
-                        val d = WData(if (a) "Brandýs nad Labem-Stará Boleslav" else "Lomnice", fc(t, if (a) "sněhové přeháňky" else "jasno"), if (a) listOf(alert) else emptyList(), items, "Hlavní zprávy", "Dnes 14:43", null, null, 49.4 to 16.4, now, 0, 6, more = more)
+                        val d = WData(if (a) "Brandýs nad Labem-Stará Boleslav" else "Lomnice", fc(t, if (a) "sněhové přeháňky" else "jasno"), if (a) listOf(alert) else emptyList(), items, "Hlavní zprávy", "Dnes 14:43", null, null, 49.4 to 16.4, now, if (k.id == "f_graf" && a) 3 else 0, 6, more = more, ticks = ticks(a))
                         val p = CheckPen(w.toFloat(), h.toFloat(), font)
                         Draw.paint(k.draw, p, Look("tmavy"), d)
                         count++

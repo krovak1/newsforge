@@ -7,7 +7,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from newsforge_app import core, reputation, state, weather  # noqa: E402
+from newsforge_app import core, market, reputation, state, weather  # noqa: E402
 
 NOW = 1798372800000          # 27. 12. 2026 12:00 UTC
 CS, SK = {"id": "a", "lang": "cs"}, {"id": "b", "lang": "sk"}
@@ -140,6 +140,31 @@ def more_data():
     return fc, air
 
 
+SPARK = {"CEZ.PR": {"timestamp": [1798012800, 1798016400, 1798020000], "symbol": "CEZ.PR", "previousClose": 1276.0, "chartPreviousClose": 1276.0, "fulldayChange": -2.0, "fulldayChangePercent": -0.157, "fulldayPrice": 1274.0, "close": [1288.0, None, 1274.0]},
+         "GC=F": {"timestamp": [], "previousClose": 3646.7, "chartPreviousClose": 3646.7, "fulldayChange": 4.8, "fulldayChangePercent": 0.132, "fulldayPrice": 3651.5, "close": None},
+         "STARY": {"timestamp": [1798012800, 1798016400], "previousClose": None, "chartPreviousClose": 50, "close": [51, 52.5]}, "^PX": {"timestamp": [], "close": None, "fulldayPrice": 0.0, "chartPreviousClose": 0.0}, "NIC": None,
+         "DLOUHY": {"timestamp": list(range(1798012800, 1798012800 + 200)), "chartPreviousClose": 10, "close": [10 + i / 100 for i in range(200)]}}
+CHART = {"chart": {"result": [{"meta": {"currency": "CZK", "symbol": "CEZ.PR", "fullExchangeName": "Prague", "instrumentType": "EQUITY", "regularMarketTime": 1798039373, "regularMarketPrice": 1274.0, "fulldayChange": -2.0, "fulldayChangePercent": -0.157,
+         "fiftyTwoWeekHigh": 1398.0, "fiftyTwoWeekLow": 1086.0, "regularMarketDayHigh": 1289.0, "regularMarketDayLow": 1268.0, "regularMarketVolume": 17116, "longName": "CEZ, a. s.", "shortName": "CEZ", "chartPreviousClose": 1276.0},
+         "timestamp": [1798012800, 1798013700, 1798014600], "indicators": {"quote": [{"close": [1276.0, None, 1280.5]}]}}], "error": None}}
+FIND = {"quotes": [{"symbol": "HUSQ-B.ST", "longname": "Husqvarna AB (publ)", "shortname": "Husqvarna AB ser. B", "exchDisp": "Stockholm", "quoteType": "EQUITY", "isYahooFinance": True}, {"symbol": "XYZ", "shortname": "Xyz", "typeDisp": "Něco"}, {"name": "bez značky"},
+                   {"symbol": "PRIV", "isYahooFinance": False}]}
+FUND = """<html><head><title>AT0000A2STH3 • ERSTE STOCK VALUE (CZK) CZK R01 • Price Data</title><script>var x = "Net Asset Value";</script></head><body><h1 class="a">ERSTE STOCK VALUE (CZK) CZK R01 <small>Price data</small></h1><span>&middot; ISIN: AT0000A2STH3</span>
+<table><thead><tr><th>Net Asset Value</th><th>Chg. % 1D</th><th>Chg. Abs.</th><th>Date, Time</th></tr></thead><tbody><tr><td><i class="down">&#xe900;</i> 1,139.27</td><td>-0.01%</td><td>-0.01</td><td>12/23/2026, 16:00:08</td></tr></tbody></table></body></html>"""
+
+
+def finance():
+    old = {"p": 1139.28, "d": 1.0, "c": .1, "s": [1138.28, 1139.28], "t": NOW - 5 * 24 * H, "u": "CZK"}
+    nums = [0, .0484, .80041, 1.0704, 5.5339, 24.416, 96.4, 999.996, 1274, 1274.05, 9999.96, 25187.15, 1140471, -2, -.004, -1234.5]
+    syms = ["CEZ.PR", "^GSPC", "EURCZK=X", "BTC-USD", "GC=F", "BRK-B", "AAPL", "HBH.DE", "CSPX.L", "HUSQ-B.ST", "AT0000A2STH3", "AT0000652011", "TTF=F", "WIG20.WA"]
+    w = [["CEZ.PR", "ČEZ"], ["CEZ.PR", "znovu"], ["X", ""], "Y", ["AAPL", "Apple"]]
+    return {"spark": SPARK, "spark_out": market.parse_spark(SPARK), "chart": CHART, "chart_out": market.parse_chart(CHART), "search": FIND, "search_out": market.parse_search(FIND),
+            "fund": FUND, "old": old, "fund_out": [market.parse_fund(FUND)[1], market.parse_fund(FUND, old)[1], market.parse_fund(FUND, market.parse_fund(FUND, old)[1])[1]], "fund_name": market.parse_fund(FUND)[0],
+            "price": [[x, market.price(x), market.price(x, "EURCZK=X"), market.percent(x)] for x in nums], "money": [[s, market.currency(s), market.money(1234.5, s)] for s in syms],
+            "change": [[s, market.change(q, s)] for s, q in market.parse_spark(SPARK).items()], "find": [[q, [x[0] for x in market.find(q)]] for q in ("cez", "ropa", "komercni", "volks", "praha", "", "zzz")],
+            "watched": w, "watched_out": market.watched(w), "start": market.watched(None), "urls": [market.spark_url(["^GSPC", "EURCZK=X", "CEZ.PR"]), market.chart_url("^GSPC", "1y"), market.search_url("coca cola & č")]}
+
+
 def build():
     order = {"a": 0, "b": 1, "c": 2}
     sts = core.stories(arts(), order, NOW)
@@ -161,6 +186,7 @@ def build():
         "views": [[p, v, core.view_of({"opt:view": "line", "opt:view.src": "card", "opt:view.news": v}.get, p)] for p, v in (("news", "big"), ("news", "nic"), ("home", ""), ("sport", ""), ("weather", ""), ("src", ""), ("story", ""))],
         "sport": [[t, u, core.sport_of(core.Article("", t, u, "", "", 0, "", "sport"))] for t, u in SPORT],
         "near": near(),
+        "market": finance(), "fin": [[k, on] for k, on in core.layout([["krypto", True], ["watch", False]], core.FIN)],
         "merge": {"a": s1, "b": {"items": s2}, "now": NOW, "out": state.prune(state.merge([s1, state.parse({"items": s2})]), NOW)},
         "weather": {"yr": yr(), "yr_out": weather.parse_yr(yr(), NOW), "om": om(), "om_out": weather.parse_om("om", om(), NOW),
                     "cap": CAP, "cap_out": {k: weather.parse_cap(CAP, k, NOW) for k in ("RPJM", "RPKV", "RPSC", "RPPH", "")}, "words": WORDS, "words_out": weather.parse_words(WORDS),

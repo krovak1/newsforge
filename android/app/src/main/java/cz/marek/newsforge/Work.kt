@@ -25,6 +25,7 @@ class Work(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
         val m = Store.int("opt:minutes", 20)
         if (m > 0 && System.currentTimeMillis() - News.last > (m - 5) * 60_000L) News.refresh()
         Sky.update()
+        if (Widgets.has("f_") || Store.has("opt:stocks")) Market.update()
         if (Widgets.has("r_")) { Sky.radar(); Widgets.changed("r") }
         if (Sync.target() != null && Sync.due(10 * 60_000)) Sync.run()
         Notes.check()
@@ -38,7 +39,7 @@ class Work(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             val m = Store.int("opt:minutes", 20)
             val bg = Store.int("mob:bg", 0)                 // 0 = podle zpráv, -1 = vůbec
             if (bg < 0 || bg == 0 && m == 0 && !Widgets.has("")) { w.cancelUniqueWork("obnova"); return@runCatching }
-            val every = if (bg > 0) maxOf(15, bg).toLong() else if (Widgets.has("r_")) 15L else maxOf(15, if (m == 0) 60 else m).toLong()
+            val every = if (bg > 0) maxOf(15, bg).toLong() else if (Widgets.has("r_") || Widgets.has("f_")) 15L else maxOf(15, if (m == 0) 60 else m).toLong()
             val net = if (Store.get("mob:wifi", false)) NetworkType.UNMETERED else NetworkType.CONNECTED
             w.enqueueUniquePeriodicWork("obnova", ExistingPeriodicWorkPolicy.UPDATE, PeriodicWorkRequestBuilder<Work>(every, TimeUnit.MINUTES).setConstraints(Constraints.Builder().setRequiredNetworkType(net).build()).build())
         }

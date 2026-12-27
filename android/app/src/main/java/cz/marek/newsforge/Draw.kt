@@ -58,7 +58,7 @@ class Base(val kind: String, val img: Any, val x: Float, val y: Float, val w: Fl
 
 class WData(val city: String = "", val fc: Forecast? = null, val alerts: List<Alert> = emptyList(), val items: List<Item> = emptyList(), val title: String = "Hlavní zprávy", val updated: String = "",
             val map: RadarMap? = null, val base: Base? = null, val home: Pair<Double, Double>? = null, val now: Long = 0, val index: Int = 0, val count: Int = 0,
-            /** Kreslený podklad radaru: seda (jako Windy), nebo tmava. */ val style: String = "tmava", val sport: Boolean = false, /** Viz Weather.more. */ val more: Map<*, *>? = null)
+            /** Kreslený podklad radaru: seda (jako Windy), nebo tmava. */ val style: String = "tmava", val sport: Boolean = false, /** Viz Weather.more. */ val more: Map<*, *>? = null, /** Kurzy pro finanční widgety. */ val ticks: List<Tick> = emptyList())
 
 /** Vzhled widgetu: podklad a krytí v procentech. */
 class Look(val bg: String = "obloha", val opacity: Int = 100, val accent: Int = 0xFF14B8A6.toInt(), val accent2: Int = 0xFF0EA5E9.toInt()) {
@@ -96,6 +96,12 @@ object Draw {
         Kind("s_titulky", "Sport titulky", "Posuvný seznam jen s titulky", 4, 3, "sport", "tmavy", "n_titulky", "sport"),
         Kind("s_radek", "Sport řádek", "Jedna zpráva s malou fotkou", 4, 1, "sport", "tmavy", "n_radek", "sport"),
         Kind("s_mala", "Sport malý", "Fotka s titulkem na čtverci", 2, 2, "sport", "tmavy", "n_mala", "sport"),
+        Kind("f_prehled", "Burza přehled", "Kurzy v dlaždicích s průběhem dne", 4, 2, "finance", "tmavy"),
+        Kind("f_seznam", "Burza seznam", "Kurzy pod sebou s průběhem dne", 4, 3, "finance", "tmavy"),
+        Kind("f_velke", "Burza velká", "První kurz s grafem a další pod ním", 4, 4, "finance", "tmavy"),
+        Kind("f_graf", "Graf kurzu", "Jeden kurz s velkým grafem, šipkami další", 4, 2, "finance", "tmavy"),
+        Kind("f_radek", "Burza řádek", "Několik kurzů v jednom řádku", 4, 1, "finance", "tmavy"),
+        Kind("f_mala", "Kurz malý", "Jeden kurz na čtverci", 2, 2, "finance", "tmavy"),
         Kind("m_prehled", "Přehled", "Hodiny s počasím nahoře a zprávy pod nimi", 4, 5, "zpravy", "obloha"),
     )
     val KIND = KINDS.associateBy { it.id }
@@ -735,6 +741,142 @@ object Draw {
         }
     }
 
+    // ============================================================ finance
+    /** Barva růstu a poklesu, čitelná na daném podkladu. */
+    fun trend(q: Quote, l: Look) = if (kotlin.math.abs(q.c) < .005) l.dim else if (l.light) c(if (q.c > 0) 0x15803D else 0xDC2626) else if (l.bg == "tmavy") c(if (q.c > 0) 0x4ADE80 else 0xF87171) else c(if (q.c > 0) 0x86EFAC else 0xFECACA)
+
+    /** Průběh kurzu; čárkovaně včerejší závěr [prev]. */
+    fun spark(p: Pen, s: List<Double>, prev: Double?, x: Float, y: Float, w: Float, h: Float, col: Int, hair: Int, width: Float = 1.8f, fill: Boolean = true) {
+        if (w < 12 || h < 6) return
+        val v = if (s.size > 1) s else return p.line(x, y + h / 2, x + w, y + h / 2, 1.2f, hair)
+        var lo = v.min(); var hi = v.max()
+        if (prev != null) { lo = min(lo, prev); hi = max(hi, prev) }
+        val r = (hi - lo).takeIf { it > 0 } ?: 1.0
+        fun at(a: Double) = y + h - ((a - lo) / r).toFloat() * h
+        if (prev != null) { val b = at(prev); var a = x; while (a < x + w) { p.line(a, b, min(a + 3, x + w), b, .8f, hair); a += 7 } }
+        val pts = FloatArray(v.size * 2) { i -> if (i % 2 == 0) x + w * (i / 2) / (v.size - 1) else at(v[i / 2]) }
+        if (fill) p.poly(pts + floatArrayOf(x + w, y + h, x, y + h), Fill(argb(70, col), argb(0, col), 0f, y, 0f, y + h))
+        p.poly(pts, null, width, col)
+    }
+
+    /** Text zmenšený tak, aby se vešel celý. */
+    private fun fitText(p: Pen, s: String, w: Float, size: Float, bold: Boolean) = min(size, size * w / max(1f, p.measure(s, size, bold)))
+    private fun priceOf(t: Tick) = t.q?.let { Burza.money(it.p, t.sym, it.u) } ?: "–"
+
+    private fun dayLine(p: Pen, l: Look, t: Tick, x: Float, y: Float, w: Float, h: Float, width: Float = 1.8f) = t.q?.let { q -> spark(p, q.s, if (q.s.size > 1 && !Burza.isFund(t.sym)) q.p - q.d else null, x, y, w, h, trend(q, l), l.hair, width) }
+
+    /** Dlaždice kurzu: název, cena, změna a průběh. */
+    private fun tile(p: Pen, l: Look, t: Tick, x: Float, y: Float, w: Float, h: Float) {
+        p.rect(x, y, w, h, 12f, Fill(if (l.light) 0x0D000000 else 0x14FFFFFF))
+        val m = 8f; val iw = w - 2 * m; val s = min(1.15f, h / 62f)
+        val graph = h - 56 * s > 12
+        val top = if (graph) y + 5 * s else y + (h - 50 * s) / 2 - 1
+        p.text(cut(p, t.name, iw, 12 * s), x + m, top + 11 * s, 12 * s, l.dim, false, 0, l.shadow)
+        val a = priceOf(t); val z = fitText(p, a, iw, 16 * s, true)
+        p.text(a, x + m, top + 29 * s, z, l.text, true, 0, l.shadow)
+        t.q?.let { q -> val e = Burza.percent(q.c); p.text(e, x + m, top + 45 * s, fitText(p, e, iw, 12.5f * s, true), trend(q, l), true, 0, l.shadow) }
+        if (graph) dayLine(p, l, t, x + m, top + 52 * s, iw, y + h - 7 - top - 52 * s, 1.5f)
+    }
+
+    /** Řádek kurzu: název, průběh a vpravo cena se změnou. */
+    private fun tickRow(p: Pen, l: Look, t: Tick, x: Float, y: Float, w: Float, h: Float) {
+        val s = min(1.12f, h / 38f); val mid = y + h / 2
+        val a = priceOf(t); val e = t.q?.let { Burza.percent(it.c) }.orEmpty()
+        val r = min(w * .44f, max(p.measure(a, 14.5f * s, true), p.measure(e, 12 * s, true)) + 2)
+        val za = fitText(p, a, r, 14.5f * s, true)
+        p.text(a, x + w, mid - 2 * s, za, l.text, true, 2, l.shadow)
+        t.q?.let { q -> p.text(e, x + w, mid + 13.5f * s, fitText(p, e, r, 12 * s, true), trend(q, l), true, 2, l.shadow) }
+        val gw = if (w > 235) min(96f, w * .24f) else 0f
+        val nw = w - r - 10 - if (gw > 0) gw + 12 else 0f
+        val sub = if (Burza.isFund(t.sym)) "podílový fond" else t.sym.removePrefix("^").substringBefore("=")
+        p.text(cut(p, t.name, nw, 14 * s, true), x, mid - 2 * s, 14 * s, l.text, true, 0, l.shadow)
+        p.text(cut(p, sub, nw, 11 * s), x, mid + 13 * s, 11 * s, l.dim, false, 0, l.shadow)
+        if (gw > 0) dayLine(p, l, t, x + nw + 8, y + h * .2f, gw, h * .6f, 1.5f)
+    }
+
+    /** Velký kurz s grafem. */
+    private fun big(p: Pen, l: Look, t: Tick, x: Float, y: Float, w: Float, h: Float) {
+        val s = min(1.2f, max(.8f, h / 130f))
+        val a = priceOf(t)
+        p.text(cut(p, t.name, w, 14 * s, true), x, y + 14 * s, 14 * s, l.dim, true, 0, l.shadow)
+        val e = t.q?.let { Burza.change(it) + "   " + Burza.percent(it.c) }.orEmpty()
+        val side = w > 250
+        val z = fitText(p, a, if (side) w * .56f else w, 27 * s, true)
+        p.text(a, x, y + 41 * s, z, l.text, true, 0, l.shadow)
+        var top = y + 49 * s
+        t.q?.let { q ->
+            if (side) p.text(e, x + w, y + 40 * s, fitText(p, e, w * .4f, 14 * s, true), trend(q, l), true, 2, l.shadow)
+            else { p.text(e, x, y + 58 * s, fitText(p, e, w, 13 * s, true), trend(q, l), true, 0, l.shadow); top += 16 * s }
+        }
+        if (y + h - top > 14) dayLine(p, l, t, x, top + 3, w, y + h - top - 5, 2.2f)
+    }
+
+    const val MARKET = 32f         // hlavička finančních widgetů
+    private fun marketHead(p: Pen, l: Look, d: WData, name: String) {
+        refresh(p, p.w - 34, 7f, 20f, l.text)
+        val tw = if (d.updated.isEmpty()) 0f else p.measure(d.updated, 11.5f)
+        val n = p.measure(name, 15f, true)
+        if (tw > 0 && n + tw + 70 < p.w) p.text(d.updated, p.w - 40, 21.5f, 11.5f, l.dim, false, 2, l.shadow)
+        p.text(cut(p, name, p.w - 58, 15f, true), 16f, 22f, 15f, l.text, true, 0, l.shadow)
+    }
+
+    private fun finance(id: String, p: Pen, l: Look, d: WData, layer: Int) {
+        val w = p.w; val h = p.h; val v = d.ticks
+        if (v.isEmpty()) return empty(p, l, "Klepněte a vyberte, co chcete sledovat")
+        val one = v.getOrNull(d.index) ?: v[0]
+        val head = if (id in setOf("f_prehled", "f_seznam", "f_velke") && h >= 118) MARKET else 0f
+        if (head > 0) marketHead(p, l, d, "Burza")
+        when (id) {
+            "f_prehled" -> {
+                val g = 6f; val m = 10f; val top = if (head > 0) head else m
+                val cols = min(v.size, max(1, ((w - 2 * m + g) / (102 + g)).toInt()))
+                val rows = min((v.size + cols - 1) / cols, max(1, ((h - top - m + g) / (62 + g)).toInt()))
+                val cw = (w - 2 * m - g * (cols - 1)) / cols; val ch = min(150f, (h - top - m - g * (rows - 1)) / rows)
+                v.take(cols * rows).forEachIndexed { i, t -> tile(p, l, t, m + i % cols * (cw + g), top + i / cols * (ch + g), cw, ch) }
+            }
+            "f_seznam" -> rows(p, l, v, 16f, if (head > 0) head else 6f, w - 32, h - 8)
+            "f_velke" -> {
+                val top = if (head > 0) head + 2 else 8f
+                if (h - top < 150) return big(p, l, v[0], 16f, top, w - 32, h - top - 10)
+                val bh = min(160f, (h - top) * .46f)
+                big(p, l, v[0], 16f, top, w - 32, bh)
+                if (v.size > 1) { p.line(16f, top + bh + 3, w - 16, top + bh + 3, .7f, l.hair); rows(p, l, v.drop(1), 16f, top + bh + 5, w - 32, h - 8) }
+            }
+            "f_graf" -> {
+                val foot = if (h < 112) 0f else 50f
+                big(p, l, one, 16f, 9f, w - 32, h - 14 - foot)
+                if (foot > 0) {
+                    p.line(16f, h - foot + 1, w - 16, h - foot + 1, .7f, l.hair)
+                    p.text(cut(p, if (v.size > 1) "${d.index + 1} / ${v.size}" + if (d.updated.isEmpty()) "" else "  ·  ${d.updated}" else d.updated, w - 122, 12f), 16f, h - 21, 12f, l.dim, false, 0, l.shadow)
+                    if (v.size > 1) for (k in 0..1) { val x = w - 76 + k * 48; val y = h - 26; val z = if (k == 0) -1 else 1; p.zone("šipka", x - 18, y - 18, 36f, 36f)
+                        if (layer != TOP) { p.circle(x, y, 18f, Fill(0x59000000)); p.poly(floatArrayOf(x - 3.5f * z, y - 7, x + 3.5f * z, y, x - 3.5f * z, y + 7), null, 2.4f, -1) } }
+                }
+            }
+            "f_radek" -> {
+                val n = min(v.size, max(1, ((w - 16) / 92).toInt())); val cw = (w - 16) / n; val s = min(1.35f, h / 58f)
+                v.take(n).forEachIndexed { i, t ->
+                    val x = 8 + i * cw + 6; val iw = cw - 12; val y = (h - 48 * s) / 2
+                    if (i > 0) p.line(8 + i * cw, h * .24f, 8 + i * cw, h * .76f, .7f, l.hair)
+                    p.text(cut(p, t.name, iw, 11.5f * s), x, y + 11 * s, 11.5f * s, l.dim, false, 0, l.shadow)
+                    val a = priceOf(t); p.text(a, x, y + 28 * s, fitText(p, a, iw, 15 * s, true), l.text, true, 0, l.shadow)
+                    t.q?.let { q -> val e = Burza.percent(q.c); p.text(e, x, y + 43 * s, fitText(p, e, iw, 12 * s, true), trend(q, l), true, 0, l.shadow) }
+                }
+            }
+            else -> {
+                val s = min(min(w, h) / 150, 1.5f); val m = 14 * s; val a = priceOf(one)
+                p.text(cut(p, one.name, w - 2 * m, 13.5f * s, true), m, 25 * s, 13.5f * s, l.dim, true, 0, l.shadow)
+                p.text(a, m, 52 * s, fitText(p, a, w - 2 * m, 24 * s, true), l.text, true, 0, l.shadow)
+                one.q?.let { q -> val e = Burza.percent(q.c); p.text(e, m, 71 * s, fitText(p, e, w - 2 * m, 14 * s, true), trend(q, l), true, 0, l.shadow) }
+                dayLine(p, l, one, m, 82 * s, w - 2 * m, h - 82 * s - m, 2f)
+            }
+        }
+    }
+
+    private fun rows(p: Pen, l: Look, v: List<Tick>, x: Float, y: Float, w: Float, end: Float) {
+        val n = min(v.size, max(1, ((end - y) / 36).toInt())); val rh = min(54f, (end - y) / n)
+        v.take(n).forEachIndexed { i, t -> tickRow(p, l, t, x, y + i * rh, w, rh); if (i > 0) p.line(x, y + i * rh, x + w, y + i * rh, .6f, l.hair) }
+    }
+
     // ============================================================ widgety
     const val CLOCK = 60f          // výška řádku s hodinami
     const val HEAD = 50f
@@ -799,6 +941,7 @@ object Draw {
     fun paint(id: String, p: Pen, l: Look, d: WData, layer: Int = ALL) {
         val w = p.w; val h = p.h
         if (id.startsWith("r_")) return
+        if (id.startsWith("f_")) { if (layer != TOP) back(p, if (l.bg == "obloha") Look("tmavy", l.opacity, l.accent, l.accent2) else l, null, d.now); if (layer != BACK) finance(id, p, l, d, layer); return }
         val f = d.fc
         val i = d.items.getOrNull(d.index) ?: d.items.firstOrNull()
         if (id in setOf("n_velka", "n_mala") && i != null) return story(p, i, id == "n_mala", layer)

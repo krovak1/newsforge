@@ -59,6 +59,13 @@ jobs:
           python newsforge.py --zdroje | tee zdroje.txt || true
           { echo '### Zdroje zpráv'; echo '```'; cat zdroje.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           grep '^CHYBA' zdroje.txt | while IFS= read -r l; do echo "::warning title=Zdroj zpráv::$l"; done
+      - name: Zkouška skutečných kurzů
+        continue-on-error: true
+        run: |
+          python newsforge.py --burza | tee burza.txt || true
+          { echo '### Kurzy'; echo '```'; cat burza.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Kurzy::v pořádku $(grep -c '^ok' burza.txt), chybí $(grep -c '^CHYBA' burza.txt)"
+          grep '^CHYBA' burza.txt | while IFS= read -r l; do echo "::warning title=Kurz::$l"; done
 
   deb:
     needs: test

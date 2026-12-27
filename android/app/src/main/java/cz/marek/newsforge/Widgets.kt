@@ -74,11 +74,17 @@ class WSVelka : Wid("s_velka")
 class WSTitulky : Wid("s_titulky")
 class WSRadek : Wid("s_radek")
 class WSMala : Wid("s_mala")
+class WFPrehled : Wid("f_prehled")
+class WFSeznam : Wid("f_seznam")
+class WFVelke : Wid("f_velke")
+class WFGraf : Wid("f_graf")
+class WFRadek : Wid("f_radek")
+class WFMala : Wid("f_mala")
 class WMPrehled : Wid("m_prehled")
 
-val CLASSES: Map<String, Class<out Wid>> = mapOf("w_hodiny" to WWHodiny::class.java, "w_hodin" to WWHodin::class.java, "w_dny" to WWDny::class.java, "w_velke" to WWVelke::class.java, "w_radek" to WWRadek::class.java, "w_male" to WWMale::class.java, "w_mini" to WWMini::class.java, "w_detail" to WWDetail::class.java, "r_mapa" to WRMapa::class.java, "r_okoli" to WROkoli::class.java, "r_pocasi" to WRPocasi::class.java, "n_seznam" to WNSeznam::class.java, "n_velka" to WNVelka::class.java, "n_titulky" to WNTitulky::class.java, "n_radek" to WNRadek::class.java, "n_mala" to WNMala::class.java, "s_seznam" to WSSeznam::class.java, "s_velka" to WSVelka::class.java, "s_titulky" to WSTitulky::class.java, "s_radek" to WSRadek::class.java, "s_mala" to WSMala::class.java, "m_prehled" to WMPrehled::class.java)
+val CLASSES: Map<String, Class<out Wid>> = mapOf("w_hodiny" to WWHodiny::class.java, "w_hodin" to WWHodin::class.java, "w_dny" to WWDny::class.java, "w_velke" to WWVelke::class.java, "w_radek" to WWRadek::class.java, "w_male" to WWMale::class.java, "w_mini" to WWMini::class.java, "w_detail" to WWDetail::class.java, "r_mapa" to WRMapa::class.java, "r_okoli" to WROkoli::class.java, "r_pocasi" to WRPocasi::class.java, "n_seznam" to WNSeznam::class.java, "n_velka" to WNVelka::class.java, "n_titulky" to WNTitulky::class.java, "n_radek" to WNRadek::class.java, "n_mala" to WNMala::class.java, "s_seznam" to WSSeznam::class.java, "s_velka" to WSVelka::class.java, "s_titulky" to WSTitulky::class.java, "s_radek" to WSRadek::class.java, "s_mala" to WSMala::class.java, "f_prehled" to WFPrehled::class.java, "f_seznam" to WFSeznam::class.java, "f_velke" to WFVelke::class.java, "f_graf" to WFGraf::class.java, "f_radek" to WFRadek::class.java, "f_mala" to WFMala::class.java, "m_prehled" to WMPrehled::class.java)
 
-val NAHLED: Map<String, Int> = mapOf("w_hodiny" to R.drawable.nahled_w_hodiny, "w_hodin" to R.drawable.nahled_w_hodin, "w_dny" to R.drawable.nahled_w_dny, "w_velke" to R.drawable.nahled_w_velke, "w_radek" to R.drawable.nahled_w_radek, "w_male" to R.drawable.nahled_w_male, "w_mini" to R.drawable.nahled_w_mini, "w_detail" to R.drawable.nahled_w_detail, "r_mapa" to R.drawable.nahled_r_mapa, "r_okoli" to R.drawable.nahled_r_okoli, "r_pocasi" to R.drawable.nahled_r_pocasi, "n_seznam" to R.drawable.nahled_n_seznam, "n_velka" to R.drawable.nahled_n_velka, "n_titulky" to R.drawable.nahled_n_titulky, "n_radek" to R.drawable.nahled_n_radek, "n_mala" to R.drawable.nahled_n_mala, "s_seznam" to R.drawable.nahled_s_seznam, "s_velka" to R.drawable.nahled_s_velka, "s_titulky" to R.drawable.nahled_s_titulky, "s_radek" to R.drawable.nahled_s_radek, "s_mala" to R.drawable.nahled_s_mala, "m_prehled" to R.drawable.nahled_m_prehled)
+val NAHLED: Map<String, Int> = mapOf("w_hodiny" to R.drawable.nahled_w_hodiny, "w_hodin" to R.drawable.nahled_w_hodin, "w_dny" to R.drawable.nahled_w_dny, "w_velke" to R.drawable.nahled_w_velke, "w_radek" to R.drawable.nahled_w_radek, "w_male" to R.drawable.nahled_w_male, "w_mini" to R.drawable.nahled_w_mini, "w_detail" to R.drawable.nahled_w_detail, "r_mapa" to R.drawable.nahled_r_mapa, "r_okoli" to R.drawable.nahled_r_okoli, "r_pocasi" to R.drawable.nahled_r_pocasi, "n_seznam" to R.drawable.nahled_n_seznam, "n_velka" to R.drawable.nahled_n_velka, "n_titulky" to R.drawable.nahled_n_titulky, "n_radek" to R.drawable.nahled_n_radek, "n_mala" to R.drawable.nahled_n_mala, "s_seznam" to R.drawable.nahled_s_seznam, "s_velka" to R.drawable.nahled_s_velka, "s_titulky" to R.drawable.nahled_s_titulky, "s_radek" to R.drawable.nahled_s_radek, "s_mala" to R.drawable.nahled_s_mala, "f_prehled" to R.drawable.nahled_f_prehled, "f_seznam" to R.drawable.nahled_f_seznam, "f_velke" to R.drawable.nahled_f_velke, "f_graf" to R.drawable.nahled_f_graf, "f_radek" to R.drawable.nahled_f_radek, "f_mala" to R.drawable.nahled_f_mala, "m_prehled" to R.drawable.nahled_m_prehled)
 
 /** Nastavení jednoho widgetu na ploše. */
 object WidgetPrefs {
@@ -92,6 +98,9 @@ object WidgetPrefs {
     fun zoom(w: Int, kind: Kind) = App.prefs.int(k(w, "vyska"), if (App.prefs.bool(k(w, "okoli"), kind.id == "r_okoli")) 3 else 1).coerceIn(0, Draw.ZOOMS.size - 1)
     /** Podklad radaru; prázdné = stejný jako v aplikaci. */
     fun map(w: Int) = App.prefs.str(k(w, "mapa"))
+    /** Vlastní výběr kurzů; null = stejné jako v aplikaci. */
+    fun stocks(w: Int): List<Stock>? = App.prefs.str(k(w, "akcie")).takeIf { it.isNotEmpty() }?.let { s -> runCatching { Burza.watched(Json.parse(s)) }.getOrNull() }
+    fun setStocks(w: Int, l: List<Stock>?) = App.prefs.put(k(w, "akcie"), if (l == null) "" else Json.wrap(l.map { listOf(it.sym, it.name) }).toString())
     fun set(w: Int, bg: String, opacity: Int, cat: String, zoom: Int, stop: Boolean, map: String) { App.prefs.p.edit().putString(k(w, "bg"), bg).putInt(k(w, "kryti"), opacity).putString(k(w, "kat"), cat).putInt(k(w, "vyska"), zoom).putBoolean(k(w, "stoji"), stop).putString(k(w, "mapa"), map).putInt(k(w, "poradi"), 0).apply() }
     fun step(w: Int, o: Int, of: Int) = App.prefs.put(k(w, "poradi"), Math.floorMod(index(w) + o, maxOf(1, of)))
     fun toggle(w: Int) = App.prefs.put(k(w, "stoji"), !paused(w))
@@ -113,9 +122,12 @@ object Widgets {
     /** Je na ploše widget, jehož druh začíná na [start]? */
     fun has(start: String) = Draw.KINDS.any { (it.id.startsWith(start) || start == "r_" && it.id == "r_pocasi") && ids(it).isNotEmpty() }
 
-    /** Změnily se údaje: n zprávy, w počasí, r radar, prázdné = všechno. Víc změn krátce po sobě se spojí. */
+    /** Kurzy, které si uživatel vybral přímo ve widgetech. */
+    fun stocks(): List<String> = Draw.KINDS.filter { it.id[0] == 'f' }.flatMap { ids(it) }.flatMap { WidgetPrefs.stocks(it).orEmpty() }.map { it.sym }.distinct()
+
+    /** Změnily se údaje: n zprávy, w počasí, r radar, f finance, prázdné = všechno. Víc změn krátce po sobě se spojí. */
     fun changed(what: String = "") {
-        synchronized(this) { wanted += what.ifEmpty { "nwr" }; job?.cancel(); job = App.scope.launch { delay(400); flush() } }
+        synchronized(this) { wanted += what.ifEmpty { "nwrf" }; job?.cancel(); job = App.scope.launch { delay(400); flush() } }
     }
 
     suspend fun flush() {
@@ -126,6 +138,7 @@ object Widgets {
 
     /** Údaje pro právě přidaný widget. */
     suspend fun first(id: String) {
+        if (id[0] == 'f') { Market.load(); Market.update(); return }
         News.load(); Sky.load()
         if (id[0] !in "ns" && Sky.now == null) Sky.update()
         if (id[0] == 'r') Sky.radar()
@@ -135,13 +148,14 @@ object Widgets {
     /** Další nebo předchozí zpráva. */
     suspend fun step(id: String, w: Int, o: Int) {
         News.load()
-        WidgetPrefs.step(w, o, News.pick(WidgetPrefs.cat(w, Draw.KIND.getValue(id)), STORIES).size)
+        WidgetPrefs.step(w, o, if (id[0] == 'f') (WidgetPrefs.stocks(w) ?: Market.watch).size else News.pick(WidgetPrefs.cat(w, Draw.KIND.getValue(id)), STORIES).size)
         draw(listOf(w))
     }
 
     suspend fun reload(id: String, w: Int) {
         busy = busy + w
         draw(listOf(w))
+        if (id[0] == 'f') { Market.load(); Market.update(force = true); busy = busy - w; draw(listOf(w)); return }
         News.load()
         if (id[0] !in "ns") Sky.update(true)
         if (id[0] == 'r') Sky.radar(true)
@@ -181,9 +195,12 @@ object Widgets {
     fun data(items: List<Item>, cat: String, index: Int, busyNow: Boolean, base: Base? = null, style: String = "seda") = WData(Sky.city?.name.orEmpty(), Sky.now, Sky.notes, items, title(cat),
         if (busyNow) "Načítám…" else if (News.last > 0) time(News.last) else "", map, base, Sky.city?.let { it.lat to it.lon }, System.currentTimeMillis(), index, items.size, style, cat.startsWith("sport"), Sky.more)
 
+    /** Údaje finančního widgetu. */
+    fun market(l: List<Stock>, index: Int, busyNow: Boolean) = WData(ticks = Market.ticks(l), index = if (l.isEmpty()) 0 else Math.floorMod(index, l.size), now = System.currentTimeMillis(), updated = if (busyNow) "Načítám…" else if (Market.at > 0) time(Market.at) else Market.error)
+
     suspend fun draw(ids: List<Int>) = drawing.withLock {
         if (ids.isEmpty()) return@withLock
-        News.load(); Sky.load()
+        News.load(); Sky.load(); Market.load()
         val m = man ?: return@withLock
         for (w in ids) try {
             val cls = m.getAppWidgetInfo(w)?.provider?.className ?: continue
@@ -243,7 +260,7 @@ object Widgets {
         // fotky sousedních zpráv stáhnout dopředu, aby šipka přepnula hned
         if (kind.draw == "n_velka" && sts.size > 1) App.scope.launch { for (o in listOf(1, -1)) runCatching { picture(sts[Math.floorMod(i + o, sts.size)].lead.image, px) } }
         val items = if (single && sts.isNotEmpty()) listOf(item(sts[i], picture(sts[i].lead.image, px))) else sts.map { item(it, null) }
-        val d = data(items, cat, 0, w in busy)
+        val d = if (kind.id[0] == 'f') market(WidgetPrefs.stocks(w) ?: Market.watch, WidgetPrefs.index(w), w in busy) else data(items, cat, 0, w in busy)
         // seznam drží pohromadě rozložení samo: hlavička, řádky a patička mají pevnou výšku
         if (kind.id in LISTS) return@withContext list(kind, w, a, b, l, d, sts, q)
         val v = sizes(a, b)
@@ -274,8 +291,8 @@ object Widgets {
         val k = density(a, b, share)
         v.setImageViewBitmap(if (photo) R.id.w_foto else R.id.w_podklad, back)
         if (!clock) { v.setViewVisibility(R.id.w_foto, if (photo) View.VISIBLE else View.GONE); v.setViewVisibility(R.id.w_podklad, if (photo) View.GONE else View.VISIBLE) }
-        val tap = if (s != null) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(s.lead), FLAGS) else open(if (kind.draw[0] == 'n') "home" else "weather")
-        val name = s?.lead?.title ?: (kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
+        val tap = if (s != null) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(s.lead), FLAGS) else open(if (kind.draw[0] == 'n') "home" else if (kind.draw[0] == 'f') "finance" else "weather")
+        val name = s?.lead?.title ?: if (kind.id[0] == 'f') kind.name + d.ticks.joinToString("") { t -> t.q?.let { ", ${t.name} ${Burza.money(it.p, t.sym, it.u)} ${Burza.percent(it.c)}" }.orEmpty() } else (kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
         if (clock) {
             clock(v, a, l)
             v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
@@ -293,7 +310,10 @@ object Widgets {
         v.setOnClickPendingIntent(R.id.w_img, tap)
         if (!clock) {
             v.setContentDescription(R.id.w_img, name)
-            val more = kind.draw == "n_velka" && s != null
+            val more = kind.draw == "n_velka" && s != null || kind.id == "f_graf" && d.ticks.size > 1 && b >= 112
+            val head = kind.id in setOf("f_prehled", "f_seznam", "f_velke")
+            v.setViewVisibility(R.id.w_obnovit, if (head) View.VISIBLE else View.GONE)
+            if (head) v.setOnClickPendingIntent(R.id.w_obnovit, tell(kind, w, LOAD))
             for (x in listOf(R.id.w_vpravo_dole, R.id.w_vedle)) v.setViewVisibility(x, if (more) View.VISIBLE else View.GONE)
             if (more) { v.setOnClickPendingIntent(R.id.w_vpravo_dole, tell(kind, w, STEP, 1)); v.setOnClickPendingIntent(R.id.w_vedle, tell(kind, w, STEP, -1)) }
         }

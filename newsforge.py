@@ -5,6 +5,7 @@
   newsforge --hidden     spustí se do oznamovací oblasti
   newsforge --demo       ukázka se smyšlenými zprávami
   newsforge --zdroje     vyzkouší všechny vestavěné zdroje a vypíše výsledek
+  newsforge --burza      načte skutečné kurzy a vypíše je
 """
 import argparse
 import os
@@ -43,6 +44,7 @@ def main():
     ap.add_argument("--hidden", action="store_true", help="spustit do oznamovací oblasti")
     ap.add_argument("--demo", action="store_true", help="ukázka se smyšlenými zprávami")
     ap.add_argument("--zdroje", action="store_true", help="vyzkoušet vestavěné zdroje")
+    ap.add_argument("--burza", action="store_true", help="vypsat skutečné kurzy")
     ap.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--version", action="version", version=config.VERSION)
     a = ap.parse_args()
@@ -53,6 +55,10 @@ def main():
         from newsforge_app import feeds, net
         net.setup_tls()
         return 1 if feeds.check() else 0
+    if a.burza:
+        from newsforge_app import market, net
+        net.setup_tls()
+        return market.check()
     log = crash_log()  # noqa: F841 – soubor musí zůstat otevřený
     from newsforge_app.ui import main as gui
     r = gui(a)

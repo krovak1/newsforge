@@ -1,12 +1,13 @@
 # NewsForge pro Android
 
-České a slovenské zprávy, počasí s radarem a 22 widgetů pro Android 8 a novější. Mobilní verze [NewsForge](../README.md) pro Linux a Windows.
+České a slovenské zprávy, počasí s radarem a 28 widgetů pro Android 8 a novější. Mobilní verze [NewsForge](../README.md) pro Linux a Windows.
 
 ![Widgety se zprávami](docs/widgety-zpravy.png)
 
-- **93 zdrojů** z Česka i Slovenska, každý jde vypnout, vlastní přidáte adresou webu nebo RSS. Hvězdičky 1 až 5 podle veřejných hodnocení médií i podle vás.
+- **100 zdrojů** z Česka i Slovenska, každý jde vypnout, vlastní přidáte adresou webu nebo RSS. Hvězdičky 1 až 5 podle veřejných hodnocení médií i podle vás.
 - **Domů** s hlavními zprávami, výběrem Pro vás, sledovanými tématy, kategoriemi, svátkem a krátkým počasím. Stejné zprávy z různých médií jsou v jedné kartě.
 - **Vítr, slunce, měsíc a vzduch:** nárazy větru, pravděpodobnost srážek, východ a západ slunce, fáze měsíce, ovzduší, pyl, odhad biozátěže a upozornění na mlhu, ledovku a sníh.
+- **Finance:** akcie, indexy, měny, komodity, kryptoměny a podílové fondy podle vašeho výběru, grafy, kurzovní lístek ČNB a převodník.
 - **Sport:** vlastní karta s výběrem odvětví.
 - **Z okolí:** zprávy o vaší obci a okruhu, který si zvolíte.
 - **Počasí:** po hodinách, dny a dlouhodobý výhled, přehrávaný radar, výstrahy a slovní předpověď ČHMÚ, srovnání pěti zdrojů (Yr, ČHMÚ ALADIN, Open-Meteo, DWD, ECMWF).
@@ -19,14 +20,15 @@ Počasí, radar a zprávy z okolí se řídí vybraným místem, nebo polohou te
 
 ## Widgety
 
-| Počasí | Radar | Zprávy | Sport |
-|---|---|---|---|
-| s hodinami, po hodinách, na týden, velké, řádek, malé, mini, podrobně | celé Česko, okolí města, radar s počasím | seznam s fotkami, velká zpráva, titulky, řádek, malá, přehled s počasím | seznam, velká zpráva, titulky, řádek, malý |
+| Počasí | Radar | Zprávy | Sport | Finance |
+|---|---|---|---|---|
+| s hodinami, po hodinách, na týden, velké, řádek, malé, mini, podrobně | celé Česko, okolí města, radar s počasím | seznam s fotkami, velká zpráva, titulky, řádek, malá, přehled s počasím | seznam, velká zpráva, titulky, řádek, malý | přehled, graf, seznam, velká, řádek, malý |
 
 Každý má pět podkladů (obloha podle počasí, tmavý, světlý, sklo, barvy motivu), nastavitelné krytí a u zpráv kategorii. Všechny jdou roztáhnout. Přidáte je z plochy nebo v aplikaci: Nastavení → Widgety.
 
 ![Widgety s počasím](docs/widgety-pocasi.png)
 ![Widgety s radarem](docs/widgety-radar.png)
+![Widgety s financemi](docs/widgety-finance.png)
 ![Widgety se sportem](docs/widgety-sport.png)
 
 Zprávy i počasí na obrázcích jsou smyšlené. Android obnovuje widgety na pozadí nejdřív po 15 minutách, hned je obnoví tlačítko ve widgetu.

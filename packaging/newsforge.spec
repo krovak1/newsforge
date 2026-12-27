@@ -1,5 +1,5 @@
 Name:           newsforge
-Version:        1.2.2
+Version:        1.3.0
 Release:        1%{?dist}
 Summary:        NewsForge – české a slovenské zprávy na jednom místě
 License:        GPL-3.0-or-later
@@ -34,5 +34,5 @@ gtk-update-icon-cache -q %{_datadir}/icons/hicolor 2>/dev/null || :
 update-desktop-database -q 2>/dev/null || :
 
 %changelog
-* Sun Dec 27 2026 Marek Chromý <marekchromy@seznam.cz> - 1.2.2-1
+* Sun Dec 27 2026 Marek Chromý <marekchromy@seznam.cz> - 1.3.0-1
 - První vydání

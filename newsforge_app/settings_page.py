@@ -109,6 +109,7 @@ class SettingsPage(Page):
         f.addRow("Zprávy ze zdrojů", combo(((5, "každých 5 minut"), (10, "každých 10 minut"), (20, "každých 20 minut"), (30, "každých 30 minut"), (60, "každou hodinu"), (180, "každé 3 hodiny"), (0, "jen ručně")),
                                            st.get("opt:minutes", 20), put("opt:minutes")))
         f.addRow("Předpověď počasí", combo(((30, "každých 30 minut"), (60, "každou hodinu"), (180, "každé 3 hodiny")), st.get("opt:wmin", 60), put("opt:wmin")))
+        f.addRow("Kurzy na kartě Finance", combo(((1, "každou minutu"), (5, "každých 5 minut"), (15, "každých 15 minut"), (60, "každou hodinu")), st.get("opt:fmin", 5), put("opt:fmin")))
         b.addLayout(f)
         b.addWidget(label("Radar se na kartě Počasí obnovuje sám po deseti minutách. Nastavení je společné s mobilem. Hned teď všechno načtete tlačítkem nahoře nebo klávesou F5.", "Muted", True))
         b = box("Zprávy")

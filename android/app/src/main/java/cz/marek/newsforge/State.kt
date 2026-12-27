@@ -50,11 +50,11 @@ object Rules {
     val NAME = Regex("stav-([A-Za-z0-9]{4,16})\\.json")
 
     private fun typed(k: String, v: Any): Boolean = if (k.startsWith("opt:view.")) v is String else when (k) {
-        "opt:home", "opt:sky" -> v is List<*>
+        "opt:home", "opt:sky", "opt:fin", "opt:stocks" -> v is List<*>
         "opt:view", "opt:lang", "opt:wsrc", "opt:map", "pc:theme", "mob:theme" -> v is String
         "opt:city" -> v is Map<*, *>
         "opt:group", "opt:weather", "opt:fog", "opt:ice", "opt:snow", "pc:notify", "pc:images", "pc:warn", "mob:warn", "mob:tabs", "mob:gps", "mob:notify", "mob:images", "mob:wifi" -> v is Boolean
-        "opt:minutes", "opt:wmin", "mob:bg", "opt:stars", "opt:near", "pc:scale" -> v is Long
+        "opt:minutes", "opt:wmin", "opt:fmin", "mob:bg", "opt:stars", "opt:near", "pc:scale" -> v is Long
         else -> when (k.substringBefore(':')) {
             "save" -> v is Map<*, *> && "itlcsk".all { "$it" in v.keys }
             "own" -> v is Map<*, *>

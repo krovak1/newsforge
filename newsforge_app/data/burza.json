@@ -1,0 +1,405 @@
+{
+ "groups": [
+  {
+   "id": "praha",
+   "name": "Pražská burza",
+   "items": [
+    [
+     "CEZ.PR",
+     "ČEZ"
+    ],
+    [
+     "KOMB.PR",
+     "Komerční banka"
+    ],
+    [
+     "ERBAG.PR",
+     "Erste Group"
+    ],
+    [
+     "MONET.PR",
+     "Moneta Money Bank"
+    ],
+    [
+     "COLT.PR",
+     "Colt CZ Group"
+    ],
+    [
+     "VIG.PR",
+     "VIG"
+    ],
+    [
+     "KOFOL.PR",
+     "Kofola"
+    ],
+    [
+     "TABAK.PR",
+     "Philip Morris ČR"
+    ],
+    [
+     "PRIUA.PR",
+     "Primoco UAV"
+    ],
+    [
+     "GEV.PR",
+     "Gevorkyan"
+    ],
+    [
+     "PEN.PR",
+     "Photon Energy"
+    ]
+   ]
+  },
+  {
+   "id": "indexy",
+   "name": "Světové burzy",
+   "items": [
+    [
+     "^GSPC",
+     "S&P 500"
+    ],
+    [
+     "^IXIC",
+     "Nasdaq"
+    ],
+    [
+     "^DJI",
+     "Dow Jones"
+    ],
+    [
+     "^GDAXI",
+     "DAX"
+    ],
+    [
+     "^STOXX50E",
+     "Euro Stoxx 50"
+    ],
+    [
+     "^FTSE",
+     "FTSE 100"
+    ],
+    [
+     "^FCHI",
+     "CAC 40"
+    ],
+    [
+     "^ATX",
+     "ATX Vídeň"
+    ],
+    [
+     "WIG20.WA",
+     "WIG 20 Varšava"
+    ],
+    [
+     "^N225",
+     "Nikkei 225"
+    ],
+    [
+     "^HSI",
+     "Hang Seng"
+    ],
+    [
+     "^VIX",
+     "VIX, index strachu"
+    ]
+   ]
+  },
+  {
+   "id": "usa",
+   "name": "Americké akcie",
+   "items": [
+    [
+     "AAPL",
+     "Apple"
+    ],
+    [
+     "MSFT",
+     "Microsoft"
+    ],
+    [
+     "NVDA",
+     "Nvidia"
+    ],
+    [
+     "GOOGL",
+     "Alphabet (Google)"
+    ],
+    [
+     "AMZN",
+     "Amazon"
+    ],
+    [
+     "META",
+     "Meta"
+    ],
+    [
+     "TSLA",
+     "Tesla"
+    ],
+    [
+     "NFLX",
+     "Netflix"
+    ],
+    [
+     "AMD",
+     "AMD"
+    ],
+    [
+     "INTC",
+     "Intel"
+    ],
+    [
+     "BRK-B",
+     "Berkshire Hathaway"
+    ],
+    [
+     "JPM",
+     "JPMorgan"
+    ],
+    [
+     "V",
+     "Visa"
+    ],
+    [
+     "KO",
+     "Coca-Cola"
+    ],
+    [
+     "MCD",
+     "McDonald's"
+    ],
+    [
+     "DIS",
+     "Disney"
+    ],
+    [
+     "PFE",
+     "Pfizer"
+    ],
+    [
+     "BA",
+     "Boeing"
+    ],
+    [
+     "XOM",
+     "ExxonMobil"
+    ]
+   ]
+  },
+  {
+   "id": "evropa",
+   "name": "Evropské akcie",
+   "items": [
+    [
+     "ASML.AS",
+     "ASML"
+    ],
+    [
+     "SAP.DE",
+     "SAP"
+    ],
+    [
+     "SIE.DE",
+     "Siemens"
+    ],
+    [
+     "VOW3.DE",
+     "Volkswagen"
+    ],
+    [
+     "BMW.DE",
+     "BMW"
+    ],
+    [
+     "MBG.DE",
+     "Mercedes-Benz"
+    ],
+    [
+     "ALV.DE",
+     "Allianz"
+    ],
+    [
+     "RHM.DE",
+     "Rheinmetall"
+    ],
+    [
+     "HBH.DE",
+     "Hornbach Holding"
+    ],
+    [
+     "HUSQ-B.ST",
+     "Husqvarna"
+    ],
+    [
+     "AIR.PA",
+     "Airbus"
+    ],
+    [
+     "MC.PA",
+     "LVMH"
+    ],
+    [
+     "NESN.SW",
+     "Nestlé"
+    ],
+    [
+     "OMV.VI",
+     "OMV"
+    ],
+    [
+     "PKN.WA",
+     "Orlen"
+    ],
+    [
+     "ALE.WA",
+     "Allegro"
+    ]
+   ]
+  },
+  {
+   "id": "fondy",
+   "name": "Fondy",
+   "items": [
+    [
+     "AT0000A2STH3",
+     "Erste Stock Value CZK"
+    ],
+    [
+     "VWCE.DE",
+     "Vanguard celý svět"
+    ],
+    [
+     "CSPX.L",
+     "iShares S&P 500"
+    ]
+   ]
+  },
+  {
+   "id": "meny",
+   "name": "Měny",
+   "items": [
+    [
+     "EURCZK=X",
+     "Euro"
+    ],
+    [
+     "USDCZK=X",
+     "Dolar"
+    ],
+    [
+     "GBPCZK=X",
+     "Libra"
+    ],
+    [
+     "PLNCZK=X",
+     "Zlotý"
+    ],
+    [
+     "CHFCZK=X",
+     "Švýcarský frank"
+    ],
+    [
+     "EURUSD=X",
+     "Euro v dolarech"
+    ]
+   ]
+  },
+  {
+   "id": "krypto",
+   "name": "Kryptoměny",
+   "items": [
+    [
+     "BTC-USD",
+     "Bitcoin"
+    ],
+    [
+     "ETH-USD",
+     "Ethereum"
+    ],
+    [
+     "SOL-USD",
+     "Solana"
+    ],
+    [
+     "BNB-USD",
+     "BNB"
+    ],
+    [
+     "XRP-USD",
+     "XRP"
+    ],
+    [
+     "ADA-USD",
+     "Cardano"
+    ],
+    [
+     "DOGE-USD",
+     "Dogecoin"
+    ]
+   ]
+  },
+  {
+   "id": "komodity",
+   "name": "Komodity",
+   "items": [
+    [
+     "BZ=F",
+     "Ropa Brent"
+    ],
+    [
+     "CL=F",
+     "Ropa WTI"
+    ],
+    [
+     "RB=F",
+     "Benzin (galon)"
+    ],
+    [
+     "HO=F",
+     "Nafta (galon)"
+    ],
+    [
+     "TTF=F",
+     "Plyn Evropa TTF"
+    ],
+    [
+     "NG=F",
+     "Plyn USA"
+    ],
+    [
+     "GC=F",
+     "Zlato"
+    ],
+    [
+     "SI=F",
+     "Stříbro"
+    ],
+    [
+     "HG=F",
+     "Měď"
+    ],
+    [
+     "ZW=F",
+     "Pšenice"
+    ]
+   ]
+  }
+ ],
+ "start": [
+  "HBH.DE",
+  "VOW3.DE",
+  "HUSQ-B.ST",
+  "AT0000A2STH3",
+  "CEZ.PR",
+  "KOMB.PR",
+  "^GSPC",
+  "BZ=F",
+  "CL=F",
+  "RB=F",
+  "TTF=F",
+  "GC=F",
+  "EURCZK=X",
+  "USDCZK=X",
+  "BTC-USD"
+ ]
+}

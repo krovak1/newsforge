@@ -22,7 +22,7 @@ CATS = [("cesko", "Česko"), ("slovensko", "Slovensko"), ("svet", "Svět"), ("ek
         ("tech", "Technika"), ("veda", "Věda"), ("kultura", "Kultura"), ("zdravi", "Zdraví"), ("auto", "Auto"),
         ("magazin", "Magazín"), ("nazory", "Názory"), ("region", "Regiony")]
 CAT_NAME = dict(CATS)
-GROUPS = [("zpravy", "Zpravodajství"), ("magaziny", "Magazíny a reportáže"), ("ekonomika", "Ekonomika"), ("sport", "Sport"),
+GROUPS = [("zpravy", "Zpravodajství"), ("magaziny", "Magazíny a reportáže"), ("ekonomika", "Ekonomika"), ("finance", "Finance a burza"), ("sport", "Sport"),
           ("technika", "Technika a věda"), ("auto", "Auto"), ("regiony", "Regiony"), ("vlastni", "Vlastní zdroje")]
 
 
@@ -657,7 +657,7 @@ def near(sts, places, kraj, src_kraj):
 
 
 # ------------------------------------------------------------------ karta Domů
-SECTIONS = [("today", "Dnes: svátek, počasí, kurzy", True), ("top", "Hlavní zprávy", True), ("near", "Z okolí", True), ("foryou", "Pro vás", True), ("topics", "Sledovaná témata", True),
+SECTIONS = [("today", "Dnes: svátek, počasí, kurzy", True), ("market", "Burza: sledované kurzy", True), ("top", "Hlavní zprávy", True), ("near", "Z okolí", True), ("foryou", "Pro vás", True), ("topics", "Sledovaná témata", True),
             ("latest", "Nejnovější", True), ("cat:region", "Regiony", False), ("cat:cesko", "Česko", True), ("cat:svet", "Svět", True), ("cat:slovensko", "Slovensko", True),
             ("cat:ekonomika", "Ekonomika", True), ("cat:sport", "Sport", True), ("cat:tech", "Technika", True), ("cat:veda", "Věda", True), ("cat:kultura", "Kultura", True),
             ("cat:zdravi", "Zdraví", False), ("cat:auto", "Auto", False), ("cat:magazin", "Magazín", False), ("cat:nazory", "Názory", False)]
@@ -667,6 +667,10 @@ SEC_NAME = {k: n for k, n, _on in SECTIONS}
 # karta Počasí
 SKY = [("alerts", "Výstrahy a upozornění", True), ("now", "Teď a po hodinách", True), ("radar", "Radar", True), ("days", "Další dny", True), ("wind", "Vítr a srážky", True), ("sun", "Slunce a měsíc", True), ("bio", "Biozátěž, ovzduší a pyl", True), ("long", "Dlouhodobý výhled", True),
        ("words", "Slovy meteorologa", True), ("compare", "Srovnání předpovědí", True)]
+
+# karta Finance
+FIN = [("watch", "Sledované", True), ("praha", "Pražská burza", True), ("indexy", "Světové burzy", True), ("meny", "Měny", True), ("komodity", "Komodity", True), ("krypto", "Kryptoměny", True), ("usa", "Americké akcie", True),
+       ("evropa", "Evropské akcie", False), ("fondy", "Fondy", False), ("cnb", "Kurzovní lístek ČNB a převodník", True), ("news", "Zprávy z ekonomiky", True)]
 
 
 def layout(saved, sections=SECTIONS):

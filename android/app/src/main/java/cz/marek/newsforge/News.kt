@@ -163,8 +163,8 @@ object News {
 
     /** Kurzy ČNB a jednou za měsíc nová hodnocení médií. */
     private fun extras(now: Long) {
-        if (now - App.prefs.str("kurzy", "0").toLong() > 3 * Core.HOUR) runCatching {
-            rates = Rates.parse(Net.fetch(Rates.URL).bytes.decodeToString()).filterKeys { it in setOf("EUR", "USD", "PLN", "GBP") }
+        if (rates.size < 8 || now - App.prefs.str("kurzy", "0").toLong() > 3 * Core.HOUR) runCatching {
+            rates = Rates.parse(Net.fetch(Rates.URL).bytes.decodeToString())
             App.prefs.put("kurzy", "$now")
         }
         if (now - ratings.at > 30 * 24 * Core.HOUR) {

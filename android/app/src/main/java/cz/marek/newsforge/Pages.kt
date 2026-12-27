@@ -208,6 +208,8 @@ fun SettingsScreen() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.col
                 Chips(listOf("5" to "5 min", "10" to "10 min", "20" to "20 min", "30" to "30 min", "60" to "Hodina", "180" to "3 hodiny", "0" to "Jen ručně"), "${Store.int("opt:minutes", 20)}") { Store.put("opt:minutes", it.toInt()) }
                 Text("Předpověď počasí", fontSize = 13.sp, color = Dim)
                 Chips(listOf("30" to "30 min", "60" to "Hodina", "180" to "3 hodiny"), "${Store.int("opt:wmin", 60)}") { Store.put("opt:wmin", it.toInt()) }
+                Text("Kurzy na kartě Finance", fontSize = 13.sp, color = Dim)
+                Chips(listOf("1" to "Minuta", "5" to "5 min", "15" to "15 min", "60" to "Hodina"), "${Store.int("opt:fmin", 5)}") { Store.put("opt:fmin", it.toInt()) }
                 Text("Na pozadí: widgety a oznámení", fontSize = 13.sp, color = Dim)
                 Chips(listOf("0" to "Samo", "15" to "15 min", "30" to "30 min", "60" to "Hodina", "180" to "3 hodiny", "-1" to "Vypnuto"), "${Store.int("mob:bg", 0)}") { Store.put("mob:bg", it.toInt()) }
                 Note("Častěji než po 15 minutách Android na pozadí nic nepustí a při šetření baterie to může být i později.")
@@ -221,7 +223,7 @@ fun SettingsScreen() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.col
             Sect("Widgety") {
                 Note("Klepnutím widget přidáte na plochu. Podklad, krytí a kategorii zpráv si vyberete hned po přidání, později dlouhým podržením widgetu. Všechny jde roztáhnout.")
                 Draw.KINDS.groupBy { it.group }.forEach { (g, l) ->
-                    Text(when (g) { "pocasi" -> "Počasí"; "radar" -> "Radar"; "sport" -> "Sport"; else -> "Zprávy" }, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(when (g) { "pocasi" -> "Počasí"; "radar" -> "Radar"; "sport" -> "Sport"; "finance" -> "Finance"; else -> "Zprávy" }, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(l, key = { it.id }) { k ->
                             Column(Modifier.width(if (k.w == 4) 214.dp else 110.dp).clickable(onClickLabel = "Přidat na plochu") {
@@ -323,10 +325,13 @@ class WidgetConfig : ComponentActivity() {
                 DisposableEffect(dark) { bars(dark); onDispose {} }
                 var map by remember { mutableStateOf(WidgetPrefs.map(w)) }
                 var city by remember { mutableStateOf(false) }
+                var own by remember { mutableStateOf(WidgetPrefs.stocks(w)) }
+                var pick by remember { mutableStateOf(false) }
+                var order by remember { mutableStateOf(false) }
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(kind.name, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        Preview(kind, bg, op.toInt(), cat, zoom, map)
+                        Preview(kind, bg, op.toInt(), cat, zoom, map, own ?: Market.watch)
                         val photo = kind.draw == "n_velka" || kind.draw == "n_mala"
                         if (!photo) {
                             Text("Podklad", fontWeight = FontWeight.SemiBold)
@@ -348,10 +353,19 @@ class WidgetConfig : ComponentActivity() {
                             Text("Srážky", fontWeight = FontWeight.SemiBold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) { FilterChip(!stop, { stop = false }, { Text("V pohybu") }); FilterChip(stop, { stop = true }, { Text("Jen aktuální snímek") }) }
                         }
-                        if (kind.id[0] !in "ns") Row(verticalAlignment = Alignment.CenterVertically) { Text((if (Where.follow) "Podle polohy: " else "") + (Sky.city?.name ?: "Místo není vybrané"), Modifier.weight(1f)); OutlinedButton(onClick = { city = true }) { Text("Změnit místo") } }
+                        if (kind.id[0] == 'f') {
+                            Text("Co ukazovat", fontWeight = FontWeight.SemiBold)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) { FilterChip(own == null, { own = null }, { Text("Sledované jako v aplikaci") }); FilterChip(own != null, { if (own == null) { own = Market.watch.take(6); order = true } }, { Text("Vlastní výběr") }) }
+                            val l = own ?: Market.watch
+                            Note(if (l.isEmpty()) "Zatím nic, přidejte si první kurz." else l.joinToString(", ") { it.name })
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedButton(onClick = { pick = true }) { Text("Přidat kurz") }; OutlinedButton(onClick = { order = true }) { Text("Pořadí a odebrání") } }
+                            Note(if (kind.id == "f_mala") "Ukazuje se první kurz ze seznamu." else if (kind.id == "f_graf") "Mezi kurzy přepínají šipky přímo na widgetu." else "Kolik kurzů se ukáže, záleží na velikosti widgetu.")
+                        }
+                        if (kind.id[0] !in "nsf") Row(verticalAlignment = Alignment.CenterVertically) { Text((if (Where.follow) "Podle polohy: " else "") + (Sky.city?.name ?: "Místo není vybrané"), Modifier.weight(1f)); OutlinedButton(onClick = { city = true }) { Text("Změnit místo") } }
                         Button(enabled = !busy, onClick = {
                             busy = true
                             WidgetPrefs.set(w, bg, op.toInt(), cat, zoom, stop, map)
+                            if (kind.id[0] == 'f') WidgetPrefs.setStocks(w, own)
                             // nejdřív překreslit a teprve pak zavřít: zavřenou aplikaci by systém mohl uspat dřív, než se nová mapa dostane na plochu
                             val job = App.scope.launch { Widgets.draw(listOf(w)); Widgets.first(kind.id); Widgets.draw(listOf(w)) }
                             lifecycleScope.launch {
@@ -365,15 +379,18 @@ class WidgetConfig : ComponentActivity() {
                     }
                 }
                 if (city) CityDialog { city = false }
+                val save = { l: List<Stock> -> if (own == null) Market.save(l) else own = l }
+                if (pick) StockPicker(own ?: Market.watch, { x -> val l = own ?: Market.watch; save(if (l.any { it.sym == x.sym }) l.filter { it.sym != x.sym } else l + x); App.scope.launch { Market.update(listOf(x.sym)) } }) { pick = false }
+                if (order) StockOrder(if (own == null) "Sledované" else "Kurzy ve widgetu", own ?: Market.watch, save, { order = false; pick = true }) { order = false }
             }
         }
-        App.scope.launch { News.load(); Sky.load(); if (kind.id[0] == 'r') Sky.radar(); if (Sky.now == null) Sky.update() }
+        App.scope.launch { if (kind.id[0] == 'f') { Market.load(); Market.update(); return@launch }; News.load(); Sky.load(); if (kind.id[0] == 'r') Sky.radar(); if (Sky.now == null) Sky.update() }
     }
 }
 
 /** Živý náhled widgetu se skutečnými zprávami a počasím. */
 @Composable
-private fun Preview(kind: Kind, bg: String, op: Int, cat: String, zoom: Int, map: String) {
+private fun Preview(kind: Kind, bg: String, op: Int, cat: String, zoom: Int, map: String, stocks: List<Stock>) {
     val h = when (kind.h) { 1 -> 70; 2 -> 180; 3 -> 210; else -> 290 }
     val sts = remember(News.stories, cat) { if (kind.draw[0] in "nm") News.pick(cat, 6) else emptyList() }
     val mk = Maps.kind(map)
@@ -382,7 +399,7 @@ private fun Preview(kind: Kind, bg: String, op: Int, cat: String, zoom: Int, map
     val pal = resolvePal(Store.get("mob:theme", "dark"))
     val l = Look(bg, op, pal.accent.toArgb(), pal.accent2.toArgb())
     val img by produceState<android.graphics.Bitmap?>(null, sts.firstOrNull()?.lead?.image) { value = sts.firstOrNull()?.let { Widgets.picture(it.lead.image, 700) } }
-    val d = Widgets.data(sts.mapIndexed { i, s -> Widgets.item(s, if (i == 0) img else null) }, cat, 0, false, base, Maps.style(mk))
+    val d = if (kind.id[0] == 'f') Widgets.market(stocks, 0, false) else Widgets.data(sts.mapIndexed { i, s -> Widgets.item(s, if (i == 0) img else null) }, cat, 0, false, base, Maps.style(mk))
     val fr = Sky.frames.lastOrNull { !it.future }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFF1B2A6B), Color(0xFF1E7F8C)))).padding(16.dp), contentAlignment = Alignment.Center) {
         Painted((if (kind.w == 2) Modifier.width(170.dp) else Modifier.fillMaxWidth()).height(h.dp)) { p ->

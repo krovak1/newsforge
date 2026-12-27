@@ -10,18 +10,19 @@ from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLineEdit, QMainWindow, QProgressBar, QPushButton, QStackedWidget, QStyleFactory, QSystemTrayIcon,
                              QVBoxLayout, QWidget)
 
-from . import config, core, demo, feeds, net, reputation, state, sync, theme, today, weather, workers
+from . import config, core, demo, feeds, market, net, reputation, state, sync, theme, today, weather, workers
+from .finance_page import FinancePage
 from .mini import Mini
 from .pages import VIEWS, CloudPage, HomePage, NewsPage, SavedPage, SearchPage, SourcesPage, SportPage, StoryPage, TopicsPage
 from .settings_page import CityDialog, SettingsPage
 from .weather_page import WeatherPage
 from .widgets import IMAGES, Toast, button, label, styled_menu, tool
 
-NAV = (("home", "Domů", "home", HomePage), ("news", "Zprávy", "news", NewsPage), ("sport", "Sport", "sport", SportPage), ("weather", "Počasí", "partly", WeatherPage), ("topics", "Sledované", "star", TopicsPage), ("saved", "Uložené", "bookmark", SavedPage),
+NAV = (("home", "Domů", "home", HomePage), ("news", "Zprávy", "news", NewsPage), ("sport", "Sport", "sport", SportPage), ("weather", "Počasí", "partly", WeatherPage), ("finance", "Finance", "ekonomika", FinancePage), ("topics", "Sledované", "star", TopicsPage), ("saved", "Uložené", "bookmark", SavedPage),
        ("src", "Zdroje", "list", SourcesPage), ("cloud", "Cloud", "cloud", CloudPage), ("set", "Nastavení", "settings", SettingsPage))
 
 
-VIEWED = ("home", "news", "sport", "weather", "topics", "saved", "src", "search", "story")        # karty, kterým jde měnit vzhled
+VIEWED = ("home", "news", "sport", "weather", "finance", "topics", "saved", "src", "search", "story")        # karty, kterým jde měnit vzhled
 
 
 class MainWindow(QMainWindow):
@@ -39,8 +40,10 @@ class MainWindow(QMainWindow):
         self.sync = sync.Sync(self.state)
         self.today = today.Today()
         self.weather = weather.Weather(self.state)
+        self.market = market.Market(self.state)
         if demo_mode:
             demo.sky(self.weather)
+            demo.stocks(self.market, self.today)
         self.stories, self.busy, self.gen, self.really, self.back = [], False, 0, False, "home"
         self.names, self.rates, self.near = {}, {}, []
         self.setWindowTitle(config.APP)
@@ -70,7 +73,7 @@ class MainWindow(QMainWindow):
         IMAGES.on = self.state.get("pc:images", True)
         self.state.changed = self._state_changed
         for i, (k, *_x) in enumerate(NAV, 1):
-            QShortcut(QKeySequence(f"Ctrl+{i}"), self).activated.connect(lambda k=k: self.go(k))
+            QShortcut(QKeySequence(f"Ctrl+{i % 10}"), self).activated.connect(lambda k=k: self.go(k))
         for keys, fn in (("F5", lambda: self.refresh(True)), ("Ctrl+R", lambda: self.refresh(True)), ("Ctrl+F", self.search.setFocus), ("Ctrl+Q", self.quit), ("Escape", self.escape)):
             QShortcut(QKeySequence(keys), self).activated.connect(fn)
         g = config.get("geometry")
@@ -125,7 +128,7 @@ class MainWindow(QMainWindow):
             w.setCheckable(True)
             w.setIconSize(QSize(25, 25))
             w.setCursor(Qt.CursorShape.PointingHandCursor)
-            w.setToolTip(f"{n}  (Ctrl+{i})")
+            w.setToolTip(f"{n}  (Ctrl+{i % 10})")
             w.clicked.connect(lambda _c=False, k=k: self.go(k))
             w.ic = ic
             sv.addWidget(w)
@@ -384,6 +387,8 @@ class MainWindow(QMainWindow):
         if self.busy or self.demo:
             return
         self.busy = True
+        if force:
+            self.stocks(True)
         self.bar.setRange(0, 0)
         self.bar.show()
         self.ref_b.setEnabled(False)
@@ -431,9 +436,29 @@ class MainWindow(QMainWindow):
             self.sky()
         if self.pages["weather"].isVisible():
             self.pages["weather"].load()
+        self.stocks()
         if self.sync.due(300):
             self.sync_now()
         self.minute_label()
+
+    def stocks(self, force=False):
+        """Nové kurzy: na kartě Finance všechny, jinak jen sledované."""
+        if self.demo:
+            return
+        if self.pages["finance"].isVisible():
+            return self.pages["finance"].load(force)
+        workers.run(lambda: self.market.update(False, force), lambda ch: self.market_changed() if ch else None, pool="market")
+
+    def market_changed(self):
+        self.pages["finance"].dirty()
+        self.pages["home"].fill_market()
+
+    def watch_stock(self, sym, name):
+        on = self.market.toggle(sym, name)
+        self.toast(f"{name}: sledujete." if on else f"{name}: už nesledujete.")
+        self.changed_state({"opt:stocks"})
+        if on:
+            self.stocks()
 
     def sky(self):
         """Nové počasí a výstrahy, když je na ně čas."""
@@ -497,6 +522,8 @@ class MainWindow(QMainWindow):
             IMAGES.mem.clear()
         if "opt:map" in ks:
             self.pages["weather"].set_map()
+        if ks & {"opt:stocks", "opt:fin"}:
+            self.market_changed()
         if "opt:sky" in ks:
             self.pages["weather"].dirty_page()
         for k in ks:
@@ -656,7 +683,7 @@ def selftest(win):
             win.go(k)
             app.processEvents()
     for k, _n, _i in VIEWS:
-        for p in VIEWED[:7]:
+        for p in VIEWED[:8]:
             win.state.put("opt:view." + p, k)
             win.go(p)
             win.changed_state({"opt:view." + p})

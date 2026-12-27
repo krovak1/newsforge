@@ -41,12 +41,12 @@ class Today:
     def update(self):
         """Kurzy po třech hodinách. Volat z pracovního vlákna."""
         now, ch = time.time(), False
-        if now - self.d.get("r_at", 0) > 3 * 3600:
+        if now - self.d.get("r_at", 0) > 3 * 3600 or len(self.d.get("r") or {}) < 8 and now - self.d.get("r_at", 0) > 600:
             try:
                 b, _h = net.fetch("https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt")
                 day, r = rates_parse(b.decode("utf-8", "replace"))
                 if "EUR" in r:
-                    self.d.update(r={k: r[k] for k in ("EUR", "USD", "PLN", "GBP") if k in r}, r_day=day, r_at=now)
+                    self.d.update(r=r, r_day=day, r_at=now)
                     ch = True
             except Exception:  # noqa: BLE001
                 pass

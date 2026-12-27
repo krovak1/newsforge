@@ -41,6 +41,12 @@ go "--es karta news"; shot 04-zpravy; has 04-zpravy "Všechno"; crash "Zprávy"
 go "--es karta sport"; shot 04-sport; has 04-sport "Všechen sport"; crash "Sport"
 go "--es karta src"; shot 05-zdroje; has 05-zdroje "MediaRating"; has 05-zdroje "Zpravodajství"; crash "Zdroje"
 for v in "Velké karty" Karty Řádky Kompaktní; do ui 05v; tap "Vzhled karty" 05v; sleep 2; ui 05v; tap "$v" 05v; sleep 3; shot "05-$v"; crash "Zdroje: $v"; done
+# finance se skutečnými kurzy
+go "--es karta finance" 14; shot 05f-finance; has 05f-finance "Hornbach Holding"; has 05f-finance "€"; crash "Finance"
+for n in 1 2 3 4; do adb shell input swipe 160 520 160 180 400; sleep 2; shot "05f-finance$n"; done; crash "Finance dole"
+adb shell am force-stop $PKG; go "--es karta finance" 9; ui 05g; tap "Volkswagen" 05g; sleep 6; shot 05g-detail; has 05g-detail "Půl roku"; has 05g-detail "Nejvíc za rok"; crash "podrobnosti kurzu"; adb shell input keyevent 4; sleep 2
+ui 05h; tap "Přidat" 05h; sleep 2; shot 05h-vyber; has 05h-vyber "Pražská burza"; crash "výběr kurzů"; adb shell input keyevent 4; sleep 1
+for v in "Velké karty" Karty Kompaktní Řádky; do ui 05i; tap "Vzhled karty" 05i; sleep 2; ui 05i; tap "$v" 05i; sleep 3; shot "05i-$v"; crash "Finance: $v"; done
 # počasí a radar
 go "--es mesto 'Lomnice|49.405|16.414|RPJM' --es karta weather" 25; shot 06-pocasi; has 06-pocasi "Lomnice"; crash "Počasí"
 text 06-pocasi | grep -q "Pocitově" || fail "Předpověď se nenačetla" "$(text 06-pocasi)"
@@ -57,11 +63,11 @@ shot 06-gps; has 06-gps "Brno"; crash "poloha"; go "--ez gps false --es karta we
 go "--es karta news:near" 5; shot 06-okoli; has 06-okoli "a okolí"; crash "zprávy z okolí"
 # widgety nakreslené stejně jako na ploše
 adb shell appwidget grantbind --package $PKG --user 0
-for g in pocasi radar zpravy sport; do
+for g in pocasi radar zpravy sport finance; do
   go "--es widgety $g" 14; shot "07-widgety-$g"; [ $g = pocasi ] && has 07-widgety-pocasi "Předpověď na týden"; crash "widgety $g"
   for n in 1 2 3 4; do adb shell input swipe 160 520 160 140 400; sleep 2; shot "07-widgety-$g$n"; done; crash "widgety $g dole"; adb shell input keyevent 4; sleep 1
 done
-adb shell dumpsys appwidget | grep -c "$PKG" | tee /tmp/w; [ "$(cat /tmp/w)" -ge 22 ] || fail "Nabídka widgetů je neúplná" "$(cat /tmp/w)"
+adb shell dumpsys appwidget | grep -c "$PKG" | tee /tmp/w; [ "$(cat /tmp/w)" -ge 28 ] || fail "Nabídka widgetů je neúplná" "$(cat /tmp/w)"
 # společný stav přes oba cloudy
 for c in "pc|T" "od|R1"; do
   go "--es test http://10.0.2.2:8099 --es ucet '$c' --es karta topics" 12; shot "08-sync-${c%|*}"; has "08-sync-${c%|*}" "zkušební téma"; crash "synchronizace $c"

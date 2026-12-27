@@ -98,6 +98,31 @@ class CoreTest {
         for ((t, x) in (m["moon"] as List<*>).map { it as List<*> }) Weather.moon(t as Long).let { assertEquals(x, mapOf("a" to it.a.toLong(), "lit" to it.lit.toLong(), "name" to it.name, "full" to it.full, "new" to it.new)) }
     }
 
+    @Test fun finance() {
+        Burza.init(Json.parse(generateSequence(java.io.File(".").absoluteFile) { it.parentFile }.flatMap { f -> sequenceOf(f.resolve("src/main/assets/burza.json"), f.resolve("newsforge_app/data/burza.json")) }.first { it.exists() }.readText()))
+        val m = d["market"] as Map<*, *>
+        fun near(a: Any?, b: Any?): Boolean = when {
+            a is Number && b is Number -> kotlin.math.abs(a.toDouble() - b.toDouble()) < 1e-6
+            a is List<*> && b is List<*> -> a.size == b.size && a.zip(b).all { near(it.first, it.second) }
+            a is Map<*, *> && b is Map<*, *> -> a.keys == b.keys && a.keys.all { near(a[it], b[it]) }
+            else -> a == b
+        }
+        fun same(a: Any?, b: Any?) = assertTrue("čekám $a\nmám $b", near(a, b))
+        same(m["spark_out"], Burza.spark(m["spark"]).mapValues { it.value.map() })
+        val c = m["chart_out"] as Map<*, *>; val x = Burza.chart(m["chart"])!!
+        same(listOf("p", "d", "c", "prev", "hi", "lo", "hi52", "lo52", "vol", "t", "cur", "place", "name", "kind", "s").map { c[it] }, listOf(x.p, x.d, x.c, x.prev, x.hi, x.lo, x.hi52, x.lo52, x.vol, x.t, x.cur, x.place, x.name, x.kind, x.s.map { listOf(it.first, it.second) }))
+        same(m["search_out"], Burza.found(m["search"]).map { listOf(it.sym, it.name, it.place, it.kind) })
+        val f = m["fund"] as String; val a = Burza.fund(f)!!; val b = Burza.fund(f, Quote.of(m["old"]))!!.second
+        same(m["fund_out"], listOf(a.second.map(), b.map(), Burza.fund(f, b)!!.second.map())); same(m["fund_name"], a.first)
+        for (q in m["price"] as List<*>) { val (n, p, r, e) = q as List<*>; val v = (n as Number).toDouble(); same(listOf(p, r, e), listOf(Burza.price(v), Burza.price(v, "EURCZK=X"), Burza.percent(v))) }
+        for (q in m["money"] as List<*>) { val (s, u, t) = q as List<*>; same(listOf(s, u, t), listOf(s, Burza.currency(s as String), Burza.money(1234.5, s))) }
+        for (q in m["change"] as List<*>) { val (s, t) = q as List<*>; same(t, Burza.change(Burza.spark(m["spark"]).getValue(s as String))) }
+        for (q in m["find"] as List<*>) { val (s, l) = q as List<*>; same(l, Burza.find(s as String).map { it.sym }) }
+        same(m["watched_out"], Burza.watched(m["watched"]).map { listOf(it.sym, it.name) }); same(m["start"], Burza.watched(null).map { listOf(it.sym, it.name) })
+        same(m["urls"], listOf(Burza.sparkUrl(listOf("^GSPC", "EURCZK=X", "CEZ.PR")), Burza.chartUrl("^GSPC", "1y"), Burza.searchUrl("coca cola & č")))
+        same(d["fin"], Core.layout(listOf(listOf("krypto", true), listOf("watch", false)), Core.FIN).map { listOf(it.first, it.second) })
+    }
+
     @Test fun hvezdicky() {
         val r = d["rep"] as Map<*, *>
         val x = Ratings.of(r["d"])

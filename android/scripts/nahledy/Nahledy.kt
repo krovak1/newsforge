@@ -83,6 +83,13 @@ fun rain(): BufferedImage {
     return b
 }
 
+/** Smyšlené kurzy do náhledů. */
+val TICKS = listOf(listOf("HBH.DE", "Hornbach Holding", 96.4, 2.7, 1), listOf("VOW3.DE", "Volkswagen", 69.44, 1.12, 2), listOf("HUSQ-B.ST", "Husqvarna", 32.31, .47, 3), listOf("AT0000A2STH3", "Erste Stock Value CZK", 139.27, -.01, 4), listOf("CEZ.PR", "ČEZ", 1274.0, -2.0, 5),
+    listOf("BZ=F", "Ropa Brent", 87.94, -.28, 6), listOf("RB=F", "Benzin (galon)", 2.4259, .0036, 7), listOf("EURCZK=X", "Euro", 24.416, .0045, 8), listOf("BTC-USD", "Bitcoin", 49947.3, 598.4, 9)).map { (s, n, c, d, k) ->
+    val r = java.util.Random((k as Int).toLong()); var x = (c as Double) - (d as Double); val step = Math.max(Math.abs(d), c * .002) / 6
+    val v = List(34) { i -> x += (r.nextDouble() - .5) * step * 2 + (c - x) / (34 - i); x }
+    Tick(s as String, n as String, Quote(c, d, d / (c - d) * 100, v + c, NOW, if (s.startsWith("AT")) "CZK" else null)) }
+
 fun main(a: Array<String>) {
     val out = File(a[0]); val res = File(a[1])
     val face = arrayOf(Font.createFont(Font.TRUETYPE_FONT, File(a[2])), Font.createFont(Font.TRUETYPE_FONT, File(a[3])))
@@ -91,7 +98,7 @@ fun main(a: Array<String>) {
     val map = RadarMap(lines("staty"), lines("kraje"), (m["mesta"] as List<*>).map { it as List<*> }.map { c -> Weather.pixel((c[1] as Number).toDouble(), (c[2] as Number).toDouble()).let { Triple(c[0] as String, it.first.toFloat(), it.second.toFloat()) } }, wide = lines("evropa"))
     val alert = Alert("Silné sněžení", 3, NOW, NOW, "V polohách nad 400 metrů napadne 15 až 25 cm nového sněhu.", "", "")
     val more = mapOf("hours" to List(24) { i -> mapOf("h" to NOW + i * Core.HOUR, "p" to 60L, "w" to 5L, "g" to 11L, "dir" to 290L) }, "days" to listOf(mapOf("d" to Weather.local(NOW).first, "p" to 65L)), "air" to mapOf("aqi" to 27L), "bio" to mapOf("level" to 1L))
-    fun data(ic: String, text: String, t: Int, al: Boolean = false) = WData("Lomnice", forecast(ic, text, t), if (al) listOf(alert) else emptyList(), ITEMS, "Hlavní zprávy", "Dnes 14:43", map, null, 49.405 to 16.414, NOW, 0, 6, more = more)
+    fun data(ic: String, text: String, t: Int, al: Boolean = false) = WData("Lomnice", forecast(ic, text, t), if (al) listOf(alert) else emptyList(), ITEMS, "Hlavní zprávy", "Dnes 14:43", map, null, 49.405 to 16.414, NOW, 0, 6, more = more, ticks = TICKS)
     val img = rain()
     fun sportItems() = listOf(Item("Hokejisté otočili zápas ze stavu 0:3 a slaví postup", "Sportovní archa", "před 20 min", "5", "sport", photo(1), 3), Item("Fotbalový klub otevřel nový stadion dětem", "Ranní kurýr", "před 50 min", "4,5", "sport", photo(3)),
         Item("Biatlonistka ujela soupeřkám v posledním kole", "Sportovní archa", "před 1 h", "5", "sport", photo(2), 1), Item("Tenisový turnaj v Brně zná finalisty", "Zprávy 7", "před 2 h", "4", "sport", null), Item("Závodník z Tišnova vyrazil na rallye", "Moravský den", "před 3 h", "3", "sport", photo(0)))
@@ -145,6 +152,8 @@ fun main(a: Array<String>) {
     val day = data("partly", "polojasno", 7)
     sheet("widgety-pocasi.png", 2, 366f, listOf(w("w_hodiny", Look("obloha"), data("cloud", "zataženo", 7)), w("w_velke", Look("obloha"), data("snow", "sněžení", -1, true)), w("w_dny", Look("tmavy"), day), w("w_hodin", Look("obloha"), day),
         w("w_radek", Look("svetly"), day), w("w_radek", Look("sklo"), data("moon", "jasno", 2)), w("w_male", Look("obloha"), data("moon", "jasno", 2)), w("w_male", Look("obloha"), data("sun", "jasno", 21)), w("w_male", Look("barva"), data("rain", "přeháňky", 9, true)), w("w_mini", Look("sklo"), day), w("w_detail", Look("obloha"), day), w("w_detail", Look("svetly"), data("rain", "déšť", 5, true))))
+    val fin = data("cloud", "", 5)
+    sheet("widgety-finance.png", 2, 366f, listOf(w("f_prehled", Look("tmavy"), fin), w("f_graf", Look("barva"), fin), w("f_velke", Look("tmavy"), fin), w("f_seznam", Look("svetly"), fin), w("f_seznam", Look("sklo"), fin), w("f_radek", Look("tmavy"), fin), w("f_mala", Look("tmavy"), fin), w("f_mala", Look("svetly"), fin)))
     sheet("widgety-sport.png", 2, 366f, listOf(w("s_seznam", Look("tmavy"), day), w("s_seznam", Look("svetly"), day), w("s_velka", Look("tmavy"), day), w("s_titulky", Look("barva"), day), w("s_radek", Look("tmavy"), day), w("s_mala", Look("tmavy"), day)))
     // stejný radar na všech podkladech a z různých výšek
     fun rad(z: Int, bg: String, style: String, b: Boolean, w: Float = 350f, h: Float = 210f): AwtPen {
