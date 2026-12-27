@@ -16,9 +16,37 @@ object Scene {
         return ((x ushr 8) and 1023) / 1023f
     }
 
+    private fun disc(p: Pen, x: Float, y: Float, r: Float, dusk: Boolean, o: Float) = p.circle(x, y, r, Fill(argb(o, 0xFFF6CF), argb(o, if (dusk) 0xFF9D42 else 0xFFCB45), x - r * .55f, y - r * .9f, x + r * .55f, y + r))
+
+    /** Mrak z kruhů se společným přechodem, takže splynou v jeden tvar. */
+    private fun cloud(p: Pen, x: Float, y: Float, s: Float, top: Int, low: Int, seed: Int) {
+        val g = Fill(top, low, 0f, y - s * .42f, 0f, y + s * .2f)
+        p.rect(x - s * .98f, y - s * .12f, s * 1.96f, s * .29f, s * .145f, g)
+        for (i in 0..6) { val t = i / 6f; val a = sin(t * PI).toFloat()
+            p.circle(x + (t - .5f) * s * 1.75f, y - s * .02f - a * s * (.10f + rnd(seed + i, 21) * .14f), s * (.15f + a * (.12f + rnd(seed + i, 22) * .11f)), g) }
+    }
+
+    /** Slunce nebo měsíc s mraky kolem, střed ve vodorovném místě x. Kreslí se zvlášť, protože krajina se smí roztáhnout, ale kotouč musí zůstat kulatý. */
+    fun body(p: Pen, ic: String, part: Int, o: Float, moon: Int, x: Float, tight: Boolean) {
+        if (ic != "sun" && ic != "moon" && ic != "partly") return
+        val y = 34f
+        when (part) {
+            0 -> disc(p, x, y, 17f, false, o)
+            2 -> {
+                p.circle(x, y, 14.5f, Fill(argb(o, 0x24345F)))
+                val s = if (moon < 180) 14.5f else -14.5f; val k = cos(moon * PI / 180)
+                p.poly(FloatArray(164) { i -> val n = i / 2; val t = if (n <= 40) -PI / 2 + PI * n / 40 else PI / 2 - PI * (n - 41) / 40; (if (i % 2 == 0) x + s * (if (n <= 40) 1.0 else k) * cos(t) else y + 14.5 * sin(t)).toFloat() }, Fill(argb(o, 0xFFFBE8), argb(o, 0xE6DDBB), x - 14, y - 14, x + 14, y + 14))
+            }
+        }
+        val (a, b) = when (part) { 0 -> 0xEDF4FA to 0x9DC1DF; 1 -> 0xF0BC95 to 0x9B5E7A; else -> 0x546289 to 0x23305A }
+        if (ic == "partly") {
+            if (!tight) cloud(p, x + 45, 60f, 26f, argb(o, mix(a, b, .35f)), argb(o, b), 11)
+            cloud(p, x - (if (tight) 0 else 5), 53f, if (tight) 24f else 32f, argb(o, a), argb(o, b), 5)
+        } else if (ic == "sun" && !tight) cloud(p, x + 38, 57f, 23f, argb(o, a), argb(o, b), 3)
+    }
+
     /** part: 0 den, 1 svítání nebo soumrak, 2 noc. moon: úhel fáze měsíce. at: kde v šířce je místo na slunce nebo měsíc, 0 nikde (zůstane jen záře). */
     fun paint(p: Pen, ic: String, part: Int, o: Float, r: Float, moon: Int, at: Float) {
-        val high = at > 0 && at < .7f       // vedle slunce už začínají podrobnosti
         val w = p.w; val h = p.h; val u = min(h, 220f) / 200f
         val night = part == 2; val dusk = part == 1
         val wet = ic == "rain" || ic == "sleet" || ic == "storm"
@@ -47,22 +75,14 @@ object Scene {
             if (night && clear) {
                 for (i in 0 until (w * h / 700).toInt()) { val b = rnd(i, 4); p.circle(rnd(i, 1) * w, rnd(i, 2) * h * .62f, .35f + b * b * .95f, Fill(f(0xFFFFFF, .35f + rnd(i, 3) * .6f))) }
                 glow(sx, sy, 62f * u, 0xBFD0FF, .32f)
-                if (at > 0) p.circle(sx, sy, 14.5f * u, Fill(f(0x24345F)))
-                val s = if (moon < 180) 14.5f * u else -14.5f * u; val k = cos(moon * PI / 180)
-                if (at > 0) p.poly(FloatArray(164) { i -> val n = i / 2; val t = if (n <= 40) -PI / 2 + PI * n / 40 else PI / 2 - PI * (n - 41) / 40; (if (i % 2 == 0) sx + s * (if (n <= 40) 1.0 else k) * cos(t) else sy + 14.5 * u * sin(t)).toFloat() }, Fill(f(0xFFFBE8), f(0xE6DDBB), sx - 14 * u, sy - 14 * u, sx + 14 * u, sy + 14 * u))
             } else if (clear) {
                 glow(sx, sy, (if (dusk) 130f else 100f) * u, if (dusk) 0xFFC070 else 0xFFF3C4, if (dusk) .55f else .6f)
                 if (!dusk) for (i in 0 until 12) { val a = i * PI / 6 + .2; val q = .035; val l = (if (i % 2 == 0) 190f else 130f) * u
                     p.poly(floatArrayOf(sx, sy, sx + (l * cos(a - q)).toFloat(), sy + (l * sin(a - q)).toFloat(), sx + (l * cos(a + q)).toFloat(), sy + (l * sin(a + q)).toFloat()), Fill(ff(0xFFFFFF, .055f))) }
-                if (at > 0) p.circle(sx, sy, 17f * u, Fill(ff(0xFFF6CF), ff(if (dusk) 0xFF9D42 else 0xFFCB45), sx - 9 * u, sy - 15 * u, sx + 9 * u, sy + 17 * u))
+                // zapadající slunce je napůl za kopcem, proto patří do krajiny; jinak ho kreslí body()
+                if (dusk && at > 0) disc(p, sx, sy, 17f * u, true, o)
             }
-            // mraky: kruhy se společným přechodem, takže splynou v jeden tvar
-            fun cloud(x: Float, y: Float, s: Float, top: Int, low: Int, seed: Int) {
-                val g = Fill(f(top), f(low), 0f, y - s * .42f, 0f, y + s * .2f)
-                val b = List(7) { i -> val t = i / 6f; Triple(x + (t - .5f) * s * 1.75f, y - s * .02f - sin(t * PI).toFloat() * s * (.10f + rnd(seed + i, 21) * .14f), s * (.15f + sin(t * PI).toFloat() * (.12f + rnd(seed + i, 22) * .11f))) }
-                p.rect(x - s * .98f, y - s * .12f, s * 1.96f, s * .29f, s * .145f, g)
-                for ((a, q, z) in b) p.circle(a, q, z, g)
-            }
+            fun cloud(x: Float, y: Float, s: Float, top: Int, low: Int, seed: Int) = cloud(p, x, y, s, f(top), f(low), seed)
             val ct: Int; val cl: Int
             when {
                 ic == "storm" -> { ct = if (night) 0x34354F else 0x5B5E7C; cl = if (night) 0x16172A else 0x2A2C46 }
@@ -75,9 +95,7 @@ object Scene {
                 else -> { ct = 0xC0CEDB; cl = 0x71899F }
             }
             when (ic) {
-                "sun" -> if (at > 0 && !high) cloud(sx + 38f * u, 57f * u, 23f * u, if (dusk) 0xFFC79B else 0xF4FAFF, if (dusk) 0xC27583 else 0x9CCBEF, 3)
-                "moon" -> {}
-                "partly" -> if (at > 0) { cloud(sx + (if (!high) 45f else 36f) * u, 60f * u, (if (!high) 26f else 19f) * u, mix(ct, cl, .35f), cl, 11); cloud(sx - 5 * u, 53f * u, 32f * u, ct, cl, 5) }
+                "sun", "moon", "partly" -> {}
                 else -> for (i in 0 until (w / 34).toInt() + 3) { val back = i % 2 == 0; cloud(w * (i + .2f) / ((w / 34).toInt() + 2), (if (back) 6f else 20f + rnd(i, 31) * 18f) * u, (56f + rnd(i, 32) * 26f) * u, if (back) mix(ct, cl, .55f) else mix(ct, cl, .12f), if (back) mix(cl, sky[0], .4f) else cl, i * 9) }
             }
             if (ic == "storm") {

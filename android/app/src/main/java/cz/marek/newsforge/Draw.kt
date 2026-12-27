@@ -200,17 +200,29 @@ object Draw {
     }
 
     // ============================================================ podklad
+    /** Denní doba na obloze: 0 den, 1 východ nebo západ slunce, 2 noc. */
+    private fun part(fc: Forecast?, now: Long, home: Pair<Double, Double>?): Int {
+        val (la, lo) = home ?: (49.8 to 15.5)
+        val (up, down) = Weather.sun(Weather.local(now).first, la, lo); val near = 35 * 60_000L
+        return if (now in up - near..up + near || now in down - near..down + near) 1 else if (now in up..down && fc?.icon != "moon") 0 else 2
+    }
+
+    /** Slunce nebo měsíc na své místo. from = levý okraj plochy p uvnitř widgetu širokého w. */
+    fun body(id: String, p: Pen, l: Look, d: WData, w: Float = p.w, from: Float = 0f) {
+        val at = if (l.bg == "obloha" && d.fc != null) place(id, w, p, d) else 0f
+        if (at > 0) Scene.body(p, d.fc!!.icon, part(d.fc, d.now, d.home), l.opacity / 100f, Weather.angle(d.now), at * w - from, !clock(id))
+    }
+
     /** Místo na slunce nebo měsíc v pozadí: střed mezery za datem, nebo mezi názvem města a podrobnostmi. Kde mezera není, stačí ikona počasí. */
-    fun place(id: String, p: Pen, d: WData): Float {
-        val w = p.w
+    fun place(id: String, w: Float, p: Pen, d: WData): Float {
         val (a, b) = if (clock(id)) clockSize(p, w, d.now).let { c ->
             val t = Instant.ofEpochMilli(d.now).atZone(Weather.PRAGUE).let { "%d:%02d".format(it.hour, it.minute) }
             (14 + p.measure(t, c.time) + (if (c.form < 2) 9 + p.measure(if (c.form == 0) dateLong(d.now) else dateShort(d.now), c.day) else 0f)) to w - 40
         } else if (id in setOf("w_velke", "w_hodin", "w_detail", "w_dny") && d.fc != null && d.alerts.isEmpty()) {
-            val s = min(fit(p, d, w - 28, 1.05f), 1f)
+            val s = fit(p, d, w - 28, 1.1f)
             (14 + s * (61 + p.measure(deg(d.fc.t), 38f) + max(p.measure(d.city, 14.5f, true), p.measure(d.fc.text, 13.5f)))) to w - 14 - s * 66
         } else return 0f
-        return if (b - a < 44) 0f else (a + b) / 2 / w
+        return if (b - a < 44) 0f else max(a + b, 2 * w - 210) / 2 / w
     }
 
     fun back(p: Pen, look: Look, fc: Forecast?, now: Long, home: Pair<Double, Double>? = null, /** Kde je místo na slunce, viz Scene. */ at: Float = 0f) {
@@ -223,9 +235,7 @@ object Draw {
             "sklo" -> p.rect(0f, 0f, w, h, R, Fill(argb(o * 42 / 100, 0x0D1014)))
             "barva" -> p.rect(0f, 0f, w, h, R, Fill(argb(o, mix(look.accent, c(0), .22f)), argb(o, mix(look.accent2, c(0), .38f)), 0f, 0f, w, h))
             else -> {
-                val (la, lo) = home ?: (49.8 to 15.5)
-                val (up, down) = Weather.sun(Weather.local(now).first, la, lo); val near = 35 * 60_000L
-                Scene.paint(p, fc?.icon ?: "partly", if (now in up - near..up + near || now in down - near..down + near) 1 else if (now in up..down && fc?.icon != "moon") 0 else 2, look.opacity / 100f, R, Weather.angle(now), at)
+                Scene.paint(p, fc?.icon ?: "partly", part(fc, now, home), look.opacity / 100f, R, Weather.angle(now), at)
             }
         }
     }
@@ -934,10 +944,11 @@ object Draw {
         if (id in setOf("n_velka", "n_mala") && i != null) return story(p, i, id == "n_mala", layer)
         val list = id in setOf("n_seznam", "n_titulky", "m_prehled")
         if (layer != TOP) {
-            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now, d.home, place(id, p, d))
+            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now, d.home, place(id, w, p, d))
             if (id == "m_prehled") listArea(id, h).let { (a, b) -> p.rect(8f, a - 4, w - 16, h - a - b + 6, 16f, Fill(if (l.light) 0x0D000000 else 0x40000000)) }
         }
         if (layer == BACK) return
+        body(id, p, l, d)
         if (id.startsWith("w_") && f == null && !clock(id)) return empty(p, l, if (d.city.isEmpty()) "Klepněte a vyberte město" else "Načítám počasí…")
         if (list) {
             val (a, b) = listArea(id, h)

@@ -240,7 +240,7 @@ fun StoryCard(s: Story, mode: String, modifier: Modifier) {
                 Foot(s, Color.White.copy(.82f), true)
             }
         }
-        "row" -> Row(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, Border, RoundedCornerShape(14.dp)).story(s).height(100.dp).padding(9.dp)) {
+        "row" -> Row(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, Border, RoundedCornerShape(14.dp)).story(s).height(108.dp).padding(9.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, end = 10.dp)) {
                 SourceLine(s, Dim)
                 Text(a.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = titleColor(a), modifier = Modifier.padding(top = 4.dp).weight(1f))

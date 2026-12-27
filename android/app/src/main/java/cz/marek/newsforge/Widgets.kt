@@ -274,7 +274,8 @@ object Widgets {
     private fun pen(a: Float, b: Float, k: Float, f: (BitmapPen) -> Unit) = BitmapPen(a, b, k).also(f).bitmap
 
     /** Hodiny s datem v takové velikosti, aby nelezly přes tlačítko ani v širokém písmu telefonu. */
-    private fun clock(v: RemoteViews, a: Float, l: Look) {
+    private fun clock(kind: Kind, v: RemoteViews, a: Float, l: Look, d: WData) {
+        v.setImageViewBitmap(R.id.w_slunce, pen(160f, 90f, 2.5f) { Draw.body(kind.draw, it, l, d, a, a - 160) })
         val c = Draw.clockSize(MEASURE, a, System.currentTimeMillis())
         v.setTextViewTextSize(R.id.w_cas, TypedValue.COMPLEX_UNIT_DIP, c.time)
         v.setViewVisibility(R.id.w_den, if (c.form < 2) View.VISIBLE else View.GONE)
@@ -294,7 +295,7 @@ object Widgets {
         val tap = if (s != null) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(s.lead), FLAGS) else open(if (kind.draw[0] == 'n') "home" else if (kind.draw[0] == 'f') "finance" else "weather")
         val name = s?.lead?.title ?: if (kind.id[0] == 'f') kind.name + d.ticks.joinToString("") { t -> t.q?.let { ", ${t.name} ${Burza.money(it.p, t.sym, it.u)} ${Burza.percent(it.c)}" }.orEmpty() } else (kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
         if (clock) {
-            clock(v, a, l)
+            clock(kind, v, a, l, d)
             v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
             // týden je vidět vždycky: když ho systém dostane do jiné výšky, obrázek se jen zvětší nebo zmenší
             v.setImageViewBitmap(R.id.w_img, pen(a, (b - Draw.CLOCK - 56).coerceIn(36f, 190f), k) { Draw.week(it, l, d) })
@@ -328,10 +329,10 @@ object Widgets {
         val dp = App.ctx.resources.displayMetrics.density
         val (top, end) = Draw.listArea(kind.draw, b)
         val foot = Draw.hasFoot(b)
-        v.setImageViewBitmap(R.id.w_podklad, pen(a, b, minOf(k, 1.5f)) { Draw.back(it, if (!over && l.bg == "obloha" && d.fc == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, d.fc, d.now, d.home, Draw.place(kind.draw, it, d)) })
+        v.setImageViewBitmap(R.id.w_podklad, pen(a, b, minOf(k, 1.5f)) { Draw.back(it, if (!over && l.bg == "obloha" && d.fc == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, d.fc, d.now, d.home, Draw.place(kind.draw, a, it, d)) })
         val cat = WidgetPrefs.cat(w, kind)
         if (over) {
-            clock(v, a, l)
+            clock(kind, v, a, l, d)
             v.setViewVisibility(R.id.w_ted, if (Draw.hasNow(b)) View.VISIBLE else View.GONE)
             v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
             v.setOnClickPendingIntent(R.id.w_ted, open("weather")); v.setContentDescription(R.id.w_ted, "Počasí")
