@@ -267,15 +267,21 @@ object Widgets {
         // podklad mají všechny velikosti společný, takže se do limitu paměti počítá jen jednou a na text zbude plná ostrost
         val photo = single && kind.draw != "n_radek" && sts.isNotEmpty()
         val back = density(a, b, .2f * q).let { k -> pen(a, b, if (photo) k else minOf(k, 1.2f)) { Draw.paint(kind.draw, it, l, d, Draw.BACK) } }
+        // jeden obrázek pro všechny výšky; nejužší velikost ho nemá, slunce by tam zasáhlo do data
+        val wide = if (v.size == 1) a else v[1].first
+        val sun = if (Draw.clock(kind.id)) sun(kind, wide, l, d, q) else null
         val share = if (v.size == 1) .5f * q else .22f * q
-        if (v.size == 1) one(kind, w, a, b, l, d, sts.getOrNull(i), back, photo, share) else RemoteViews(v.associate { (x, y) -> android.util.SizeF(x, y) to one(kind, w, x, y, l, d, sts.getOrNull(i), back, photo, share) })
+        if (v.size == 1) one(kind, w, a, b, l, d, sts.getOrNull(i), back, photo, share, sun) else RemoteViews(v.associate { (x, y) -> android.util.SizeF(x, y) to one(kind, w, x, y, l, d, sts.getOrNull(i), back, photo, share, sun.takeIf { x >= wide }) })
     }
 
     private fun pen(a: Float, b: Float, k: Float, f: (BitmapPen) -> Unit) = BitmapPen(a, b, k).also(f).bitmap
 
+    /** Slunce nebo měsíc do pravého horního rohu widgetu širokého a. Počítá se do limitu paměti, proto i on ustupuje podle q. */
+    private fun sun(kind: Kind, a: Float, l: Look, d: WData, q: Float) = pen(160f, 90f, minOf(2.5f, density(160f, 90f, .06f * q))) { Draw.body(kind.draw, it, l, d, a, a - 160) }
+
     /** Hodiny s datem v takové velikosti, aby nelezly přes tlačítko ani v širokém písmu telefonu. */
-    private fun clock(kind: Kind, v: RemoteViews, a: Float, l: Look, d: WData) {
-        v.setImageViewBitmap(R.id.w_slunce, pen(160f, 90f, 2.5f) { Draw.body(kind.draw, it, l, d, a, a - 160) })
+    private fun clock(v: RemoteViews, a: Float, l: Look, sun: Bitmap?) {
+        v.setImageViewBitmap(R.id.w_slunce, sun)
         val c = Draw.clockSize(MEASURE, a, System.currentTimeMillis())
         v.setTextViewTextSize(R.id.w_cas, TypedValue.COMPLEX_UNIT_DIP, c.time)
         v.setViewVisibility(R.id.w_den, if (c.form < 2) View.VISIBLE else View.GONE)
@@ -286,7 +292,7 @@ object Widgets {
     private val MEASURE by lazy { BitmapPen(1f, 1f, 1f) }
 
     /** Widget z jednoho obrázku; podklad se smí roztáhnout, fotka oříznout a obsah drží poměr stran. */
-    private fun one(kind: Kind, w: Int, a: Float, b: Float, l: Look, d: WData, s: Story?, back: Bitmap?, photo: Boolean, share: Float): RemoteViews {
+    private fun one(kind: Kind, w: Int, a: Float, b: Float, l: Look, d: WData, s: Story?, back: Bitmap?, photo: Boolean, share: Float, sun: Bitmap?): RemoteViews {
         val clock = Draw.clock(kind.id)
         val v = RemoteViews(App.ctx.packageName, if (clock) R.layout.widget_hodiny else R.layout.widget_platno)
         val k = density(a, b, share)
@@ -295,7 +301,7 @@ object Widgets {
         val tap = if (s != null) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(s.lead), FLAGS) else open(if (kind.draw[0] == 'n') "home" else if (kind.draw[0] == 'f') "finance" else "weather")
         val name = s?.lead?.title ?: if (kind.id[0] == 'f') kind.name + d.ticks.joinToString("") { t -> t.q?.let { ", ${t.name} ${Burza.money(it.p, t.sym, it.u)} ${Burza.percent(it.c)}" }.orEmpty() } else (kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
         if (clock) {
-            clock(kind, v, a, l, d)
+            clock(v, a, l, sun)
             v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
             // týden je vidět vždycky: když ho systém dostane do jiné výšky, obrázek se jen zvětší nebo zmenší
             v.setImageViewBitmap(R.id.w_img, pen(a, (b - Draw.CLOCK - 56).coerceIn(36f, 190f), k) { Draw.week(it, l, d) })
@@ -332,7 +338,7 @@ object Widgets {
         v.setImageViewBitmap(R.id.w_podklad, pen(a, b, minOf(k, 1.5f)) { Draw.back(it, if (!over && l.bg == "obloha" && d.fc == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, d.fc, d.now, d.home, Draw.place(kind.draw, a, it, d)) })
         val cat = WidgetPrefs.cat(w, kind)
         if (over) {
-            clock(kind, v, a, l, d)
+            clock(v, a, l, sun(kind, a, l, d, q))
             v.setViewVisibility(R.id.w_ted, if (Draw.hasNow(b)) View.VISIBLE else View.GONE)
             v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
             v.setOnClickPendingIntent(R.id.w_ted, open("weather")); v.setContentDescription(R.id.w_ted, "Počasí")
