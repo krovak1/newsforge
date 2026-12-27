@@ -359,6 +359,8 @@ class WidgetConfig : ComponentActivity() {
                                 finish()
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Ukládám…" else "Uložit") }
+                        val o = remember { AppWidgetManager.getInstance(this@WidgetConfig).getAppWidgetOptions(w) }
+                        Note("Plocha hlásí velikost " + Widgets.size(o, kind).let { "${it.first.toInt()} × ${it.second.toInt()}" } + " (${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)} až ${o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)})")
                     }
                 }
                 if (city) CityDialog { city = false }

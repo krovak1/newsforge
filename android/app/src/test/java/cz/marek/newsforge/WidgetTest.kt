@@ -70,6 +70,17 @@ class WidgetTest {
         assertTrue(bad.values.joinToString("\n", "\n"), bad.isEmpty())
     }
 
+    /** Hlavní widget musí ukázat celý týden na 4×2, i když plocha nahlásí kdeco. */
+    @Test fun tydenNaHodinachVzdy() {
+        val names = listOf("Ne", "Po", "Út", "St", "Čt", "Pá", "So")
+        for (w in listOf(300, 316, 333, 357, 382, 400, 416)) for (h in listOf(152, 160, 180, 200, 229, 240, 280)) for (font in listOf(.88f, 1.08f)) for (t in listOf(3, 24)) {
+            val p = CheckPen(w.toFloat(), h.toFloat(), font)
+            Draw.paint("w_hodiny", p, Look("obloha"), WData("Lomnice", fc(t, "zataženo"), home = 49.4 to 16.4, now = now))
+            val got = p.all.map { it.s }
+            assertTrue("$w $h $font: $got", names.all { it in got })
+        }
+    }
+
     @Test fun radarMaPopiskyUvnitr() {
         for (w in listOf(110, 170, 250, 333, 381, 520)) for (h in listOf(110, 160, 200, 229, 320)) for (font in listOf(.88f, 1.08f)) for (kind in listOf("mapa", "letecka")) {
             val p = CheckPen(w.toFloat(), h.toFloat(), font)

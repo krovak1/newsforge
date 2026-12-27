@@ -106,8 +106,8 @@ class MainActivity : ComponentActivity() {
                 val h = listOf(0, 66, if (k.w == 4) 200 else 150, 220, 290, 330)[k.h]
                 val info = man.installedProviders.first { it.provider.className == CLASSES.getValue(k.id).name }
                 val id = host.allocateAppWidgetId()
-                // hlášená výška se od skutečné záměrně liší, jako u mnoha ploch
-                val o = Bundle().apply { for (n in listOf("Min", "Max")) { putInt("appWidget${n}Width", w); putInt("appWidget${n}Height", h * 9 / 10) } }
+                // hlášená velikost se od skutečné záměrně liší stejně jako u některých ploch: širší o okraje a o pětinu nižší
+                val o = Bundle().apply { for (n in listOf("Min", "Max")) { putInt("appWidget${n}Width", w + 16); putInt("appWidget${n}Height", h * 78 / 100) } }
                 if (!man.bindAppWidgetIdIfAllowed(id, info.provider, o)) { Msg.show("Zkouška nemá povolení přidat widget."); return@ui }
                 ids += id
                 box.addView(host.createView(applicationContext, id, info).apply { setPadding(0, 0, 0, 0) }, LinearLayout.LayoutParams((w * d).toInt(), (h * d).toInt()).apply { setMargins((8 * d).toInt(), 10, 0, 10) })

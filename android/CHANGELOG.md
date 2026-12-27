@@ -1,5 +1,11 @@
 # Změny
 
+## 1.2.2 – 27. 12. 2026
+
+- Oprava: widget Počasí s hodinami ukazuje celý týden vždy, i na velikosti 4×2
+- Widgety a radar správně vyplní místo i na plochách, které hlásí jinou velikost, než jakou widget má
+- Ve vyšším widgetu jsou pod dny i srážky
+
 ## 1.2.1 – 27. 12. 2026
 
 - Widgety: texty a údaje se nepřekrývají v žádné velikosti ani se širokým písmem telefonu, rozložení se počítá podle skutečného místa

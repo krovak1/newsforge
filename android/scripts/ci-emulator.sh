@@ -58,7 +58,7 @@ go "--es karta news:near" 5; shot 06-okoli; has 06-okoli "a okolí"; crash "zpr�
 # widgety nakreslené stejně jako na ploše
 adb shell appwidget grantbind --package $PKG --user 0
 for g in pocasi radar zpravy sport; do
-  go "--es widgety $g" 14; shot "07-widgety-$g"; crash "widgety $g"
+  go "--es widgety $g" 14; shot "07-widgety-$g"; [ $g = pocasi ] && has 07-widgety-pocasi "Předpověď na týden"; crash "widgety $g"
   for n in 1 2 3 4; do adb shell input swipe 160 520 160 140 400; sleep 2; shot "07-widgety-$g$n"; done; crash "widgety $g dole"; adb shell input keyevent 4; sleep 1
 done
 adb shell dumpsys appwidget | grep -c "$PKG" | tee /tmp/w; [ "$(cat /tmp/w)" -ge 22 ] || fail "Nabídka widgetů je neúplná" "$(cat /tmp/w)"

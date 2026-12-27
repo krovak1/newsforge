@@ -135,7 +135,7 @@ fun main(a: Array<String>) {
     }
     // zkouška všech druhů v různých poměrech stran, jak je umí roztáhnout plocha
     if (a.size > 5) for ((g, l) in Draw.KINDS.groupBy { it.group }) {
-        val sizes = mapOf(1 to listOf(357f to 58f, 300f to 92f, 260f to 66f), 2 to listOf(333f to 200f, 381f to 229f, 250f to 120f, 200f to 200f), 3 to listOf(357f to 214f, 357f to 160f, 250f to 260f), 4 to listOf(357f to 322f, 357f to 240f, 250f to 330f), 5 to listOf(357f to 430f, 280f to 330f))
+        val sizes = mapOf(1 to listOf(357f to 58f, 300f to 92f, 260f to 66f), 2 to listOf(382f to 240f, 382f to 180f, 333f to 200f, 382f to 155f), 3 to listOf(357f to 214f, 357f to 160f, 250f to 260f), 4 to listOf(357f to 322f, 357f to 240f, 250f to 330f), 5 to listOf(357f to 430f, 280f to 330f))
         val small = listOf(170f to 106f, 170f to 214f, 120f to 120f)
         val o = "obloha"
         sheet("zkouska-$g.png", 3, 366f, l.flatMap { k -> (if (k.w == 2) (if (k.h == 1) listOf(170f to 60f, 170f to 106f, 84f to 60f) else small) else sizes.getValue(k.h)).map { (x, y) -> "${k.id} ${x.toInt()}x${y.toInt()}" to widget(k.id, Look(if (k.id[0] == 'w') o else k.bg), data("rain", "déšť se sněhem", -12, k.id != "w_hodiny"), x, y, 1.6f) } })

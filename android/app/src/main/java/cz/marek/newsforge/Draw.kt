@@ -254,9 +254,28 @@ object Draw {
         // sloupec musí pobrat obě teploty i v širokém písmu
         val one = max(38f, v.take(most).maxOf { p.measure(deg(it.hi), 17f, true) + p.measure(deg(it.lo), 12f) } + 9)
         val s0 = min(1.35f, h / 74f)
-        val n = min(min(most, v.size), max(1, (w / (one * min(s0, 1f))).toInt()))
+        // nízké místo: jen den, malá ikona a nejvyšší teplota ve dvou řádcích
+        val hiW = v.take(most).maxOf { p.measure(deg(it.hi), 12.5f, true) }
+        val all = min(most, v.size)
+        if (h < 58 || w < all * one * .74f && w >= all * (hiW + 23) * .74f) {
+            val n = min(min(most, v.size), max(1, (w / ((hiW + 23) * .74f)).toInt())); val z = min(min(1f, h / 36), w / n / (hiW + 23))
+            for (i in 0 until n) { val cx = x + (i + .5f) * w / n; val t = y + (h - 34 * z) / 2
+                p.text(dayShort(v[i].d), cx, t + 11 * z, 11.5f * z, l.dim, false, 1, l.shadow)
+                icon(p, v[i].icon, cx - (hiW + 20) * z / 2, t + 14 * z, 18 * z); p.text(deg(v[i].hi), cx + (hiW + 20) * z / 2, t + 29 * z, 12.5f * z, l.text, true, 2, l.shadow) }
+            return
+        }
+        // celý týden má přednost před velikostí písma, dokud zůstane čitelné
+        val n = min(min(most, v.size), max(1, (w / (one * min(s0, .74f))).toInt()))
         val s = min(s0, w / n / one)
-        for (i in 0 until n) col(dayShort(v[i].d), l, p, x + i * w / n, y + (h - 72 * s) / 2, w / n, v[i], s)
+        // když je místa víc, přidá se řádek se srážkami
+        val wet = h >= 90 * s && v.take(n).any { it.mm > 0 }
+        val top = y + (h - (if (wet) 88 else 72) * s) / 2
+        for (i in 0 until n) {
+            val cx = x + i * w / n
+            col(dayShort(v[i].d), l, p, cx, top, w / n, v[i], s)
+            val r = mm(v[i].mm) + " mm"
+            if (wet && v[i].mm > 0) p.text(cut(p, r, w / n - 2, 11 * s), cx + w / n / 2, top + 85 * s, min(11 * s, 11 * s * (w / n - 3) / p.measure(r, 11 * s)), if (l.light) c(0x0284C7) else if (l.bg == "tmavy") c(0x7CC7FA) else c(0xE2F3FF), false, 1, l.shadow)
+        }
     }
 
     fun chart(p: Pen, l: Look, hs: List<Hour>, x: Float, y: Float, w: Float, h: Float) {
@@ -748,7 +767,7 @@ object Draw {
     }
 
     /** Dny pod řádkem s počasím. */
-    fun week(p: Pen, l: Look, d: WData) { if (p.h > 46) days(p, l, d, 6f, 0f, p.w - 12, p.h - 6, 0, 7) }
+    fun week(p: Pen, l: Look, d: WData) { if (p.h > 32) days(p, l, d, 6f, 0f, p.w - 12, p.h - if (p.h < 64) 2 else 6, 0, 7) }
 
     /** Nakreslí celý widget nebo jednu jeho vrstvu (u radaru podklad a vrch zvlášť). Hodiny a seznam má plocha jako skutečné prvky, tady jsou jen v náhledu. */
     fun paint(id: String, p: Pen, l: Look, d: WData, layer: Int = ALL) {

@@ -1,5 +1,9 @@
 # Změny
 
+## 1.2.2 – 27. 12. 2026
+
+- Společné vydání s opravou widgetů v Androidu
+
 ## 1.2.1 – 27. 12. 2026
 
 - Společné vydání s verzí pro Android, obě mají stejné číslo

@@ -194,7 +194,9 @@ object Widgets {
         // Android 12 a novější hlásí přesné velikosti pro každou polohu telefonu; nejužší je na výšku, nejširší naležato
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             @Suppress("DEPRECATION") val l = o.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty().filter { it.width > 30 && it.height > 25 }
-            (if (land) l.maxByOrNull { it.width } else l.minByOrNull { it.width })?.let { return it.width to it.height }
+            // některé plochy tu mají výšku moc malou; na výšku telefonu pak platí ta ze staršího údaje
+            val high = if (land) 0f else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
+            (if (land) l.maxByOrNull { it.width } else l.minByOrNull { it.width })?.let { return it.width to maxOf(it.height, high) }
         }
         // dřív: na výšku platí nejmenší šířka a největší výška, naležato naopak
         val a = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat()
@@ -217,7 +219,11 @@ object Widgets {
     }
 
     /** Velikosti, pro které se widget nakreslí. Plocha často hlásí jinou, než jakou widget má; Android 12 si z nich vybere podle skutečnosti, a to i během roztahování. */
-    private fun sizes(a: Float, b: Float): List<Pair<Float, Float>> = if (android.os.Build.VERSION.SDK_INT < 31) listOf(a to b) else listOf(a * .9f to b * .85f, a to b, a to b * 1.12f, a * 1.04f to b * 1.25f)
+    private fun sizes(a: Float, b: Float): List<Pair<Float, Float>> = if (android.os.Build.VERSION.SDK_INT < 31) listOf(a to b) else run {
+        // hlášená šířka často počítá i okraje, které plocha kolem widgetu nechá, proto o 18 bodů míň; výška bývá mimo na obě strany
+        val x = maxOf(a - 18, a * .85f)
+        listOf(a * .78f to b * .62f, x to b * .78f, x to b * .94f, x to b * 1.12f, x to b * 1.34f)
+    }
 
     suspend fun views(kind: Kind, w: Int, a: Float, b: Float, q: Float = 1f): RemoteViews = withContext(Dispatchers.Default) {
         val l = look(w, kind)
@@ -234,7 +240,7 @@ object Widgets {
         // podklad mají všechny velikosti společný, takže se do limitu paměti počítá jen jednou a na text zbude plná ostrost
         val photo = single && kind.draw != "n_radek" && sts.isNotEmpty()
         val back = density(a, b, .2f * q).let { k -> pen(a, b, if (photo) k else minOf(k, 1.2f)) { Draw.paint(kind.draw, it, l, d, Draw.BACK) } }
-        val share = if (v.size == 1) .5f * q else .19f * q
+        val share = if (v.size == 1) .5f * q else .22f * q
         if (v.size == 1) one(kind, w, a, b, l, d, sts.getOrNull(i), back, photo, share) else RemoteViews(v.associate { (x, y) -> android.util.SizeF(x, y) to one(kind, w, x, y, l, d, sts.getOrNull(i), back, photo, share) })
     }
 
@@ -263,10 +269,9 @@ object Widgets {
         if (clock) {
             clock(v, a, l)
             v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
-            val rest = b - Draw.CLOCK - 56
-            v.setViewVisibility(R.id.w_img, if (rest > 46) View.VISIBLE else View.GONE)
-            if (rest > 46) v.setImageViewBitmap(R.id.w_img, pen(a, rest, k) { Draw.week(it, l, d) })
-            v.setOnClickPendingIntent(R.id.w_ted, tap); v.setOnClickPendingIntent(R.id.w_podklad, tap); v.setContentDescription(R.id.w_ted, name)
+            // týden je vidět vždycky: když ho systém dostane do jiné výšky, obrázek se jen zvětší nebo zmenší
+            v.setImageViewBitmap(R.id.w_img, pen(a, (b - Draw.CLOCK - 56).coerceIn(36f, 190f), k) { Draw.week(it, l, d) })
+            v.setOnClickPendingIntent(R.id.w_ted, tap); v.setOnClickPendingIntent(R.id.w_podklad, tap); v.setContentDescription(R.id.w_ted, name); v.setContentDescription(R.id.w_img, "Předpověď na týden")
             v.setOnClickPendingIntent(R.id.w_vpravo_nahore, tell(kind, w, LOAD))
         } else v.setImageViewBitmap(R.id.w_img, pen(a, b, k) { Draw.paint(kind.draw, it, l, d, Draw.TOP) })
         v.setOnClickPendingIntent(R.id.w_img, tap)
@@ -314,7 +319,14 @@ object Widgets {
         return v
     }
 
+    /** Radar ve víc velikostech, aby mapu neořízla plocha, která hlásí jinou výšku. Animovaný je větší, proto jen ve dvou. */
     private suspend fun radar(kind: Kind, w: Int, a: Float, b: Float, l: Look, q: Float): RemoteViews {
+        val stop = WidgetPrefs.paused(w)
+        val v = sizes(a, b).let { if (it.size == 1) it else if (stop) it.drop(1) else listOf(it[2], it[4]) }
+        return if (v.size == 1) radarOne(kind, w, a, b, l, q) else RemoteViews(v.map { (x, y) -> android.util.SizeF(x, y) to radarOne(kind, w, x, y, l, q / v.size * 1.15f) }.toMap())
+    }
+
+    private suspend fun radarOne(kind: Kind, w: Int, a: Float, b: Float, l: Look, q: Float): RemoteViews {
         val c = App.ctx
         val v = RemoteViews(c.packageName, R.layout.widget_radar)
         val both = kind.id == "r_pocasi"
@@ -325,7 +337,7 @@ object Widgets {
         val mk = Maps.kind(WidgetPrefs.map(w))
         val base = Maps.get(mk, city?.let { it.lat to it.lon }, zoom)
         val d = data(emptyList(), "", 0, false, base, Maps.style(mk))
-        val k = density(a, b, .2f * q)
+        val k = density(a, b, .24f * q)
         fun pic(f: (BitmapPen) -> Unit) = BitmapPen(a, h, k).also(f).bitmap
         v.setImageViewBitmap(R.id.w_dole, pic { Draw.mapBase(it, l, d, zoom) })
         v.setImageViewBitmap(R.id.w_vrch, pic { Draw.mapTop(it, l, d, zoom) })

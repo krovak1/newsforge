@@ -6,7 +6,7 @@ import secrets
 import sys
 import threading
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 CHANNEL = ""            # u ostrého vydání nechat prázdné
 APP = "NewsForge"
 REPO = "krovak1/newsforge"
