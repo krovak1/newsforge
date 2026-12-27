@@ -485,7 +485,7 @@ class OrderDialog(QDialog):
         return [[self.l.item(i).data(256), self.l.item(i).text()] for i in range(self.l.count())]
 
 
-PARTS = [("kurzy", "Kurzy"), ("zpravy", "Zprávy"), ("firmy", "Moje firmy"), ("vysledky", "Výsledky")]
+PARTS = [("kurzy", "Kurzy"), ("zpravy", "Zprávy"), ("firmy", "Firmy"), ("vysledky", "Výsledky")]
 LOW = {"big": 250, "card": 178, "row": 340, "line": 420}
 
 

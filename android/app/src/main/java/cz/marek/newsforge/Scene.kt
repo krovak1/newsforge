@@ -18,6 +18,7 @@ object Scene {
 
     /** part: 0 den, 1 svítání nebo soumrak, 2 noc. moon: úhel fáze měsíce. at: kde v šířce je místo na slunce nebo měsíc, 0 nikde (zůstane jen záře). */
     fun paint(p: Pen, ic: String, part: Int, o: Float, r: Float, moon: Int, at: Float) {
+        val high = at > 0 && at < .7f       // vedle slunce už začínají podrobnosti
         val w = p.w; val h = p.h; val u = min(h, 220f) / 200f
         val night = part == 2; val dusk = part == 1
         val wet = ic == "rain" || ic == "sleet" || ic == "storm"
@@ -74,9 +75,9 @@ object Scene {
                 else -> { ct = 0xC0CEDB; cl = 0x71899F }
             }
             when (ic) {
-                "sun" -> if (at > .7f) cloud(w * .85f, 57f * u, 23f * u, if (dusk) 0xFFC79B else 0xF4FAFF, if (dusk) 0xC27583 else 0x9CCBEF, 3)
+                "sun" -> if (at > 0 && !high) cloud(sx + 38f * u, 57f * u, 23f * u, if (dusk) 0xFFC79B else 0xF4FAFF, if (dusk) 0xC27583 else 0x9CCBEF, 3)
                 "moon" -> {}
-                "partly" -> if (at > 0) { cloud(sx + (if (at > .7f) 45f else 36f) * u, 60f * u, (if (at > .7f) 26f else 19f) * u, mix(ct, cl, .35f), cl, 11); cloud(sx - 5 * u, 53f * u, 32f * u, ct, cl, 5) }
+                "partly" -> if (at > 0) { cloud(sx + (if (!high) 45f else 36f) * u, 60f * u, (if (!high) 26f else 19f) * u, mix(ct, cl, .35f), cl, 11); cloud(sx - 5 * u, 53f * u, 32f * u, ct, cl, 5) }
                 else -> for (i in 0 until (w / 34).toInt() + 3) { val back = i % 2 == 0; cloud(w * (i + .2f) / ((w / 34).toInt() + 2), (if (back) 6f else 20f + rnd(i, 31) * 18f) * u, (56f + rnd(i, 32) * 26f) * u, if (back) mix(ct, cl, .55f) else mix(ct, cl, .12f), if (back) mix(cl, sky[0], .4f) else cl, i * 9) }
             }
             if (ic == "storm") {

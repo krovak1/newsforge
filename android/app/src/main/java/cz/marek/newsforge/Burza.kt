@@ -231,7 +231,13 @@ object Burza {
     }
 
     /** Zprávy z vlastních zdrojů, které píší o firmě. */
-    fun about(sym: String, name: String, arts: List<Article>): List<Article> = Core.matcher((ask[sym] as? String ?: name).replace(" akcie", "").trim('"')).let { m -> arts.filter(m) }
+    fun about(sym: String, name: String, arts: List<Article>): List<Article> {
+        val q = (ask[sym] as? String ?: name).replace(" akcie", "").trim('"')
+        // krátké názvy se pletou s běžnými slovy (ČEZ a slovenské cez), proto přesně
+        if (q.length <= 4) { val w = Regex("[\\p{L}\\p{N}_]+"); return arts.filter { a -> w.findAll(a.title).any { it.value == q } } }
+        val m = Core.matcher(q)
+        return arts.filter { m(it) && (it.cat == "ekonomika" || m(it.copy(desc = ""))) }
+    }
 
     /** Seznam [[značka, název]] z nastavení; bez nastavení výchozí výběr. */
     fun watched(saved: Any?): List<Stock> = if (saved !is List<*>) start else saved.mapNotNull { x -> (x as? List<*>)?.takeIf { l -> l.size == 2 && l.all { it is String && it.isNotEmpty() } }?.let { Stock(it[0] as String, it[1] as String) } }.distinctBy { it.sym }

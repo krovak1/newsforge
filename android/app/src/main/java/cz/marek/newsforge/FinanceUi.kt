@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
@@ -84,7 +85,14 @@ private fun Title(t: String, sub: String = "", end: @Composable () -> Unit = {})
 
 @Composable
 fun FinanceTab() = Column(Modifier.fillMaxSize()) {
-    Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) { Chips(listOf("kurzy" to "Kurzy", "zpravy" to "Zprávy", "firmy" to "Moje firmy", "vysledky" to "Výsledky"), Nav.fin) { Nav.fin = it } }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, Border, RoundedCornerShape(12.dp))) {
+        for ((k, n) in listOf("kurzy" to "Kurzy", "zpravy" to "Zprávy", "firmy" to "Firmy", "vysledky" to "Výsledky")) {
+            val on = Nav.fin == k
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).then(if (on) Modifier.background(accentBrush()) else Modifier).selectable(on, role = androidx.compose.ui.semantics.Role.Tab) { Nav.fin = k }.heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                Text(n, fontSize = 13.sp, maxLines = 1, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Color.White else MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
     when (Nav.fin) { "zpravy" -> FinanceNews(); "firmy" -> FirmNews(); "vysledky" -> FirmResults(); else -> Quotes() }
 }
 

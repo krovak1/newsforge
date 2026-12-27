@@ -56,7 +56,7 @@ go "--es karta sport"; shot 04-sport; has 04-sport "Všechen sport"; crash "Spor
 go "--es karta src"; shot 05-zdroje; has 05-zdroje "MediaRating"; has 05-zdroje "Zpravodajství"; crash "Zdroje"
 for v in "Velké karty" Karty Řádky Kompaktní; do ui 05v; tap "Vzhled karty" 05v; sleep 2; ui 05v; tap "$v" 05v; sleep 3; shot "05-$v"; crash "Zdroje: $v"; done
 # finance se skutečnými kurzy
-for v in "Moje firmy" "Výsledky"; do go "--es karta finance" 6; ui 05e; tap "$v" 05e; sleep 25; n="05e-$(echo "$v" | tr -d ' ' | iconv -t ascii//TRANSLIT)"; shot "$n"; has "$n" "Hornbach"; crash "Finance: $v"; done
+for v in "Firmy" "Výsledky"; do go "--es karta finance" 6; ui 05e; tap "$v" 05e; sleep 25; n="05e-$(echo "$v" | tr -d ' ' | iconv -t ascii//TRANSLIT)"; shot "$n"; has "$n" "Hornbach"; crash "Finance: $v"; done
 go "--es karta finance" 14; shot 05f-finance; has 05f-finance "Hornbach Holding"; has 05f-finance "€"; crash "Finance"
 for n in 1 2 3 4; do adb shell input swipe 160 520 160 180 400; sleep 2; shot "05f-finance$n"; done; crash "Finance dole"
 adb shell am force-stop $PKG; go "--es karta finance" 9; ui 05g; tap "Volkswagen" 05g; sleep 6; shot 05g-detail; has 05g-detail "Půl roku"; has 05g-detail "Nejvíc za rok"; crash "podrobnosti kurzu"; adb shell input keyevent 4; sleep 2

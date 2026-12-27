@@ -165,7 +165,7 @@ BING = """<?xml version="1.0" encoding="utf-8" ?><rss version="2.0" xmlns:News="
 
 def company():
     syms = ["HBH.DE", "AAPL", "^GSPC", "EURCZK=X", "BTC-USD", "BRK-B", "AT0000A2STH3", "VWCE.DE", "NESN.SW", "WIG20.WA"]
-    l = [core.Article(str(i), t, f"https://a.cz/{i}", d, "", NOW, "a", "ekonomika") for i, (t, d) in enumerate((("Hornbach otevřel obchod", ""), ("Akcie rostou", "Volkswagenu se daří"), ("Dukovany dostaví ČEZ", ""), ("Nic", "")))]
+    l = [core.Article(str(i), t, f"https://a.cz/{i}", d, "", NOW, "a", c[0] if c else "ekonomika") for i, (t, d, *c) in enumerate((("Hornbach otevřel obchod", ""), ("Akcie rostou", "Volkswagenu se daří"), ("Dukovany dostaví ČEZ", ""), ("Nic", ""), ("Prešiel cez most", ""), ("Nabíječka do auta", "Hodí se i pro Volkswagen", "technika"), ("Nový Volkswagen", "", "auto")))]
     return {"funda": FUNDA, "funda_out": market.parse_results(FUNDA), "divi": DIVI, "divi_out": market.parse_dividends(DIVI), "bing": BING, "bing_out": [a.json() for a in market.parse_news(BING, NOW)],
             "syms": [[s, market.is_company(s), market.reports_url(s, "Jméno & s."), market.news_url(s, "Jméno & s."), market.results_url(s, NOW), market.dividends_url(s)] for s in syms],
             "big": [[x, market.big(x, "EUR"), market.big(x)] for x in (6.433889e9, -1.38401e8, 3.219e11, 1.2e12, 74.9e6, 9.996e6, 1500, 0)], "growth": [[a, b, market.growth(a, b)] for a, b in ((6.4, 6.2), (-1, 2), (1, -2), (1, 0), (None, 1))],

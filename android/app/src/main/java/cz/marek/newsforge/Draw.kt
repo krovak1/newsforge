@@ -200,8 +200,18 @@ object Draw {
     }
 
     // ============================================================ podklad
-    /** Místo na slunce nebo měsíc v pozadí: vedle data, nebo mezi názvem města a podrobnostmi. Malé widgety ho nemají, stačí jejich ikona. */
-    fun place(id: String, w: Float, h: Float) = if (w < 300) 0f else if (clock(id)) .74f else if (id in setOf("w_velke", "w_hodin", "w_detail", "w_dny") && h >= 150) .645f else 0f
+    /** Místo na slunce nebo měsíc v pozadí: střed mezery za datem, nebo mezi názvem města a podrobnostmi. Kde mezera není, stačí ikona počasí. */
+    fun place(id: String, p: Pen, d: WData): Float {
+        val w = p.w
+        val (a, b) = if (clock(id)) clockSize(p, w, d.now).let { c ->
+            val t = Instant.ofEpochMilli(d.now).atZone(Weather.PRAGUE).let { "%d:%02d".format(it.hour, it.minute) }
+            (14 + p.measure(t, c.time) + (if (c.form < 2) 9 + p.measure(if (c.form == 0) dateLong(d.now) else dateShort(d.now), c.day) else 0f)) to w - 40
+        } else if (id in setOf("w_velke", "w_hodin", "w_detail", "w_dny") && d.fc != null && d.alerts.isEmpty()) {
+            val s = min(fit(p, d, w - 28, 1.05f), 1f)
+            (14 + s * (61 + p.measure(deg(d.fc.t), 38f) + max(p.measure(d.city, 14.5f, true), p.measure(d.fc.text, 13.5f)))) to w - 14 - s * 66
+        } else return 0f
+        return if (b - a < 44) 0f else (a + b) / 2 / w
+    }
 
     fun back(p: Pen, look: Look, fc: Forecast?, now: Long, home: Pair<Double, Double>? = null, /** Kde je místo na slunce, viz Scene. */ at: Float = 0f) {
         val w = p.w; val h = p.h
@@ -924,7 +934,7 @@ object Draw {
         if (id in setOf("n_velka", "n_mala") && i != null) return story(p, i, id == "n_mala", layer)
         val list = id in setOf("n_seznam", "n_titulky", "m_prehled")
         if (layer != TOP) {
-            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now, d.home, place(id, w, h))
+            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now, d.home, place(id, p, d))
             if (id == "m_prehled") listArea(id, h).let { (a, b) -> p.rect(8f, a - 4, w - 16, h - a - b + 6, 16f, Fill(if (l.light) 0x0D000000 else 0x40000000)) }
         }
         if (layer == BACK) return

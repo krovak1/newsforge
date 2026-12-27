@@ -3,9 +3,9 @@
 ## 1.4.0 – 27. 12. 2026
 
 - **Živé pozadí widgetů počasí:** krajina a obloha se mění podle toho, co je venku (slunce, mraky, déšť, bouřka, sníh, mlha), i podle denní doby; v noci svítí měsíc ve skutečné fázi
-- Karta Finance má čtyři části: Kurzy, Zprávy, Moje firmy a Výsledky
+- Karta Finance má čtyři části: Kurzy, Zprávy, Firmy a Výsledky
 - **Finanční zpravodajství** ze všech zapnutých zdrojů, od nejnovějšího
-- **Moje firmy:** zprávy o tom, co sledujete, z vlastních zdrojů i z Bing Zpráv
+- **Firmy:** zprávy o tom, co sledujete, z vlastních zdrojů i z Bing Zpráv
 - **Výsledky** sledovaných firem: tržby a čistý zisk se změnou proti předchozímu roku, poslední dividenda a odkaz na výroční zprávy
 - Podrobnosti akcie: grafy tržeb a zisku po letech, provozní zisk, vlastní kapitál, dluh, dividendy, výroční zprávy a zprávy o firmě
 

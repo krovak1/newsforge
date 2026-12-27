@@ -3,6 +3,7 @@
 Stejná pravidla má NewsForge pro Android (Market.kt), obě verze hlídají společné příklady tests/priklady.json.
 Kurz: {"p": cena, "d": změna, "c": změna v %, "s": [průběh dne], "t": čas v ms}, u fondů i "u": měna
 """
+import dataclasses
 import datetime
 import html
 import math
@@ -302,9 +303,11 @@ def parse_news(xml, now, days=400):
 
 
 def about(sym, name, arts):
-    """Zprávy z vlastních zdrojů, které píší o firmě."""
+    """Zprávy z vlastních zdrojů, které píší o firmě: má ji v titulku, u ekonomických zpráv stačí v úvodu."""
     q = (ASK.get(sym) or name).replace(" akcie", "").strip('"')
-    return [a for a in arts if core.matches(q, a)]
+    if len(q) <= 4:             # krátké názvy se pletou s běžnými slovy (ČEZ a slovenské cez), proto přesně
+        return [a for a in arts if q in re.findall(r"\w+", a.title)]
+    return [a for a in arts if core.matches(q, a) and (a.cat == "ekonomika" or core.matches(q, dataclasses.replace(a, desc="")))]
 
 
 def fund(isin, old=None):
