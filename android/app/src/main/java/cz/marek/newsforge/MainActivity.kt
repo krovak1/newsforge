@@ -91,25 +91,30 @@ class MainActivity : ComponentActivity() {
         i?.removeExtra("widgety")
     }
 
-    /** Jen ladicí sestavení: vloží widgety jedné skupiny do okna stejně, jako to dělá plocha, aby je zkouška v emulátoru viděla ve skutečné velikosti. */
+    /** Jen ladicí sestavení: přidá widgety jedné skupiny do okna přes systém, stejně jako plocha (povolení dá zkouška příkazem appwidget grantbind). */
     private fun showWidgets(group: String) = App.scope.launch {
         News.load(); Sky.load()
         if (group == "radar") Sky.radar()
-        fun h(k: Kind) = listOf(0, 66, if (k.w == 4) 200 else 150, 220, 290, 330)[k.h]
-        // hlášená velikost se od skutečné záměrně liší, jako u mnoha ploch
-        val v = Draw.KINDS.filter { it.group == group }.mapIndexed { n, k -> Triple(k, Widgets.views(k, 900 + n, if (k.w == 4) 300f else 150f, h(k) * .9f), if (k.w == 4) 300 else 150) }
         App.ui {
             val d = resources.displayMetrics.density
-            val all = android.appwidget.AppWidgetManager.getInstance(this@MainActivity).installedProviders
+            val man = android.appwidget.AppWidgetManager.getInstance(this@MainActivity)
+            val host = android.appwidget.AppWidgetHost(applicationContext, 77).apply { deleteHost() }
             val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF26334D.toInt()); setPadding(0, (30 * d).toInt(), 0, 0) }
-            for ((k, r, w) in v) {
-                val host = android.appwidget.AppWidgetHostView(this@MainActivity)
-                host.setAppWidget(900, all.first { it.provider.className == CLASSES.getValue(k.id).name })
-                host.setPadding(0, 0, 0, 0)
-                host.updateAppWidget(r)
-                box.addView(host, LinearLayout.LayoutParams((w * d).toInt(), (h(k) * d).toInt()).apply { setMargins((8 * d).toInt(), 10, 0, 10) })
+            val ids = ArrayList<Int>()
+            for (k in Draw.KINDS.filter { it.group == group }) {
+                val w = if (k.w == 4) 300 else 150
+                val h = listOf(0, 66, if (k.w == 4) 200 else 150, 220, 290, 330)[k.h]
+                val info = man.installedProviders.first { it.provider.className == CLASSES.getValue(k.id).name }
+                val id = host.allocateAppWidgetId()
+                // hlášená výška se od skutečné záměrně liší, jako u mnoha ploch
+                val o = Bundle().apply { for (n in listOf("Min", "Max")) { putInt("appWidget${n}Width", w); putInt("appWidget${n}Height", h * 9 / 10) } }
+                if (!man.bindAppWidgetIdIfAllowed(id, info.provider, o)) { Msg.show("Zkouška nemá povolení přidat widget."); return@ui }
+                ids += id
+                box.addView(host.createView(applicationContext, id, info).apply { setPadding(0, 0, 0, 0) }, LinearLayout.LayoutParams((w * d).toInt(), (h * d).toInt()).apply { setMargins((8 * d).toInt(), 10, 0, 10) })
             }
-            Dialog(this@MainActivity, android.R.style.Theme_Black_NoTitleBar).apply { setContentView(ScrollView(this@MainActivity).apply { addView(box) }); show() }
+            host.startListening()
+            App.scope.launch { Widgets.draw(ids) }
+            Dialog(this@MainActivity, android.R.style.Theme_Black_NoTitleBar).apply { setContentView(ScrollView(this@MainActivity).apply { addView(box) }); setOnDismissListener { host.stopListening(); host.deleteHost() }; show() }
         }
     }
 

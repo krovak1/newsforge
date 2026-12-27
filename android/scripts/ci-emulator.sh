@@ -44,10 +44,9 @@ for v in "Velké karty" Karty Řádky Kompaktní; do ui 05v; tap "Vzhled karty" 
 # počasí a radar
 go "--es mesto 'Lomnice|49.405|16.414|RPJM' --es karta weather" 25; shot 06-pocasi; has 06-pocasi "Lomnice"; crash "Počasí"
 text 06-pocasi | grep -q "Pocitově" || fail "Předpověď se nenačetla" "$(text 06-pocasi)"
-for n in 1 2 3 4; do adb shell input swipe 160 520 160 120 300; sleep 2; shot "06-pocasi$n"; done; crash "Počasí dole"
-cat shots/06-pocasi?.xml | grep -q "Další dny" || fail "Chybí Další dny" ""
-for n in 5 6 7 8; do adb shell input swipe 160 520 160 120 300; sleep 2; shot "06-pocasi$n"; done; crash "Počasí úplně dole"
-cat shots/06-pocasi?.xml | grep -q "Východ" || fail "Chybí Slunce a měsíc" ""
+# kratší posuny, aby se žádná karta nepřeskočila
+for n in 1 2 3 4 5 6 7 8 9; do adb shell input swipe 160 520 160 300 500; sleep 2; shot "06-pocasi$n"; done; crash "Počasí dole"
+for t in "Zítra" "Východ" "Biozátěž"; do cat shots/06-pocasi?.xml | grep -q "$t" || fail "Na kartě Počasí chybí $t" "$(text 06-pocasi9)"; done
 for v in "Velké karty" Karty Kompaktní Řádky; do go "--es karta weather" 2; ui 06v; tap "Vzhled karty" 06v; sleep 2; ui 06v; tap "$v" 06v; sleep 3; shot "06-$v"; crash "Počasí: $v"; done
 for m in Letecká Šedá Tmavá Mapa; do ui 06m; text 06m | grep -q "$m" && { tap "$m" 06m; sleep 7; shot "06-mapa-$m"; crash "mapa $m"; }; done
 adb shell am force-stop $PKG; go "--es karta weather" 8          # znovu od začátku stránky
@@ -57,6 +56,7 @@ adb emu geo fix 16.607 49.195 >/dev/null; go "--ez gps true --es karta weather" 
 shot 06-gps; has 06-gps "Brno"; crash "poloha"; go "--ez gps false --es karta weather" 5; shot 06-misto; has 06-misto "Lomnice"
 go "--es karta news:near" 5; shot 06-okoli; has 06-okoli "a okolí"; crash "zprávy z okolí"
 # widgety nakreslené stejně jako na ploše
+adb shell appwidget grantbind --package $PKG --user 0
 for g in pocasi radar zpravy sport; do
   go "--es widgety $g" 14; shot "07-widgety-$g"; crash "widgety $g"
   for n in 1 2 3 4; do adb shell input swipe 160 520 160 140 400; sleep 2; shot "07-widgety-$g$n"; done; crash "widgety $g dole"; adb shell input keyevent 4; sleep 1
