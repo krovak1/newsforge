@@ -1,6 +1,7 @@
 package cz.marek.newsforge
 
 import android.Manifest
+import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
@@ -76,7 +77,28 @@ class MainActivity : ComponentActivity() {
             DisposableEffect(dark) { bars(dark); onDispose {} }
             ForgeTheme(mode) { Root() }
         }
-        if (Build.VERSION.SDK_INT >= 33 && !App.prefs.bool("ptano", false)) { App.prefs.put("ptano", true); requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) }
+        if (b == null) askNext()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, names: Array<String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, names, results)
+        // povolená poloha rovnou platí pro počasí, radar i zprávy z okolí, pokud si uživatel dřív nezvolil jinak
+        if (code == 2 && Where.allowed && !Store.has("mob:gps")) { Store.put("mob:gps", true); App.scope.launch { Sky.locate(true) } }
+        if (code in 1..3) askNext()
+    }
+
+    /** Po prvním spuštění se postupně a jen jednou zeptá na oznámení, polohu, polohu vždy a na běh na pozadí. Bez posledních dvou se widgety neobnovují, když je aplikace zavřená. */
+    private fun askNext() {
+        fun once(k: String) = !App.prefs.bool(k, false).also { App.prefs.put(k, true) }
+        val api = Build.VERSION.SDK_INT
+        if (api >= 33 && once("ptano") && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        if (once("ptano_poloha") && !Where.allowed) return requestPermissions(Where.PERMS, 2)
+        if (Where.allowed && !Where.background && once("ptano_vzdy")) {
+            AlertDialog.Builder(this).setTitle("Poloha i pro widgety").setMessage("Aby se místo ve widgetech měnilo, i když je NewsForge zavřený, vyberte v dalším okně Vždy povolit. Poloha zůstává v telefonu.")
+                .setPositiveButton("Pokračovat") { _, _ -> requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 3) }.setNegativeButton("Teď ne") { _, _ -> askNext() }.setOnCancelListener { askNext() }.show()
+            return
+        }
+        if (once("baterie") && !Work.free()) runCatching { startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName"))) }
     }
 
     private fun open(i: Intent?) {
@@ -84,10 +106,12 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG) i?.getStringExtra("ucet")?.split('|')?.let { (id, tok) -> Clouds.ALL.first { it.id == id }.inject(if (id == "pc") """{"token":"$tok","host":"x","user":"zkouska"}""" else """{"refresh":"$tok","user":"zkouska"}"""); App.prefs.put("cloud", id); App.scope.launch { Sync.run() } }
         if (BuildConfig.DEBUG) i?.getStringExtra("mesto")?.split('|')?.let { (n, a, o, k) -> Store.put("opt:city", City(n, "", a.toDouble(), o.toDouble(), k).map()) }
         if (BuildConfig.DEBUG && i?.hasExtra("gps") == true) Store.put("mob:gps", i.getBooleanExtra("gps", false))
+        if (BuildConfig.DEBUG && i?.hasExtra("pozadi") == true) Work.now()
         if (BuildConfig.DEBUG) i?.getStringExtra("widgety")?.let { g -> showWidgets(g) }
         i?.getStringExtra("karta")?.let { k -> if (k.startsWith("news:")) Nav.news(k.drop(5).let { c -> if (Core.catName(c) != null || c == "near") c else "" }, k == "news:nove") else if (k == "set") Nav.settings = true else if (k in Nav.TABS.map { it.first }) Nav.go(k) }
         i?.removeExtra("karta")
         i?.removeExtra("ucet")
+        i?.removeExtra("pozadi")
         i?.removeExtra("widgety")
     }
 

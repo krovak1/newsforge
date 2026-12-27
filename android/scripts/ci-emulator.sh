@@ -31,10 +31,24 @@ adb install -r debug.apk || { fail "Instalace" ""; exit 1; }
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
 [ "$API" -ge 33 ] && adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb logcat -c
-adb shell am start -W -n $PKG/.MainActivity; sleep 8; crash "první spuštění"; shot 01-start; has 01-start "Domů"; has 01-start "Svátek má"
+adb shell am start -W -n $PKG/.MainActivity; sleep 8; crash "první spuštění"
+# okénka po prvním spuštění: poloha, vždy povolit, běh na pozadí
+for n in 1 2 3 4 5 6 7 8; do
+  ui 00; echo "OKÉNKO $n: $(text 00)"
+  for t in id:permission_allow_foreground_only_button id:allow_always_radio_button find:Pokračovat id:permission_allow_button id:button1; do
+    xy=$(python3 scripts/ci_ui.py "${t%%:*}" shots/00.xml "${t#*:}"); [ -n "$xy" ] || continue
+    shot "00-okenko$n"; adb shell input tap $xy; sleep 3; [ "$t" = id:allow_always_radio_button ] && { adb shell input keyevent 4; sleep 3; }; break
+  done
+  adb shell dumpsys deviceidle whitelist | grep -q "$PKG" && break
+done
+crash "okénka"
+adb shell dumpsys deviceidle whitelist | grep -q "$PKG" || fail "Běh na pozadí se nepovolil" "$(text 00)"
+[ "$API" -lt 29 ] || adb shell dumpsys package $PKG | grep -q "ACCESS_BACKGROUND_LOCATION: granted=true" || fail "Poloha není povolená vždy" "$(text 00)"
+adb shell am force-stop $PKG; go "--ez gps false" 6; [ "$(adb shell dumpsys window | grep -c "permissioncontroller.*mCurrentFocus\|mCurrentFocus.*permission")" = 0 ] || fail "Okénka se ptají znovu" ""
+shot 01-start; has 01-start "Domů"; has 01-start "Svátek má"
 # zprávy ze skutečných kanálů
-for _ in $(seq 14); do ui 02; text 02 | grep -qE "před [0-9]+ (min|h)" && break; sleep 5; done
-shot 02-domu; crash "zprávy"; text 02-domu | grep -qE "před [0-9]+ (min|h)" || fail "Domů nemá zprávy" "$(text 02-domu)"
+for _ in $(seq 14); do ui 02; text 02 | grep -q "hvězdičky" && break; sleep 5; done
+shot 02-domu; crash "zprávy"; text 02-domu | grep -q "hvězdičky" || fail "Domů nemá zprávy" "$(text 02-domu)"
 adb shell input swipe 160 500 160 150 300; sleep 3; shot 02-domu-dole; crash "posun Domů"
 for v in Řádky Kompaktní "Velké karty" Karty; do ui 03; tap "Vzhled karty" 03; sleep 2; ui 03; tap "$v" 03; sleep 3; shot "03-$v"; crash "vzhled $v"; done
 go "--es karta news"; shot 04-zpravy; has 04-zpravy "Všechno"; crash "Zprávy"
@@ -76,7 +90,10 @@ import json, sys
 f = json.load(sys.stdin)['${c%|*}']; m = [v for k, v in f.items() if 'pocitac1' not in k]
 assert len(m) == 1 and m[0]['type'] == 'android' and m[0]['items']['opt:city'][1]['name'] == 'Lomnice' and 'topic:zkušební téma' in m[0]['items'], list(f)" || fail "Stav telefonu se nenahrál (${c%|*})" "$(tail -3 server.log)"
 done
-go "--es karta set" 3; shot 09-nastaveni; has 09-nastaveni "OneDrive"; has 09-nastaveni "Aktualizace"; for _ in 1 2 3; do adb shell input swipe 160 520 160 240 500; done; sleep 2; shot 09-nastaveni2; has 09-nastaveni2 "Počasí s hodinami"; crash "Nastavení"
+# obnova na pozadí: naplánovaná a při otevřené domovské ploše opravdu proběhne
+adb shell dumpsys jobscheduler | grep -q "$PKG/androidx.work.impl.background.systemjob.SystemJobService" || fail "Obnova na pozadí není naplánovaná" ""
+go "--ez pozadi true" 1; adb shell input keyevent 3; sleep 25; crash "na pozadí"
+go "--es karta set" 3; shot 09-nastaveni; has 09-nastaveni "OneDrive"; has 09-nastaveni "Aktualizace"; has 09-nastaveni "Naposledy"; has 09-nastaveni "Běh na pozadí není omezený"; for _ in 1 2 3 4 5 6 7; do ui 09s; text 09s | grep -q "Počasí s hodinami" && break; adb shell input swipe 160 520 160 240 500; done; sleep 2; shot 09-nastaveni2; has 09-nastaveni2 "Počasí s hodinami"; crash "Nastavení"
 adb shell input keyevent 4; sleep 1
 # otočení a návrat
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; go "--es karta home" 3; shot 10-nalezato; crash "naležato"; adb shell settings put system user_rotation 0; sleep 3

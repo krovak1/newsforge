@@ -1,5 +1,6 @@
 package cz.marek.newsforge
 
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.*
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
@@ -194,6 +195,23 @@ private fun Toggle(t: String, k: String, d: Boolean) = Row(Modifier.fillMaxWidth
 
 @Composable private fun Note(t: String) = Text(t, fontSize = 12.sp, lineHeight = 16.sp, color = Dim)
 
+/** Povolení běhu na pozadí. Bez něj Android při šetření baterie widgety neobnovuje. */
+@Composable
+private fun Background(always: Boolean) {
+    val c = LocalContext.current
+    var free by remember { mutableStateOf(Work.free()) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { free = Work.free(); Work.plan() }
+    // povolení mohlo přijít i z okénka při startu nebo ze systémového nastavení
+    LaunchedEffect(Unit) { while (!free) { kotlinx.coroutines.delay(1500); free = Work.free() } }
+    if (Store.int("mob:bg", 0) < 0) return Text("Obnova na pozadí je v Nastavení vypnutá, widgety se samy neobnoví.", fontSize = 13.sp, color = Bad)
+    if (free) { if (always) Text("Běh na pozadí není omezený.", fontSize = 13.sp, color = Ok); return }
+    Text("Android může NewsForge při šetření baterie uspat a widgety pak zůstanou staré.", fontSize = 13.sp, color = Bad)
+    OutlinedButton(onClick = {
+        // některé telefony přímý dotaz nemají, pak otevřít seznam aplikací
+        runCatching { ask.launch(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + c.packageName))) }.onFailure { runCatching { ask.launch(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }
+    }) { Text("Povolit běh na pozadí") }
+}
+
 @Composable
 fun SettingsScreen() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     val c = LocalContext.current
@@ -212,7 +230,8 @@ fun SettingsScreen() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.col
                 Chips(listOf("1" to "Minuta", "5" to "5 min", "15" to "15 min", "60" to "Hodina"), "${Store.int("opt:fmin", 5)}") { Store.put("opt:fmin", it.toInt()) }
                 Text("Na pozadí: widgety a oznámení", fontSize = 13.sp, color = Dim)
                 Chips(listOf("0" to "Samo", "15" to "15 min", "30" to "30 min", "60" to "Hodina", "180" to "3 hodiny", "-1" to "Vypnuto"), "${Store.int("mob:bg", 0)}") { Store.put("mob:bg", it.toInt()) }
-                Note("Častěji než po 15 minutách Android na pozadí nic nepustí a při šetření baterie to může být i později.")
+                Note("Na pozadí se obnovují zprávy, počasí, radar, kurzy i cloud, a s nimi widgety. Častěji než po 15 minutách to Android nepustí." + if (Work.last > 0) " Naposledy: ${Widgets.time(Work.last).replaceFirstChar { it.lowercase() }}." else "")
+                Background(true)
                 Toggle("Na pozadí jen přes Wi-Fi", "mob:wifi", false)
             }
             Sect("Vzhled") {
@@ -362,6 +381,7 @@ class WidgetConfig : ComponentActivity() {
                             Note(if (kind.id == "f_mala") "Ukazuje se první kurz ze seznamu." else if (kind.id == "f_graf") "Mezi kurzy přepínají šipky přímo na widgetu." else "Kolik kurzů se ukáže, záleží na velikosti widgetu.")
                         }
                         if (kind.id[0] !in "nsf") Row(verticalAlignment = Alignment.CenterVertically) { Text((if (Where.follow) "Podle polohy: " else "") + (Sky.city?.name ?: "Místo není vybrané"), Modifier.weight(1f)); OutlinedButton(onClick = { city = true }) { Text("Změnit místo") } }
+                        Background(false)
                         Button(enabled = !busy, onClick = {
                             busy = true
                             WidgetPrefs.set(w, bg, op.toInt(), cat, zoom, stop, map)

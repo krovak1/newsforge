@@ -59,6 +59,13 @@ def main():
                     print(" ".join(m))
                     return
         print("")
+    elif cmd == "id":
+        for n in ns:
+            m = re.findall(r"\d+", n.get("bounds") or "")
+            if (n.get("resource-id") or "").endswith("/" + sys.argv[3]) and len(m) == 4:
+                print((int(m[0]) + int(m[2])) // 2, (int(m[1]) + int(m[3])) // 2)
+                return
+        print("")
     elif cmd == "find":
         want = sys.argv[3].lower()
         # 4. argument „last“ = poslední shoda (např. složka „Filmy“, ne záložka „Filmy“ nahoře)

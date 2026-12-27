@@ -305,7 +305,7 @@ private fun Head(title: String, ic: ImageVector, cat: String, more: (() -> Unit)
     Row(Modifier.fillMaxWidth().then(if (more != null) Modifier.clickable { more() } else Modifier).padding(horizontal = 14.dp).padding(top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(catBrush(cat)), contentAlignment = Alignment.Center) { Icon(ic, null, Modifier.size(15.dp), tint = Color.White) }
         Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp).weight(1f).semantics { heading() })
-        if (more != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Víc zpráv", tint = Dim)
+        if (more != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Zobrazit víc", tint = Dim)
     }
 }
 

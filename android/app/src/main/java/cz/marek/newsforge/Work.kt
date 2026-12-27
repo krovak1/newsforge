@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
@@ -20,20 +21,29 @@ import java.util.concurrent.TimeUnit
 /** Obnovování na pozadí: zprávy, počasí, radar pro widgety, sladění a oznámení. Android ho nepouští častěji než po 15 minutách. */
 class Work(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
+        // výpadek jedné části nesmí zastavit ostatní
+        suspend fun part(name: String, f: suspend () -> Unit) = try { f() } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; Log.w("NewsForge", "na pozadí $name", e) }
         News.load()
-        Sky.locate()
+        part("poloha") { Sky.locate() }
+        if (Widgets.has("f_") || Store.has("opt:stocks")) part("kurzy") { Market.update() }
+        part("počasí") { Sky.update() }
+        if (Widgets.has("r_")) part("radar") { Sky.radar(); Widgets.changed("r") }
         val m = Store.int("opt:minutes", 20)
-        if (m > 0 && System.currentTimeMillis() - News.last > (m - 5) * 60_000L) News.refresh()
-        Sky.update()
-        if (Widgets.has("f_") || Store.has("opt:stocks")) Market.update()
-        if (Widgets.has("r_")) { Sky.radar(); Widgets.changed("r") }
-        if (Sync.target() != null && Sync.due(10 * 60_000)) Sync.run()
-        Notes.check()
+        if (m > 0 && System.currentTimeMillis() - News.last > (m - 5) * 60_000L) part("zprávy") { News.refresh() }
+        if (Sync.target() != null && Sync.due(10 * 60_000)) part("cloud") { Sync.run() }
+        part("oznámení") { Notes.check() }
+        App.prefs.put("pozadi", "${System.currentTimeMillis()}")
         Widgets.flush()
         return Result.success()
     }
 
     companion object {
+        /** Kdy naposledy proběhla obnova na pozadí; 0 = ještě ne. */
+        val last: Long get() = App.prefs.str("pozadi", "0").toLong()
+        /** Smí aplikace pracovat na pozadí i při šetření baterie? */
+        fun free(): Boolean = App.ctx.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(App.ctx.packageName)
+        /** Jen pro zkoušku: obnova na pozadí hned. */
+        fun now() { WorkManager.getInstance(App.ctx).enqueue(androidx.work.OneTimeWorkRequestBuilder<Work>().build()) }
         fun plan() = runCatching {
             val w = WorkManager.getInstance(App.ctx)
             val m = Store.int("opt:minutes", 20)

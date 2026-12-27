@@ -5,6 +5,7 @@
 - Nová karta **Finance**: sledované kurzy, pražská burza, světové indexy, měny, komodity (ropa Brent a WTI, benzin, nafta, plyn, zlato), kryptoměny, americké a evropské akcie, podílové fondy
 - Šest finančních widgetů: přehled a graf 4×2, seznam 4×3, velký 4×4, řádek a malý; každý ukazuje sledované kurzy, nebo svůj vlastní výběr
 - Co sledovat si vyberete ze seznamu nebo vyhledáte podle názvu, značky či ISIN; výběr je společný pro počítač, mobil i widgety
+- Běh na pozadí: obnovují se i kurzy, výpadek jedné části nezastaví ostatní, po prvním spuštění se aplikace jednou zeptá na polohu, její povolení vždy a na běh na pozadí bez omezení (později v Nastavení), kde je i čas poslední obnovy
 - Podrobnosti kurzu s grafem od jednoho dne po celou historii, nejvyšší a nejnižší cena dne i roku
 - Kurzovní lístek ČNB a převodník měn
 - Řada Burza na Domů, jde vypnout i přesunout

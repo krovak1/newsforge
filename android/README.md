@@ -16,7 +16,7 @@
 
 ## Poloha
 
-Počasí, radar a zprávy z okolí se řídí vybraným místem, nebo polohou telefonu. Poloha se nikam neposílá: název obce se hledá v seznamu přibaleném k aplikaci a službám počasí jdou jen souřadnice obce. Aby se místo měnilo i ve widgetech, když je aplikace zavřená, je potřeba v dialogu místa povolit polohu Vždy.
+Počasí, radar a zprávy z okolí se řídí vybraným místem, nebo polohou telefonu. Poloha se nikam neposílá: název obce se hledá v seznamu přibaleném k aplikaci a službám počasí jdou jen souřadnice obce. Aby se místo měnilo i ve widgetech, když je aplikace zavřená, je potřeba povolit polohu Vždy. Aplikace se na to zeptá po prvním spuštění, stejně jako na běh na pozadí bez omezení baterií, bez kterého Android widgety neobnovuje.
 
 ## Widgety
 
