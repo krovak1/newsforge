@@ -62,7 +62,11 @@ def sky(w):
         days = [{"d": str(d0 + datetime.timedelta(i)), "hi": round(1 + k + 4 * math.sin(i / 2.2)), "lo": round(-6 + k + 3 * math.sin(i / 2.5)), "mm": p[i % 7][2] * 1.0, "icon": p[i % 7][1], "text": p[i % 7][0]} for i in range(n)]
         return {"src": src, "t": hours[0]["t"], "text": "sněžení", "icon": "snow", "wind": 4, "hum": 88, "feels": hours[0]["t"] - 4, "hours": hours, "days": days}
     a = {k: f(k, x, n) for k, x, n in (("yr", 0, 10), ("chmi", 1, 3), ("om", 0, 16), ("dwd", -1, 7), ("ecmwf", 1, 10))}
-    w.d = {"city": w.city, "w": a["yr"], "at": time.time(), "want": "yr", "err": "", "all": a,
+    more = {"hours": [{"h": h0 + i * core.HOUR, "p": max(0, min(100, round(55 + 50 * math.sin(i / 4)))), "w": round(4 + 2.5 * math.sin(i / 5)), "g": round(9 + 5 * math.sin(i / 5)), "dir": (290 + i * 6) % 360} for i in range(48)],
+            "days": [{"d": str(d0 + datetime.timedelta(i)), "p": (95, 20, 5, 35, 80, 70, 10)[i], "w": (7, 4, 3, 5, 6, 5, 2)[i], "g": (14, 8, 6, 9, 13, 10, 5)[i], "dir": (300, 320, 10, 200, 250, 270, 90)[i], "snow": (6.4, 0.0, 0.0, 0.0, 1.5, 0.0, 0.0)[i]} for i in range(7)],
+            "risk": [{"kind": "ice", "from": h0 + 3 * core.HOUR, "to": h0 + 9 * core.HOUR, "cm": 0.0}, {"kind": "snow", "from": h0, "to": h0 + 14 * core.HOUR, "cm": 6.4}, {"kind": "fog", "from": h0 + 16 * core.HOUR, "to": h0 + 20 * core.HOUR, "cm": 0.0}],
+            "air": {"aqi": 34, "pm10": 21, "pm25": 14, "no2": 11, "o3": 48, "uv": 1, "pollen": []}, "bio": {"level": 1, "why": ["rychle se mění tlak vzduchu", "silně fouká"]}}
+    w.d = {"city": w.city, "w": a["yr"], "at": time.time(), "want": "yr", "err": "", "all": a, "more": more,
            "alerts": [{"event": "Silné sněžení", "level": 3, "from": now, "to": now + 14 * core.HOUR, "text": "Ukázková výstraha: v polohách nad 400 metrů napadne 15 až 25 cm nového sněhu.",
                        "what": "Počítejte se zdržením na silnicích.", "area": "Jihomoravský kraj"}],
            "words": [{"title": "Předpověď na dnešek (ukázka)", "from": 0, "to": 0, "sent": 0, "who": "", "parts": [["Počasí", "Zataženo, na většině území sněžení, odpoledne od západu ustávání srážek."],

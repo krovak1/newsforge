@@ -44,14 +44,14 @@ class Mini(QWidget):
             self.move(*p)
 
     def items(self):
-        return [s for s in self.app.stories if s.lead.cat == self.cat] if self.cat else core.top(self.app.stories, 25)
+        return [s for s in self.app.stories if core.in_cat(s.lead, self.cat)] if self.cat else core.top(self.app.stories, 25)
 
     def fill(self):
         self.setStyleSheet(theme.stylesheet())
         wipe(self.l)
         l = self.items()
         self.at = self.at if self.at < len(l) else 0
-        self.title.setText(core.CAT_NAME.get(self.cat, "Hlavní zprávy"))
+        self.title.setText(core.CAT_NAME.get(self.cat) or core.SPORT_NAME.get(self.cat[6:], "Hlavní zprávy"))
         for s in l[self.at:self.at + self.COUNT]:
             c = StoryCard(self.app, s, "row")
             c.opened.connect(self.app.open_article)
@@ -72,7 +72,8 @@ class Mini(QWidget):
         def pick(k):
             self.cat, self.at = k, 0
             self.fill()
-        styled_menu(self, [(None, n, lambda k=k: pick(k)) for k, n in [("", "Hlavní zprávy"), *core.CATS]]).exec(self.menu_b.mapToGlobal(QPoint(0, self.menu_b.height())))
+        sports = [(None, n, lambda k=k: pick("sport:" + k)) for k, n in core.SPORTS]
+        styled_menu(self, [(None, n, lambda k=k: pick(k)) for k, n in [("", "Hlavní zprávy"), *core.CATS]] + [None] + sports).exec(self.menu_b.mapToGlobal(QPoint(0, self.menu_b.height())))
 
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton and self.windowHandle():

@@ -520,8 +520,43 @@ def merge(old, new, now, keep=()):
     return sorted(l, key=lambda a: (-a.ts, a.id))[:MAX]
 
 
+# ------------------------------------------------------------------ sport
+SPORTS = [("fotbal", "Fotbal"), ("hokej", "Hokej"), ("tenis", "Tenis"), ("basketbal", "Basketbal"), ("motorsport", "Motorsport"), ("cyklistika", "Cyklistika"),
+          ("zimni", "Zimní sporty"), ("atletika", "Atletika"), ("bojove", "Bojové sporty"), ("dalsi", "Další sporty")]
+SPORT_NAME = dict(SPORTS)
+# začátky slov; rozhoduje první slovo adresy, u adres bez sportu první slovo titulku
+_SPORT = [("dalsi", "hokejbal florbal volejbal hazen hadzan golf veslov kanoist plavan sachy sipky ragby baseball softbal gymnast krasojazd stolni stolny".split()),
+          ("fotbal", "fotbal futbal futsal".split()), ("hokej", "hokej".split()), ("tenis", "tenis wimbledon".split()), ("basketbal", "basket".split()),
+          ("motorsport", "motorsport motogp formul dakar rally".split()), ("cyklistika", "cyklist cyklokros".split()),
+          ("zimni", "biatlon lyzov lyzia lyziar snowboard skokani skokan bezky slalom zimni zimne krasobrus krasokorc rychlobrus".split()),
+          ("atletika", "atlet maraton".split()), ("bojove", "judo judist oktagon boxer boxersk zapasnic".split())]
+_SPORT_IS = {"f1": "motorsport", "wrc": "motorsport", "nhl": "hokej", "khl": "hokej", "nba": "basketbal", "nbl": "basketbal", "atp": "tenis", "wta": "tenis", "mma": "bojove", "ufc": "bojove", "box": "bojove",
+             "uefa": "fotbal", "fifa": "fotbal", "vodni": "dalsi", "vodny": "dalsi"}
+
+
+def _sport(words):
+    for w in words:
+        if w in _SPORT_IS:
+            return _SPORT_IS[w]
+        for k, l in _SPORT:
+            if any(w.startswith(x) for x in l):
+                return k
+    return ""
+
+
+def sport_of(a):
+    """O jakém sportu zpráva je. Weby mají sport na začátku adresy: /fotbal/…, /clanek/hokej-nhl/…, hokej.cz."""
+    return _sport(slug(re.sub(r"(?i)^https?://", "", a.link.split("?")[0])).split("-")) or _sport(slug(a.title).split("-")) or "dalsi"
+
+
+def in_cat(a, cat):
+    """Patří článek do kategorie? sport:hokej je jeden sport."""
+    c, _, s = cat.partition(":")
+    return a.cat == c and (not s or sport_of(a) == s)
+
+
 # ------------------------------------------------------------------ vzhled karet
-PLAIN = ("home", "news", "topics", "saved", "search")          # karty se samými zprávami
+PLAIN = ("home", "news", "sport", "topics", "saved", "search")          # karty se samými zprávami
 
 
 def view_of(get, page):
@@ -630,7 +665,7 @@ SEC_NAME = {k: n for k, n, _on in SECTIONS}
 
 
 # karta Počasí
-SKY = [("alerts", "Výstrahy ČHMÚ", True), ("now", "Teď a po hodinách", True), ("radar", "Radar", True), ("days", "Další dny", True), ("long", "Dlouhodobý výhled", True),
+SKY = [("alerts", "Výstrahy a upozornění", True), ("now", "Teď a po hodinách", True), ("radar", "Radar", True), ("days", "Další dny", True), ("wind", "Vítr a srážky", True), ("sun", "Slunce a měsíc", True), ("bio", "Biozátěž, ovzduší a pyl", True), ("long", "Dlouhodobý výhled", True),
        ("words", "Slovy meteorologa", True), ("compare", "Srovnání předpovědí", True)]
 
 

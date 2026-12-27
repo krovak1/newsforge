@@ -4,9 +4,11 @@
 
 České a slovenské zprávy na jednom místě, pro Linux a Windows 10/11. Vzhled vychází z [AudioForge](https://github.com/krovak1/audioforge).
 
-- **91 zdrojů** z Česka i Slovenska (zpravodajství, ekonomika, sport, technika, věda, kultura, auto, regiony). Každý jde zapnout a vypnout, vlastní přidáte adresou webu nebo RSS.
+- **93 zdrojů** z Česka i Slovenska (zpravodajství, ekonomika, sport, technika, věda, kultura, auto, regiony). Každý jde zapnout a vypnout, vlastní přidáte adresou webu nebo RSS.
 - **Domů:** hlavní zprávy dne, výběr Pro vás podle toho, co čtete, sledovaná témata, řady podle kategorií a pruh Dnes se svátkem, krátkým počasím a kurzy ČNB. Řady si zapnete a seřadíte sami.
 - **Jedna událost, jedna karta:** když o něčem píše víc médií, zprávy se spojí a uvidíte, kdo o tom píše.
+- **Vítr, slunce, měsíc a vzduch:** nárazy větru, pravděpodobnost srážek, východ a západ slunce, fáze měsíce, ovzduší, pyl, odhad biozátěže a upozornění na mlhu, ledovku a sníh.
+- **Sport:** vlastní karta s výběrem odvětví.
 - **Z okolí:** zprávy o vaší obci a okruhu, který si zvolíte.
 - **Počasí** má vlastní kartu: teď a po hodinách, dny a dlouhodobý výhled, přehrávaný radar ČHMÚ s výpočtem na hodinu dopředu, výstrahy ČHMÚ pro váš kraj, slovní předpověď meteorologa a srovnání pěti zdrojů (Yr, ČHMÚ ALADIN, Open-Meteo, DWD, ECMWF). Když vybraný zdroj neodpovídá, použije se další.
 - **Hvězdičky zdrojů** 1 až 5 podle veřejných hodnocení, zdroj jde ohodnotit i po svém a ty s nízkým hodnocením skrýt.

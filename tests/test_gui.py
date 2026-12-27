@@ -76,6 +76,19 @@ def test_kategorie_a_filtry():
     assert cards("news") and {c.a.src for c in cards("news")} == {"d5"}
 
 
+def test_sport():
+    w.go("sport")
+    p = w.pages["sport"]
+    n = len(cards("sport"))
+    assert n and all(c.a.cat == "sport" for c in cards("sport"))
+    k = next(k for k, b in p.chip.items() if ":" in k and not b.isHidden())
+    p.chip[k].click()
+    assert 0 < len(cards("sport")) < n and all(core.in_cat(c.a, k) for c in cards("sport"))
+    w.show_news("sport")
+    assert w.current() == "sport" and p.cat == "sport"
+    w.go("news")
+
+
 def test_hledani_a_temata():
     w.search.setText("tramvaj")
     w.do_search()

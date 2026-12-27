@@ -96,6 +96,13 @@ INDEX = """<a href="../">../</a>
 REP = {"rating": {"denik.cz": "A", "x.cz": "B-"}, "bad": ["spatny.cz"], "kon": {"klam.sk": 7.5}}
 
 
+SPORT = [("Zápas skončil", "https://sport.x.cz/clanek/fotbal/zapas-skoncil-1"), ("Hvězda slaví", "https://www.x.cz/clanek/hokej-u20-ms-hvezda-slavi-5"), ("O slzách a hokeji", "https://i.x.cz/clanek/tenis/483/o-slzach-a-hokeji.html"),
+         ("Noc v zámoří", "https://i.x.cz/clanek/ostatni-basketbal-nba/1/noc.html"), ("Turnaj", "https://i.x.cz/clanek/ostatni-mma-oktagon/2/turnaj.html"), ("Nový jezdec", "https://x.sk/sportweb/formula-1/clanok/1-novy"),
+         ("Pád v cíli", "https://x.sk/sportweb/zimne-sporty/clanok/2-pad"), ("Rozhovor", "https://www.hokej.cz/rozhovor/51"), ("Finále", "https://x.cz/clanek/stolni-tenis/finale-3"), ("Titul", "https://x.cz/clanek/florbal/titul-4"),
+         ("Výhra", "https://x.cz/clanek/vodni-slalom/vyhra-4"), ("Fotbalisté slaví postup", "https://x.cz/sport/1"), ("Biatlonistky dojely druhé", "https://x.cz/sport/2"), ("Rekord v maratonu", "https://x.cz/sport/3"),
+         ("Etapa", "https://x.cz/clanek/cyklistika/etapa-9?hokej=1"), ("Sportovec roku", "https://x.cz/sport/4"), ("NHL se vrací", "https://x.cz/a")]
+
+
 def arts():
     return [core.Article(f"{i:02}", t, f"https://x.cz/{i}", d, "i" if i % 2 else "", NOW - m * 60_000, s, "sport" if "Hokej" in t else "cesko") for i, (s, m, t, d) in enumerate(TITLES)]
 
@@ -116,6 +123,23 @@ def near():
             "arts": [a.json() for a in l], "out": [[s.lead.id, n] for s, n in core.near(sts, p, "RPJM", {"r": "RPJM"})]}
 
 
+def more_data():
+    """Odpověď Open-Meteo: včera teplo a déšť, dnes večer mráz, mlha, pak sníh a prudký pokles tlaku."""
+    import datetime
+    d0 = datetime.datetime(2026, 12, 26)
+    h = [f"{d0 + datetime.timedelta(hours=i):%Y-%m-%dT%H:%M}" for i in range(96)]
+    t = [round(6 - max(0, i - 30) * .55, 1) if i < 55 else -7.5 for i in range(96)]
+    fc = {"hourly": {"time": h, "temperature_2m": t, "precipitation": [.6 if 34 <= i < 40 or 50 <= i < 56 else 0 for i in range(96)], "precipitation_probability": [i * 7 % 101 if i % 9 else None for i in range(96)],
+                     "snowfall": [.42 if 50 <= i < 56 else 0 for i in range(96)], "weather_code": [61 if 34 <= i < 40 else 45 if 44 <= i < 48 else 73 if 50 <= i < 56 else 3 for i in range(96)],
+                     "wind_speed_10m": [round(2 + i % 5 * .7, 1) for i in range(96)], "wind_gusts_10m": [round(6 + i % 11 * .9, 1) for i in range(96)], "wind_direction_10m": [i * 17 % 360 for i in range(96)],
+                     "visibility": [800 if i == 60 else 20000 for i in range(96)], "pressure_msl": [1022 - max(0, i - 36) * .75 for i in range(96)]},
+          "daily": {"time": ["2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29"], "precipitation_probability_max": [80, 95, None, 10], "wind_speed_10m_max": [5.5, 7.4, 3, 2], "wind_gusts_10m_max": [9, 15.5, 8, 6],
+                    "wind_direction_10m_dominant": [200, 338, 10, 90], "snowfall_sum": [0, 0, 2.52, None]}}
+    air = {"current": {"european_aqi": 47, "pm10": 31.5, "pm2_5": 22.4, "nitrogen_dioxide": 12.5, "ozone": None},
+           "hourly": {"time": h[24:72], "uv_index": [.45 if i % 24 == 12 else 0 for i in range(48)], "birch_pollen": [i * 1.5 for i in range(48)], "grass_pollen": [0.0] * 48, "alder_pollen": [None] * 48}}
+    return fc, air
+
+
 def build():
     order = {"a": 0, "b": 1, "c": 2}
     sts = core.stories(arts(), order, NOW)
@@ -134,7 +158,8 @@ def build():
         "foryou": [s.lead.id for s in core.for_you(sts, [["Hokejisté slaví", "sport", "b"]] * 6 + [["Vlaky jezdí", "cesko", "a"]] * 2, NOW, 5)],
         "layout": [[k, on] for k, on in core.layout([["cat:sport", True], ["top", False], ["nic", True]])],
         "sky": [[k, on] for k, on in core.layout([["compare", True], ["cat:sport", True], ["radar", False]], core.SKY)],
-        "views": [[p, v, core.view_of({"opt:view": "line", "opt:view.src": "card", "opt:view.news": v}.get, p)] for p, v in (("news", "big"), ("news", "nic"), ("home", ""), ("weather", ""), ("src", ""), ("story", ""))],
+        "views": [[p, v, core.view_of({"opt:view": "line", "opt:view.src": "card", "opt:view.news": v}.get, p)] for p, v in (("news", "big"), ("news", "nic"), ("home", ""), ("sport", ""), ("weather", ""), ("src", ""), ("story", ""))],
+        "sport": [[t, u, core.sport_of(core.Article("", t, u, "", "", 0, "", "sport"))] for t, u in SPORT],
         "near": near(),
         "merge": {"a": s1, "b": {"items": s2}, "now": NOW, "out": state.prune(state.merge([s1, state.parse({"items": s2})]), NOW)},
         "weather": {"yr": yr(), "yr_out": weather.parse_yr(yr(), NOW), "om": om(), "om_out": weather.parse_om("om", om(), NOW),
@@ -144,6 +169,10 @@ def build():
                     "regions": [[a, la, lo, weather.region(a, la, lo)] for a, la, lo in (("Jihomoravský kraj", 0, 0), ("South Moravian", 0, 0), ("Středočeský kraj", 0, 0), ("Praha", 0, 0), ("", 49.4, 16.4),
                                 ("Kraj Vysočina", 0, 0), ("Moravskoslezský kraj", 0, 0), ("Ústecký kraj", 0, 0))],
                     "pixel": [[la, lo, *(round(v, 3) for v in weather.pixel(la, lo))] for la, lo in ((50.088, 14.42), (49.405, 16.414))], "slot": [weather.slot(NOW + 7 * 60_000, b) for b in (0, 5, 30)]},
+        "more": (lambda f, a: {"fc": f, "air": a, "out": weather.parse_more(f, a, NOW), "only_air": weather.parse_more(None, a, NOW), "only_fc": weather.parse_more(f, None, NOW),
+                               "texts": [weather.risk_text(r, NOW) for r in weather.parse_more(f, a, NOW)["risk"]], "winds": [[d, weather.wind_name(d)] for d in (0, 22, 23, 180, 337, 338, 359)],
+                               "sun": [[d, la, lo, *weather.sun(d, la, lo)] for d, la, lo in (("2026-12-27", 49.405, 16.414), ("2026-06-21", 50.088, 14.42), ("2026-03-20", 48.15, 17.11))],
+                               "moon": [[t, weather.moon(t)] for t in (NOW, NOW + 8 * 24 * H, NOW + 17 * 24 * H, NOW - 200 * 24 * H)]})(*more_data()),
         "rep": {"d": REP, "out": [[h, *reputation.rate(h, REP)] for h in ("denik.cz", "brnensky.denik.cz", "x.cz", "spatny.cz", "www2.spatny.cz", "klam.sk", "nic.cz", "xdenik.cz")]},
         "ago": [[m, core.ago(NOW - m * 60_000, NOW)] for m in (0, 5, 60, 1439, 1440, 4000)],
     }

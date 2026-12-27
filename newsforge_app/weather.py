@@ -253,6 +253,153 @@ def parse_words(d):
             "who": core.clean(p.get("senderName") or ""), "parts": parts}
 
 
+# ------------------------------------------------------------------ vítr, srážky, ovzduší, biozátěž a rizika
+AQI = [(20, "dobré"), (40, "přijatelné"), (60, "zhoršené"), (80, "špatné"), (100, "velmi špatné"), (9999, "extrémně špatné")]
+POLLEN = [("alder", "olše"), ("birch", "bříza"), ("grass", "trávy"), ("mugwort", "pelyněk"), ("ragweed", "ambrozie")]
+BIO = ["mírná", "střední", "vysoká"]
+WINDS = ["severní", "severovýchodní", "východní", "jihovýchodní", "jižní", "jihozápadní", "západní", "severozápadní"]
+RISK = {"fog": "Mlha", "ice": "Ledovka a náledí", "snow": "Sněžení"}
+
+
+def more_urls(city):
+    q = f"latitude={city['lat']:.3f}&longitude={city['lon']:.3f}&timezone=Europe%2FPrague"
+    return ("https://api.open-meteo.com/v1/forecast?" + q + "&hourly=temperature_2m,precipitation,precipitation_probability,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility,pressure_msl"
+            "&daily=precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,snowfall_sum&wind_speed_unit=ms&past_days=1&forecast_days=7",
+            "https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone&hourly=uv_index," + ",".join(k + "_pollen" for k, _n in POLLEN) + "&forecast_days=2")
+
+
+def aqi_name(x):
+    return next(n for m, n in AQI if x <= m)
+
+
+def wind_name(d):
+    return WINDS[int((d + 22.5) // 45) % 8]
+
+
+def parse_more(fc, air, now):
+    """Vítr, pravděpodobnost srážek, rizika na 24 hodin, ovzduší a vlastní odhad biozátěže. fc nebo air může chybět."""
+    out = {"hours": [], "days": [], "risk": [], "air": None, "bio": None}
+    if air:
+        c, hh = air.get("current") or {}, air.get("hourly") or {}
+        nxt = [i for i, s in enumerate(hh.get("time") or []) if now < core.when(s) + core.HOUR <= now + 25 * core.HOUR]
+
+        def top(k):
+            l = hh.get(k) or []
+            return max([l[i] for i in nxt if i < len(l) and l[i] is not None], default=0)
+        out["air"] = {"aqi": _r(c.get("european_aqi")), "pm10": _r(c.get("pm10")), "pm25": _r(c.get("pm2_5")), "no2": _r(c.get("nitrogen_dioxide")), "o3": _r(c.get("ozone")), "uv": _r(top("uv_index")),
+                      "pollen": [[k, _r(top(k + "_pollen"))] for k, _n in POLLEN if _r(top(k + "_pollen"))]}
+    if not fc:
+        return out
+    hh, dd = fc["hourly"], fc["daily"]
+    ts = [core.when(s) for s in hh["time"]]
+
+    def at(k, i, d=None):
+        l = hh.get(k) or []
+        return l[i] if 0 <= i < len(l) and l[i] is not None else d
+    i0 = next((i for i, t in enumerate(ts) if t + core.HOUR > now), len(ts))
+    for i in range(i0, min(len(ts), i0 + 48)):
+        out["hours"].append({"h": ts[i], "p": _r(at("precipitation_probability", i)), "w": _r(at("wind_speed_10m", i)), "g": _r(at("wind_gusts_10m", i)), "dir": _r(at("wind_direction_10m", i))})
+    today = local(now)[0]
+    for i, d in enumerate(dd["time"]):
+        if d >= today:
+            v = [_r((dd.get(k) or [None] * 9)[i]) for k in ("precipitation_probability_max", "wind_speed_10m_max", "wind_gusts_10m_max", "wind_direction_10m_dominant")]
+            out["days"].append({"d": d, "p": v[0], "w": v[1], "g": v[2], "dir": v[3], "snow": _r(((dd.get("snowfall_sum") or [None] * 9)[i] or 0) * 10) / 10})
+    # rizika na příštích 24 hodin
+    span = range(i0, min(len(ts), i0 + 24))
+    hit = {"fog": [], "ice": [], "snow": []}
+    for i in span:
+        c, t = int(at("weather_code", i, 0)), at("temperature_2m", i, 9.0)
+        if c in (45, 48) or at("visibility", i, 99999) < 1000:
+            hit["fog"].append(i)
+        wet = any(at("precipitation", j, 0) - at("snowfall", j, 0) / .7 > .15 and at("temperature_2m", j, 9.0) > 0 for j in range(max(0, i - 6), i))
+        if c in (56, 57, 66, 67) or t <= 0 and (51 <= c <= 65 or 80 <= c <= 82 or wet):
+            hit["ice"].append(i)
+        if at("snowfall", i, 0) > 0:
+            hit["snow"].append(i)
+    cm = _r(sum(at("snowfall", i, 0) for i in span) * 10) / 10
+    for k in ("ice", "snow", "fog"):
+        l = hit[k][:1]
+        for i in hit[k][1:]:            # první souvislý úsek, mezera do tří hodin se nepočítá
+            if i - l[-1] <= 3 or k == "snow":
+                l.append(i)
+        if l and (k != "snow" or cm >= .5):
+            out["risk"].append({"kind": k, "from": ts[l[0]], "to": ts[l[-1]] + core.HOUR, "cm": cm if k == "snow" else 0.0})
+    # odhad biozátěže: body za rychlou změnu tlaku a teploty, extrémy, vítr, bouřky a špatné ovzduší
+    pts, why = 0, []
+
+    def add(n, s):
+        nonlocal pts
+        if n:
+            pts += n
+            why.append(s)
+    pr = [at("pressure_msl", i) for i in range(max(0, i0 - 12), min(len(ts), i0 + 24))]
+    jump = max([abs(pr[i + 12] - pr[i]) for i in range(len(pr) - 12) if pr[i] is not None and pr[i + 12] is not None], default=0)
+    add(3 if jump >= 12 else 2 if jump >= 8 else 1 if jump >= 5 else 0, "rychle se mění tlak vzduchu")
+    tt = [at("temperature_2m", i) for i in range(i0, min(len(ts), i0 + 24))]
+    dt = max([abs(at("temperature_2m", i) - at("temperature_2m", i - 24)) for i in range(max(24, i0), min(len(ts), i0 + 24)) if at("temperature_2m", i) is not None and at("temperature_2m", i - 24) is not None], default=0)
+    add(2 if dt >= 9 else 1 if dt >= 6 else 0, "výrazně se mění teplota")
+    tt = [t for t in tt if t is not None]
+    if tt:
+        add(3 if max(tt) >= 34 else 2 if max(tt) >= 30 else 1 if max(tt) >= 27 else 0, "je horko")
+        add(2 if min(tt) <= -15 else 1 if min(tt) <= -8 else 0, "mrzne")
+    add(1 if max([at("wind_gusts_10m", i, 0) for i in span], default=0) >= 14 else 0, "silně fouká")
+    add(1 if any(at("weather_code", i, 0) >= 95 for i in span) else 0, "hrozí bouřky")
+    q = (out["air"] or {}).get("aqi") or 0
+    add(2 if q > 60 else 1 if q > 40 else 0, "je horší vzduch")
+    out["bio"] = {"level": 2 if pts >= 6 else 1 if pts >= 3 else 0, "why": why}
+    return out
+
+
+def risk_text(r, now):
+    s = when_text(r["from"], r["to"], now)
+    if r["kind"] == "snow":
+        return f"Má napadnout asi {str(r['cm']).replace('.', ',').removesuffix(',0')} cm sněhu, {s}."
+    return ("Dohlednost může klesnout pod kilometr" if r["kind"] == "fog" else "Silnice a chodníky mohou klouzat") + f", {s}."
+
+
+def when_text(a, b, now):
+    (d0, _h), (d1, h1), (d2, h2) = local(now), local(max(a, now)), local(b - 1)
+    h2 += 1
+    return f"{'dnes' if d1 == d0 else 'zítra'} od {h1} do {h2} h" if d1 == d2 else f"od dneška {h1} h do zítřka {h2} h"
+
+
+def sun(day, lat, lon):
+    """Východ a západ slunce (ms) pro datum RRRR-MM-DD, s přesností na minutu až dvě."""
+    r = math.radians
+    n = (calendar.timegm(time.strptime(day, "%Y-%m-%d")) - 946684800) // 86400 - lon / 360
+    m = (357.5291 + .98560028 * n) % 360
+    la = (m + 1.9148 * math.sin(r(m)) + .02 * math.sin(r(2 * m)) + .0003 * math.sin(r(3 * m)) + 282.9372) % 360
+    noon = n + .0053 * math.sin(r(m)) - .0069 * math.sin(r(2 * la))
+    sd = math.sin(r(la)) * math.sin(r(23.4397))
+    w = (math.sin(r(-.833)) - math.sin(r(lat)) * sd) / (math.cos(r(lat)) * math.cos(math.asin(sd)))
+    w = math.degrees(math.acos(max(-1, min(1, w)))) / 360
+    return [int((946728000 + (noon + x) * 86400) * 1000) for x in (-w, w)]
+
+
+def _moon(ts):
+    r, t = math.radians, (ts / 1000 - 946728000) / 86400 / 36525
+    d, m, q = 297.8501921 + 445267.1114034 * t, 357.5291092 + 35999.0502909 * t, 134.9633964 + 477198.8675055 * t
+    return (d + 6.289 * math.sin(r(q)) - 2.1 * math.sin(r(m)) + 1.274 * math.sin(r(2 * d - q)) + .658 * math.sin(r(2 * d)) + .214 * math.sin(r(2 * q)) + .11 * math.sin(r(d))) % 360
+
+
+def moon(ts):
+    """Měsíc: úhel fáze (0 nov, 180 úplněk), osvětlená část v procentech, název, datum příštího úplňku a novu."""
+    a = _moon(ts)
+    lit = _r((1 - math.cos(math.radians(a))) * 50)
+    name = ("nov" if lit <= 1 else "úplněk" if lit >= 99 else "první čtvrť" if abs(a - 90) < 6 else "poslední čtvrť" if abs(a - 270) < 6 else
+            "dorůstající srpek" if a < 90 else "dorůstající měsíc" if a < 180 else "couvající měsíc" if a < 270 else "ubývající srpek")
+    nxt = {}
+    p = a
+    for i in range(1, 31 * 24 + 1):
+        q = _moon(ts + i * core.HOUR)
+        if p < 180 <= q:
+            nxt.setdefault("full", local(ts + i * core.HOUR)[0])
+        if q < p:
+            nxt.setdefault("new", local(ts + i * core.HOUR)[0])
+        p = q
+    return {"a": _r(a), "lit": lit, "name": name, "full": nxt.get("full", ""), "new": nxt.get("new", "")}
+
+
 # ------------------------------------------------------------------ radar
 WEST, SOUTH, EAST, NORTH = 11.267, 48.047, 19.624, 51.458        # výřez s daty, Mercator
 RW, RH = 598, 378
@@ -374,6 +521,14 @@ class Weather:
         """Předpověď pro zvolené město, nebo None."""
         return self.d.get("w") if self.city and self.d.get("city") == self.city else None
 
+    def more_now(self):
+        return (self.d.get("more") or {}) if self.now() else {}
+
+    def risks(self):
+        """Mlha, ledovka a sníh z předpovědi, které si uživatel nevypnul."""
+        n = time.time() * 1000
+        return [r for r in self.more_now().get("risk") or [] if r["to"] > n and self.state.get("opt:" + r["kind"], True)]
+
     def alerts(self):
         n = time.time() * 1000
         return [a for a in self.d.get("alerts") or [] if not a["to"] or a["to"] > n] if self.now() else []
@@ -389,11 +544,23 @@ class Weather:
         ch = False
         if self.d.get("city") != c:
             self.d = {"city": c}
-        if force or self.d.get("want") != self.source or now - self.d.get("at", 0) > 3500:
+        every = max(30, self.state.get("opt:wmin", 60)) * 60 - 100
+        if force or self.d.get("want") != self.source or now - self.d.get("at", 0) > every:
             try:
                 self.d.update(w=best(self.source, c), at=now, want=self.source, err="")
             except Exception as e:  # noqa: BLE001
                 self.d["err"] = net.reason(e)
+            ch = True
+        if force or now - self.d.get("m_at", 0) > every:
+            got = []
+            for u in more_urls(c):
+                try:
+                    got.append(net.fetch_json(u))
+                except Exception:  # noqa: BLE001 – jedna z částí může chybět
+                    got.append(None)
+            if any(got):
+                self.d["more"] = parse_more(*got, int(now * 1000))
+            self.d["m_at"] = now if all(got) else now - every + 600
             ch = True
         if c.get("kraj") and now - self.d.get("a_at", 0) > 1700:
             ch = self._alerts(c, now) or ch

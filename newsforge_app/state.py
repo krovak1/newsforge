@@ -4,7 +4,7 @@ Stav je slovník {klíč: [čas změny v ms, hodnota]}, null znamená odebráno.
 stav-<zařízení>.json a čte všechny, takže se při současném zápisu nic nepřepíše. U každého klíče vyhrává novější změna.
 Stejný formát má NewsForge pro Android (State.kt).
 
-Klíče:  opt:<jméno>      společné nastavení (home, view, city, lang, group, minutes)
+Klíče:  opt:<jméno>      společné nastavení (home, view, city, lang, group, minutes, wmin)
         pc:<jméno>       nastavení jen pro počítače (theme, …), v mobilu mob:<jméno>
         src:<id>         zdroj zapnutý/vypnutý          own:<adresa>  vlastní zdroj {name, cat, lang}
         save:<id>        uložená zpráva                 read:<id>     přečtená zpráva [titulek, kategorie, zdroj]
@@ -22,7 +22,7 @@ from . import config
 DAY = 86_400_000
 READ_DAYS, GONE_DAYS = 14, 120
 NAME = re.compile(r"stav-([A-Za-z0-9]{4,16})\.json")
-TYPES = {"opt:home": list, "opt:sky": list, "opt:view": str, "opt:city": dict, "opt:lang": str, "opt:group": bool, "opt:minutes": int, "opt:weather": bool, "opt:wsrc": str, "opt:map": str, "opt:near": int, "opt:stars": int,
+TYPES = {"opt:home": list, "opt:sky": list, "opt:view": str, "opt:city": dict, "opt:lang": str, "opt:group": bool, "opt:minutes": int, "opt:wmin": int, "opt:fog": bool, "opt:ice": bool, "opt:snow": bool, "mob:bg": int, "opt:weather": bool, "opt:wsrc": str, "opt:map": str, "opt:near": int, "opt:stars": int,
          "pc:theme": str, "pc:notify": bool, "pc:warn": bool, "pc:images": bool, "pc:scale": int}
 
 

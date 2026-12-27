@@ -352,9 +352,12 @@ class ListPage(Page):
 
 
 class NewsPage(ListPage):
+    TITLE, ALL = "Zprávy", ""
+    CHIPS = [("", "Všechno"), ("near", "Okolí"), *core.CATS]
+
     def __init__(self, app):
-        super().__init__(app, "Zprávy")
-        self.cat, self.src = "", ""
+        super().__init__(app, self.TITLE)
+        self.cat, self.src = self.ALL, ""
         w = QWidget()
         self.chips = Wrap()
         w.setLayout(self.chips)
@@ -362,7 +365,7 @@ class NewsPage(ListPage):
         p.setHeightForWidth(True)
         w.setSizePolicy(p)
         self.chip = {}
-        for k, n in [("", "Všechno"), ("near", "Okolí"), *core.CATS]:
+        for k, n in self.CHIPS:
             b = QPushButton(n)
             b.setObjectName("Chip")
             b.setCheckable(True)
@@ -392,6 +395,9 @@ class NewsPage(ListPage):
         self.cat = k
         self.again()
 
+    def feeds(self):
+        return self.app.feeds.active()
+
     def open(self, cat="", sort=None, src=""):
         self.cat, self.src = cat, src
         if sort:
@@ -406,7 +412,7 @@ class NewsPage(ListPage):
         self.sources.blockSignals(True)
         self.sources.clear()
         self.sources.addItem("Všechny zdroje", "")
-        for s in app.feeds.active():
+        for s in self.feeds():
             self.sources.addItem(s["name"], s["id"])
         i = self.sources.findData(self.src)
         self.src = self.src if i >= 0 else ""
@@ -422,7 +428,7 @@ class NewsPage(ListPage):
             if not self.src:
                 l = [s for s, _p in app.near]
         elif self.cat:
-            l = [s for s in l if s.lead.cat == self.cat]
+            l = [s for s in l if core.in_cat(s.lead, self.cat)]
         if self.unread.isChecked():
             l = [s for s in l if not app.is_read(s.lead)]
         if self.sort.currentData() == "new" or self.src:
@@ -437,6 +443,22 @@ class NewsPage(ListPage):
         else:
             self.empty("Načítám zprávy…" if app.busy else "Nic tu není. Zkuste jinou kategorii nebo zapněte víc zdrojů.")
         self.b.addStretch()
+
+
+class SportPage(NewsPage):
+    """Sport na jednom místě, rozdělený podle odvětví."""
+    key, TITLE, ALL = "sport", "Sport", "sport"
+    CHIPS = [("sport", "Všechen sport"), *(("sport:" + k, n) for k, n in core.SPORTS)]
+
+    def feeds(self):
+        have = {a.src for a in self.app.feeds.visible() if a.cat == "sport"}
+        return [s for s in self.app.feeds.active() if s["id"] in have]
+
+    def fill(self):
+        super().fill()
+        have = {core.sport_of(s.lead) for s in self.app.stories if s.lead.cat == "sport"}
+        for k, b in self.chip.items():          # odvětví, o kterém teď nikdo nepíše, jen zabírá místo
+            b.setVisible(k in ("sport", self.cat) or k[6:] in have)
 
 
 class SearchPage(ListPage):

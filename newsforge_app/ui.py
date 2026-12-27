@@ -12,16 +12,16 @@ from PyQt6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLineEd
 
 from . import config, core, demo, feeds, net, reputation, state, sync, theme, today, weather, workers
 from .mini import Mini
-from .pages import VIEWS, CloudPage, HomePage, NewsPage, SavedPage, SearchPage, SourcesPage, StoryPage, TopicsPage
+from .pages import VIEWS, CloudPage, HomePage, NewsPage, SavedPage, SearchPage, SourcesPage, SportPage, StoryPage, TopicsPage
 from .settings_page import CityDialog, SettingsPage
 from .weather_page import WeatherPage
 from .widgets import IMAGES, Toast, button, label, styled_menu, tool
 
-NAV = (("home", "Domů", "home", HomePage), ("news", "Zprávy", "news", NewsPage), ("weather", "Počasí", "partly", WeatherPage), ("topics", "Sledované", "star", TopicsPage), ("saved", "Uložené", "bookmark", SavedPage),
+NAV = (("home", "Domů", "home", HomePage), ("news", "Zprávy", "news", NewsPage), ("sport", "Sport", "sport", SportPage), ("weather", "Počasí", "partly", WeatherPage), ("topics", "Sledované", "star", TopicsPage), ("saved", "Uložené", "bookmark", SavedPage),
        ("src", "Zdroje", "list", SourcesPage), ("cloud", "Cloud", "cloud", CloudPage), ("set", "Nastavení", "settings", SettingsPage))
 
 
-VIEWED = ("home", "news", "weather", "topics", "saved", "src", "search", "story")        # karty, kterým jde měnit vzhled
+VIEWED = ("home", "news", "sport", "weather", "topics", "saved", "src", "search", "story")        # karty, kterým jde měnit vzhled
 
 
 class MainWindow(QMainWindow):
@@ -235,8 +235,9 @@ class MainWindow(QMainWindow):
 
     # --- co ukázat
     def show_news(self, cat="", sort=None, src=""):
-        self.pages["news"].open(cat, sort, src)
-        self.go("news")
+        k = "sport" if cat.startswith("sport") else "news"
+        self.pages[k].open(cat, sort, src)
+        self.go(k)
 
     def show_sources(self, group):
         self.pages["src"].jump = group
@@ -371,7 +372,7 @@ class MainWindow(QMainWindow):
                 return
             self.stories, self.near = l
             for k, p in self.pages.items():
-                if k in ("home", "news", "topics", "search", "src"):
+                if k in ("home", "news", "sport", "topics", "search", "src"):
                     p.dirty() if k != "src" else setattr(p, "stale", True)
             if self.mini:
                 self.mini.fill()
@@ -444,11 +445,18 @@ class MainWindow(QMainWindow):
         workers.run(self.weather.update, done, pool="weather")
 
     def warn(self):
-        """Oznámí novou výstrahu ČHMÚ. Každou jednou."""
-        if not self.state.get("pc:warn", True) or self.demo or not (self.tray and self.tray.isVisible()):
+        """Oznámí novou výstrahu ČHMÚ a mlhu, ledovku nebo sníh z předpovědi. Každou jednou."""
+        if self.demo or not (self.tray and self.tray.isVisible()):
             return
         done = config.get("notified")
-        for a in self.weather.alerts():
+        for r in self.weather.risks():
+            k = f"risk {r['kind']} {weather.local(r['from'])[0]}"
+            if k not in done:
+                done = (done + [k])[-400:]
+                config.put("notified", done)
+                self.note = None
+                self.tray.showMessage(weather.RISK[r["kind"]], weather.risk_text(r, self.now()), theme.app_icon(), 12_000)
+        for a in self.weather.alerts() if self.state.get("pc:warn", True) else ():
             k = f"cap {a['event']} {a['to']}"
             if a["level"] >= 3 and k not in done:
                 config.put("notified", (done + [k])[-400:])
@@ -513,7 +521,7 @@ class MainWindow(QMainWindow):
                 QTimer.singleShot(1500, self._load_new)
             self.regroup()
         if kinds & {"topic"} or ks & {"opt:home", "opt:weather", "opt:city", "opt:wsrc", "pc:images"}:
-            for k in ("home", "news", "topics", "saved", "search"):
+            for k in ("home", "news", "sport", "topics", "saved", "search"):
                 self.pages[k].dirty()
 
     def _load_new(self):
@@ -648,7 +656,7 @@ def selftest(win):
             win.go(k)
             app.processEvents()
     for k, _n, _i in VIEWS:
-        for p in VIEWED[:6]:
+        for p in VIEWED[:7]:
             win.state.put("opt:view." + p, k)
             win.go(p)
             win.changed_state({"opt:view." + p})

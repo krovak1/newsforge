@@ -1,5 +1,13 @@
 # Změny
 
+## 1.2.0 – 27. 12. 2026
+
+- Nová karta Sport s výběrem odvětví (fotbal, hokej, tenis, motorsport, zimní sporty a další), nové zdroje Hokej.cz a Sportnet
+- Počasí: vítr s nárazy a směrem, pravděpodobnost srážek po hodinách i dnech, východ a západ slunce, fáze měsíce, úplněk a nov
+- Počasí: kvalita ovzduší, UV index, pyl a odhad biozátěže
+- Upozornění na mlhu, ledovku a sněžení v příštích 24 hodinách, každé jde vypnout
+- Nastavení má sekci Aktualizace: jak často načítat zprávy a předpověď
+
 ## 1.1.0 – 27. 12. 2026
 
 - Oprava: vzhled (velké karty, karty, řádky, kompaktní) funguje na všech kartách včetně Počasí, Zdrojů a Kdo o tom píše; každá karta si pamatuje svůj a jde ho použít všude

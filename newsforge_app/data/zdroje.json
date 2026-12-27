@@ -27,6 +27,8 @@
 {"id": "ctsport", "name": "ČT sport", "lang": "cs", "site": "https://sport.ceskatelevize.cz", "group": "sport", "on": true, "feeds": [{"url": "https://sport.ceskatelevize.cz/rss", "cat": "sport"}]},
 {"id": "sportcz", "name": "Sport.cz", "lang": "cs", "site": "https://www.sport.cz", "group": "sport", "on": true, "feeds": [{"url": "https://www.sport.cz/rss", "cat": "sport"}]},
 {"id": "isport", "name": "iSport.cz", "lang": "cs", "rated": false, "site": "https://isport.blesk.cz", "group": "sport", "on": true, "feeds": [{"url": "https://isport.blesk.cz/rss", "cat": "sport"}]},
+{"id": "hokejcz", "name": "Hokej.cz", "lang": "cs", "site": "https://www.hokej.cz", "group": "sport", "on": true, "feeds": [{"url": "https://hokej.cz/rss/vse", "cat": "sport"}]},
+{"id": "sportnet", "name": "Sportnet", "lang": "sk", "rated": false, "site": "https://sportnet.sme.sk", "group": "sport", "on": true, "feeds": [{"url": "https://sportnet.sme.sk/rss/", "cat": "sport"}]},
 {"id": "technet", "name": "Technet.cz", "lang": "cs", "site": "https://www.idnes.cz/technet", "group": "technika", "on": true, "feeds": [{"url": "https://servis.idnes.cz/rss.aspx?c=technet", "cat": "tech"}]},
 {"id": "zive", "name": "Živě.cz", "lang": "cs", "site": "https://www.zive.cz", "group": "technika", "on": true, "feeds": [{"url": "https://www.zive.cz/rss/sc-47/", "cat": "tech"}]},
 {"id": "mobilmania", "name": "MobilMania.cz", "lang": "cs", "site": "https://mobilmania.zive.cz", "group": "technika", "on": true, "feeds": [{"url": "https://mobilmania.zive.cz/rss/sc-47/default.aspx", "cat": "tech"}]},

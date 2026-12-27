@@ -1,6 +1,7 @@
 """Stránka Počasí: výstrahy, teď a po hodinách, dny, radar ČHMÚ, slovní předpověď a srovnání zdrojů."""
 import datetime
 import json
+import math
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -89,6 +90,106 @@ class Hours(QWidget):
             p.setPen(qc("text" if h == 0 else "muted"))
             p.drawText(QRectF(q.x() - 24, 150, 48, 16), Qt.AlignmentFlag.AlignCenter, today.DAYS[datetime.date.fromisoformat(day).weekday()][:2] if h == 0 else "teď" if i == 0 else f"{h}:00")
         p.end()
+
+
+class Wind(QWidget):
+    """Pravděpodobnost srážek jako sloupce a pod nimi šipky a rychlost větru."""
+    def __init__(self, hours):
+        super().__init__()
+        self.h = hours
+        self.setFixedHeight(128)
+        self.setAccessibleName("Pravděpodobnost srážek a vítr po hodinách")
+
+    def paintEvent(self, _e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        n = min(len(self.h), max(6, self.width() // 40))
+        w = self.width() / n
+        f = self.font()
+        f.setPixelSize(11)
+        p.setFont(f)
+        for i, x in enumerate(self.h[:n]):
+            a, c = i * w, i * w + w / 2
+            k = (x["p"] or 0) / 100
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(theme.mix(T["surface"], "#38bdf8", .18)))
+            p.drawRoundedRect(QRectF(a + w * .22, 16, w * .56, 46), 4, 4)
+            p.setBrush(QColor("#38bdf8"))
+            if k > .02:
+                p.drawRoundedRect(QRectF(a + w * .22, 62 - 46 * k, w * .56, 46 * k), 4, 4)
+            p.setPen(QColor(T["muted"]))
+            if x["p"] is not None:
+                p.drawText(QRectF(a - 6, 0, w + 12, 14), Qt.AlignmentFlag.AlignCenter, f"{x['p']}%" if w > 30 else str(x["p"]))
+            p.drawText(QRectF(a - 6, 112, w + 12, 14), Qt.AlignmentFlag.AlignCenter, str(weather.local(x["h"])[1]))
+            if x["w"] is None:
+                continue
+            p.setPen(QColor(T["text"]))
+            p.drawText(QRectF(a, 92, w, 14), Qt.AlignmentFlag.AlignCenter, str(x["w"]))
+            if x["dir"] is not None:            # šipka ukazuje, kam vítr fouká
+                p.save()
+                p.translate(c, 78)
+                p.rotate(x["dir"] + 180)
+                p.setPen(QPen(QColor(theme.mix("#2dd4bf", "#f87171", min(1, max(0, ((x["g"] or x["w"]) - 6) / 14)))), 2, cap=Qt.PenCapStyle.RoundCap))
+                for l in ((0, 7, 0, -7), (0, -7, -4, -2), (0, -7, 4, -2)):
+                    p.drawLine(QPointF(l[0], l[1]), QPointF(l[2], l[3]))
+                p.restore()
+        p.end()
+
+
+class SunMoon(QWidget):
+    """Dráha slunce nad obzorem s dnešní polohou a vedle ní měsíc, jak dnes vypadá."""
+    def __init__(self, up, down, now, moon):
+        super().__init__()
+        self.up, self.down, self.now, self.moon = up, down, now, moon
+        self.setFixedHeight(104)
+        self.setAccessibleName("Poloha slunce a fáze měsíce")
+
+    def paintEvent(self, _e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, y = self.width() - 118, 88
+        k = (self.now - self.up) / (self.down - self.up)
+        path = QPainterPath()
+        for i in range(41):
+            q = QPointF(16 + i / 40 * (w - 32), y - math.sin(math.pi * i / 40) * 70)
+            path.lineTo(q) if i else path.moveTo(q)
+        p.setPen(QPen(QColor(theme.mix(T["surface"], "#fbbf24", .55)), 2, Qt.PenStyle.DashLine))
+        p.drawPath(path)
+        p.setPen(QPen(QColor(T["border"]), 1.4))
+        p.drawLine(QPointF(0, y), QPointF(w, y))
+        if 0 <= k <= 1:
+            p.setPen(Qt.PenStyle.NoPen)
+            c = QPointF(16 + k * (w - 32), y - math.sin(math.pi * k) * 70)
+            for r, a in ((17, 60), (11, 255)):
+                q = QColor("#fbbf24")
+                q.setAlpha(a)
+                p.setBrush(q)
+                p.drawEllipse(c, r, r)
+        draw_moon(p, self.width() - 54, 50, 36, self.moon)
+        p.end()
+
+
+def draw_moon(p, x, y, r, a):
+    """Měsíc při úhlu fáze a (0 nov, 90 první čtvrť, 180 úplněk), jak ho vidíme od nás."""
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor("#3b4252"))
+    p.drawEllipse(QPointF(x, y), r, r)
+    path, right = QPainterPath(), a < 180
+    c = math.cos(math.radians(a))
+    for i in range(41):                 # osvětlený okraj
+        t = -math.pi / 2 + math.pi * i / 40
+        q = QPointF(x + (r if right else -r) * math.cos(t), y + r * math.sin(t))
+        path.lineTo(q) if i else path.moveTo(q)
+    for i in range(41):                 # rozhraní světla a stínu
+        t = math.pi / 2 - math.pi * i / 40
+        path.lineTo(QPointF(x + (r if right else -r) * c * math.cos(t), y + r * math.sin(t)))
+    p.setBrush(QColor("#f1f0e4"))
+    p.drawPath(path)
+    p.setBrush(QColor(120, 116, 100, 46))
+    p.setClipPath(path)
+    for dx, dy, q in ((-.3, -.3, .24), (.25, -.1, .18), (-.05, .35, .2), (.4, .4, .1)):
+        p.drawEllipse(QPointF(x + dx * r, y + dy * r), q * r, q * r)
+    p.setClipping(False)
 
 
 class DayTile(QWidget):
@@ -581,6 +682,13 @@ class WeatherPage(Page):
             if k == "alerts":
                 for a in w.alerts():
                     self.alert(a)
+                self.risks(w.risks())
+            elif k == "sun":
+                self.sun(c)
+            elif k == "wind" and f and w.more_now().get("days"):
+                self.wind(w.more_now())
+            elif k == "bio" and f and (w.more_now().get("air") or w.more_now().get("bio")):
+                self.bio(w.more_now())
             elif k == "radar":
                 self.radar()
             elif k == "words" and w.d.get("words"):
@@ -591,7 +699,7 @@ class WeatherPage(Page):
                 self.now(f, w.d.get("at", 0), w.d.get("err", ""))
             elif k in ("days", "long") and f:
                 self.days(f, k == "long")
-        self.put(label("Předpověď: MET Norway (Yr), licence CC BY 4.0, a Open-Meteo.com s modely ČHMÚ ALADIN, DWD ICON a ECMWF, licence CC BY 4.0. Výstrahy, radar a slovní předpověď: otevřená data ČHMÚ. "
+        self.put(label("Předpověď: MET Norway (Yr), licence CC BY 4.0, a Open-Meteo.com s modely ČHMÚ ALADIN, DWD ICON a ECMWF, licence CC BY 4.0. Vítr, pravděpodobnost srážek a ovzduší: Open-Meteo.com, ovzduší a pyl z evropské služby Copernicus CAMS. Výstrahy, radar a slovní předpověď: otevřená data ČHMÚ. "
                                "Mapy: © OpenStreetMap contributors (openstreetmap.org/copyright), Sentinel-2 cloudless 2017 od EOX IT Services (upravená data Copernicus Sentinel 2017, CC BY 4.0) a Natural Earth. Při nebezpečném počasí se řiďte stránkami ČHMÚ a pokyny záchranářů.", "Version", True))
         return self.b.addStretch()
 
@@ -616,6 +724,107 @@ class WeatherPage(Page):
             t.setVisible(t.text() not in (a["text"], a["what"]) or not t.text())
         f.setStyleSheet(f"QFrame#Card {{ border: 2px solid {col}; background: {theme.mix(T['surface'], col, .10)}; }}")
         self.put(f)
+
+    def risks(self, l):
+        """Mlha, ledovka a sníh, které hrozí podle předpovědi."""
+        if not l:
+            return
+        v = QVBoxLayout()
+        v.setContentsMargins(18, 12, 18, 12)
+        v.setSpacing(8)
+        for r in l:
+            h = QHBoxLayout()
+            h.setSpacing(12)
+            i = label("")
+            i.setPixmap(wicon({"fog": "fog", "ice": "sleet", "snow": "snow"}[r["kind"]], 26))
+            h.addWidget(i, 0, Qt.AlignmentFlag.AlignTop)
+            q = QVBoxLayout()
+            q.setSpacing(1)
+            q.addWidget(label(weather.RISK[r["kind"]], "H3"))
+            q.addWidget(label(weather.risk_text(r, int(time.time() * 1000)), "Muted", True))
+            h.addLayout(q, 1)
+            v.addLayout(h)
+        v.addWidget(label("Odvozeno z předpovědi, není to výstraha ČHMÚ. Co hlídat, vyberete v Nastavení.", "Version", True))
+        f = card(v)
+        f.setStyleSheet(f"QFrame#Card {{ border: 1px solid {LEVEL[2][0]}; }}")
+        self.put(f)
+
+    def facts(self, v, items):
+        """Řada údajů: nadpis, hodnota, poznámka."""
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(18)
+        grid.setVerticalSpacing(10)
+        n_cols = max(2, min(len(items), self.half // 165))
+        for i, (n, x, note) in enumerate(items):
+            g = QVBoxLayout()
+            g.setContentsMargins(0, 0, 0, 0)
+            g.setSpacing(1)
+            g.addWidget(label(n, "Caption"))
+            g.addWidget(label(x, "H2"))
+            if note and self.view != "line":
+                g.addWidget(label(note, "Muted", True))
+            g.addStretch()
+            grid.addLayout(g, i // n_cols, i % n_cols)
+            grid.setColumnStretch(i % n_cols, 1)
+        v.addLayout(grid)
+
+    def wind(self, m):
+        v = self.box("Vítr a srážky", "pravděpodobnost srážek a nárazy větru, Open-Meteo", size=300)
+        hs, d = m.get("hours") or [], m["days"][0]
+        n = hs[0] if hs else {}
+        self.facts(v, [x for x in (
+            ("VÍTR TEĎ", f"{n.get('w')} m/s", f"{weather.wind_name(n['dir'])}, {round(n['w'] * 3.6)} km/h" if n.get("dir") is not None else "") if n.get("w") is not None else None,
+            ("NÁRAZY DNES", f"{d['g']} m/s", f"{round(d['g'] * 3.6)} km/h") if d["g"] is not None else None,
+            ("SRÁŽKY DNES", f"{d['p']} %", "pravděpodobnost") if d["p"] is not None else None) if x])
+        if self.view != "line" and len(hs) > 3:
+            v.addWidget(Wind(hs[:24]))
+        g = QGridLayout()
+        g.setHorizontalSpacing(14)
+        g.setVerticalSpacing(5)
+        for i, x in enumerate(m["days"][:7]):
+            t = datetime.date.fromisoformat(x["d"])
+            g.addWidget(label("Dnes" if i == 0 else f"{today.DAYS[t.weekday()].capitalize()} {t.day}. {t.month}."), i, 0)
+            g.addWidget(label("" if x["p"] is None else f"{x['p']} %", "H3"), i, 1)
+            g.addWidget(label("" if x["w"] is None else f"{x['w']} m/s" + (f", nárazy {x['g']}" if x["g"] is not None else ""), "Muted"), i, 2)
+            g.addWidget(label(weather.wind_name(x["dir"]) if x["dir"] is not None else "", "Muted"), i, 3)
+            g.addWidget(label(f"sníh {num(x['snow'])} cm" if x["snow"] else "", "Muted"), i, 4)
+        g.setColumnStretch(4, 1)
+        v.addLayout(g)
+
+    def sun(self, c):
+        now = int(time.time() * 1000)
+        up, down = weather.sun(weather.local(now)[0], c["lat"], c["lon"])
+        up2, down2 = weather.sun(weather.local(now + 86_400_000)[0], c["lat"], c["lon"])
+        m = weather.moon(now)
+        v = self.box("Slunce a měsíc", size=230)
+        if self.view != "line":
+            v.addWidget(SunMoon(up, down, now, m["a"]))
+
+        def hm(t):
+            return f"{datetime.datetime.fromtimestamp(t / 1000):%H:%M}".lstrip("0")
+
+        def dm(s):
+            return f"{int(s[8:])}. {int(s[5:7])}."
+        long, diff = down - up, round((down2 - up2 - down + up) / 60_000)
+        self.facts(v, [("VÝCHOD", hm(up), ""), ("ZÁPAD", hm(down), ""), ("DÉLKA DNE", f"{long // 3_600_000} h {long // 60_000 % 60} min", f"zítra o {abs(diff)} min {'delší' if diff > 0 else 'kratší'}" if diff else ""),
+                       ("MĚSÍC", m["name"][0].upper() + m["name"][1:], f"osvětleno {m['lit']} %"), ("ÚPLNĚK", dm(m["full"]), ""), ("NOV", dm(m["new"]), "")])
+
+    def bio(self, m):
+        a, b = m.get("air"), m.get("bio")
+        v = self.box("Biozátěž, ovzduší a pyl", size=250)
+        l = []
+        if b:
+            l.append(("BIOZÁTĚŽ", weather.BIO[b["level"]].capitalize(), ", ".join(b["why"]) or "počasí se výrazně nemění"))
+        if a and a["aqi"] is not None:
+            l.append(("OVZDUŠÍ", weather.aqi_name(a["aqi"]).capitalize(), f"evropský index {a['aqi']}, čím méně, tím lépe"))
+        if a:
+            l.append(("UV INDEX", str(a["uv"]), "nejvíc za 24 hodin"))
+            p = {k: n for k, n in weather.POLLEN}
+            l.append(("PYL", p[max(a["pollen"], key=lambda x: x[1])[0]].capitalize() if a["pollen"] else "Žádný", ", ".join(f"{p[k]} {x} zrn/m³" for k, x in a["pollen"])))
+        self.facts(v, l)
+        if a and self.view != "line":
+            v.addWidget(label("Teď v µg/m³: " + ", ".join(f"{n} {a[k]}" for k, n in (("pm25", "PM2,5"), ("pm10", "PM10"), ("no2", "NO₂"), ("o3", "ozon")) if a[k] is not None), "Muted", True))
+        v.addWidget(label("Biozátěž je vlastní odhad NewsForge z předpovědi, ne biopředpověď ČHMÚ ani zdravotní rada.", "Version", True))
 
     def now(self, f, at, err):
         v = QVBoxLayout()
