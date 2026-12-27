@@ -328,7 +328,7 @@ object Widgets {
         val dp = App.ctx.resources.displayMetrics.density
         val (top, end) = Draw.listArea(kind.draw, b)
         val foot = Draw.hasFoot(b)
-        v.setImageViewBitmap(R.id.w_podklad, pen(a, b, minOf(k, 1.5f)) { Draw.back(it, if (!over && l.bg == "obloha" && d.fc == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, d.fc, d.now) })
+        v.setImageViewBitmap(R.id.w_podklad, pen(a, b, minOf(k, 1.5f)) { Draw.back(it, if (!over && l.bg == "obloha" && d.fc == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, d.fc, d.now, d.home, Draw.place(kind.draw, a, b)) })
         val cat = WidgetPrefs.cat(w, kind)
         if (over) {
             clock(v, a, l)

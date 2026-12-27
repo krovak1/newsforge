@@ -1,5 +1,13 @@
 # Změny
 
+## 1.4.0 – 27. 12. 2026
+
+- Karta Finance má čtyři části: Kurzy, Zprávy, Moje firmy a Výsledky
+- **Finanční zpravodajství** ze všech zapnutých zdrojů, od nejnovějšího
+- **Moje firmy:** zprávy o tom, co sledujete, z vlastních zdrojů i z Bing Zpráv
+- **Výsledky** sledovaných firem: tržby a čistý zisk se změnou proti předchozímu roku, poslední dividenda a odkaz na výroční zprávy
+- Podrobnosti akcie: grafy tržeb a zisku po letech, provozní zisk, vlastní kapitál, dluh, dividendy, výroční zprávy a zprávy o firmě
+
 ## 1.3.0 – 27. 12. 2026
 
 - Nová karta **Finance**: sledované kurzy, pražská burza, světové indexy, měny, komodity (ropa Brent a WTI, benzin, nafta, plyn, zlato), kryptoměny, americké a evropské akcie, podílové fondy

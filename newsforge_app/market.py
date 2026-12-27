@@ -22,6 +22,7 @@ _file = config.read_json(os.path.join(core.DATA, "burza.json"), {"groups": [], "
 GROUPS = [(g["id"], g["name"], [tuple(x) for x in g["items"]]) for g in _file["groups"]]
 NAMES = {s: n for _g, _n, l in GROUPS for s, n in l}
 START = [[s, NAMES[s]] for s in _file["start"]]
+REPORTS, ASK = _file.get("reports") or {}, _file.get("ask") or {}
 # klíč, popisek, období a krok pro Yahoo
 RANGES = [("1d", "Den", "5m"), ("5d", "Týden", "30m"), ("1mo", "Měsíc", "1d"), ("6mo", "Půl roku", "1d"), ("1y", "Rok", "1d"), ("5y", "5 let", "1wk"), ("max", "Vše", "1mo")]
 SUFFIX = {"PR": "CZK", "DE": "EUR", "F": "EUR", "VI": "EUR", "PA": "EUR", "AS": "EUR", "MI": "EUR", "MC": "EUR", "BR": "EUR", "HE": "EUR", "LS": "EUR", "IR": "EUR", "SW": "CHF", "WA": "PLN", "BD": "HUF",
@@ -210,6 +211,102 @@ def search(q):
     return own + [x for x in more if x[0] not in have]
 
 
+# ------------------------------------------------------------------ firma: výsledky, dividendy, zprávy
+TYPES = ["annualOperatingRevenue", "annualTotalRevenue", "annualNetIncome", "annualOperatingIncome", "annualStockholdersEquity", "annualTotalDebt", "quarterlyOperatingRevenue", "quarterlyTotalRevenue", "quarterlyNetIncome"]
+
+
+def is_company(sym):
+    """Má smysl hledat hospodářské výsledky? Indexy, měny, komodity, kryptoměny a fondy je nemají."""
+    return not (is_fund(sym) or sym.startswith("^") or "=" in sym or "." not in sym and sym.rsplit("-", 1)[-1] in ("USD", "EUR", "GBP", "CZK")
+                or sym in {s for g, _n, l in GROUPS if g == "fondy" for s, _x in l} | {"WIG20.WA"})
+
+
+def results_url(sym, now):
+    return BASE + f"ws/fundamentals-timeseries/v1/finance/timeseries/{urllib.parse.quote(sym, safe='')}?type={','.join(TYPES)}&period1=1450000000&period2={now // 1000}"
+
+
+def parse_results(d):
+    """Hospodaření → {"cur": měna, "y": roky, "q": čtvrtletí}, od nejstaršího; r tržby, n čistý zisk, o provozní zisk, e vlastní kapitál, b dluh."""
+    get, cur = {}, ""
+    for x in ((d.get("timeseries") or {}).get("result") or []) if isinstance(d, dict) else ():
+        for k in TYPES:
+            for v in x.get(k) or []:
+                n = _num(((v or {}).get("reportedValue") or {}).get("raw"))
+                if n is not None and v.get("asOfDate"):
+                    get.setdefault(k, {})[v["asOfDate"]] = n
+                    cur = cur or v.get("currencyCode") or ""
+
+    def rows(p, more):
+        rev = {**get.get(p + "TotalRevenue", {}), **get.get(p + "OperatingRevenue", {})}
+        net = get.get(p + "NetIncome", {})
+        return [{"d": k, "r": rev.get(k), "n": net.get(k), **{a: get.get(p + t, {}).get(k) for a, t in more}} for k in sorted(set(rev) | set(net))]
+    return {"cur": cur, "y": rows("annual", (("o", "OperatingIncome"), ("e", "StockholdersEquity"), ("b", "TotalDebt")))[-6:], "q": rows("quarterly", ())[-6:]}
+
+
+def dividends_url(sym):
+    return BASE + f"v8/finance/chart/{urllib.parse.quote(sym, safe='')}?range=10y&interval=3mo&events=div"
+
+
+def parse_dividends(d):
+    """[[čas v ms, částka na akcii]] od nejnovější."""
+    r = ((d.get("chart") or {}).get("result") or [None])[0] if isinstance(d, dict) else None
+    l = (((r or {}).get("events") or {}).get("dividends") or {}).values()
+    return sorted(([int(x["date"]) * 1000, float(x["amount"])] for x in l if _num(x.get("amount")) and x.get("date")), key=lambda x: -x[0])
+
+
+def big(x, cur=""):
+    """Velká částka zkráceně: 6,43 mld. €."""
+    a = abs(x)
+    v, u = (x / 1e12, "bil.") if a >= 1e12 else (x / 1e9, "mld.") if a >= 1e9 else (x / 1e6, "mil.") if a >= 1e6 else (x, "")
+    s = number(v, 2 if abs(v) < 10 else 1 if abs(v) < 100 else 0) if u else number(v, 0)
+    return "\u00a0".join(y for y in (s, u, SIGN.get(cur, cur)) if y)
+
+
+def growth(a, b):
+    """Změna proti minulému období v %; None, když nejde porovnat (chybí, nebo byla ztráta)."""
+    return (a - b) / b * 100 if a is not None and b and b > 0 else None
+
+
+def reports_url(sym, name):
+    """Stránka s výročními zprávami: přímo u firmy, u amerických akcií výkazy 10-K u SEC, jinak hledání."""
+    if sym in REPORTS:
+        return REPORTS[sym]
+    if "." not in sym and is_company(sym):
+        return "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=10-K&owner=include&count=10&CIK=" + urllib.parse.quote(sym)
+    return "https://duckduckgo.com/?q=" + urllib.parse.quote(f"{name} annual report výroční zpráva investor relations", safe="")
+
+
+def news_url(sym, name):
+    q = ASK.get(sym) or f'"{name}"'
+    return "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=" + urllib.parse.quote(q, safe="")
+
+
+def parse_news(xml, now, days=400):
+    """Zprávy o firmě z kanálu Bing Zprávy; odkaz vede rovnou na článek, zdroj je název webu."""
+    out, seen = [], set()
+
+    def tag(x, n):
+        m = re.search(rf"<{n}[^>]*>(.*?)</{n}\s*>", x, re.S | re.I)
+        return m.group(1).strip() if m else ""
+    for x in re.findall(r"<item\b[^>]*>(.*?)</item\s*>", xml, re.S | re.I):
+        link = html.unescape(tag(x, "link"))
+        m = re.search(r"[?&]url=([^&]+)", link)
+        link = urllib.parse.unquote(m.group(1)) if m and "bing.com/" in link else link
+        title, ts = core.clean(tag(x, "title")), core.when(tag(x, "pubDate"))
+        if not title or not link.lower().startswith(("http://", "https://")) or not ts or now - ts > days * 86_400_000 or core.canonical(link) in seen:
+            continue
+        seen.add(core.canonical(link))
+        img = html.unescape(tag(x, "News:Image")).replace("http://", "https://")
+        out.append(core.Article(core.article_id(link), title, core.canonical(link), core.clean(tag(x, "description"), 300), img, min(ts, now), core.clean(tag(x, "News:Source")) or urllib.parse.urlsplit(link).hostname or "web", "ekonomika"))
+    return sorted(out, key=lambda a: -a.ts)
+
+
+def about(sym, name, arts):
+    """Zprávy z vlastních zdrojů, které píší o firmě."""
+    q = (ASK.get(sym) or name).replace(" akcie", "").strip('"')
+    return [a for a in arts if core.matches(q, a)]
+
+
 def fund(isin, old=None):
     b, _h = net.fetch(FUND + isin, headers={"User-Agent": UA})
     return parse_fund(b.decode("utf-8", "replace"), old)
@@ -278,6 +375,45 @@ class Market:
             return True
 
 
+class Company:
+    """Zprávy, výsledky a dividendy firem; drží se na disku, ať se nestahují při každém otevření."""
+    def __init__(self):
+        self.path = os.path.join(config.data_dir(), "firmy.json")
+        self.d = config.read_json(self.path, {}) or {}
+        self.lock = threading.Lock()
+
+    def news(self, sym):
+        return [core.Article.of(x) for x in (self.d.get(sym) or {}).get("news") or []]
+
+    def results(self, sym):
+        return (self.d.get(sym) or {}).get("res")
+
+    def dividends(self, sym):
+        return (self.d.get(sym) or {}).get("div") or []
+
+    def load(self, sym, name, only_news=False):
+        """Zprávy po hodině, výsledky a dividendy jednou za den. Volat z pracovního vlákna. Vrací, jestli se něco změnilo."""
+        now, ch, err = time.time(), False, None
+        with self.lock:
+            d = dict(self.d.get(sym) or {})
+        jobs = [("news", 3600, lambda: [a.json() for a in parse_news(net.fetch(news_url(sym, name), headers={"User-Agent": UA})[0].decode("utf-8", "replace"), int(now * 1000))[:30]])]
+        if is_company(sym) and not only_news:
+            jobs += [("res", 86400, lambda: parse_results(_json(results_url(sym, int(now * 1000))))), ("div", 86400, lambda: parse_dividends(_json(dividends_url(sym))))]
+        for k, every, fn in jobs:
+            if now - (d.get(k + "_at") or 0) > every:
+                try:
+                    d[k], d[k + "_at"], ch = fn(), now, True
+                except Exception as e:  # noqa: BLE001 – jedna část nesmí shodit ostatní
+                    err = e
+        if ch:
+            with self.lock:
+                self.d[sym] = d
+                config.write_json(self.path, self.d)
+        elif err:
+            raise err
+        return ch
+
+
 def check():
     """newsforge --burza: vypíše všechny přibalené kurzy. Vrací 1, když některý chybí."""
     got, bad = {}, 0
@@ -297,7 +433,9 @@ def check():
                     print(f"CHYBA  {s} {n}: {e}")
             bad += not q
             print(f"{'ok   ' if q else 'CHYBA'}  {g:9}{s:14}{n:26}" + (f"{money(q['p'], s, q.get('u')):>16}{percent(q['c']):>10}  {len(q['s'])} bodů" if q else "bez ceny"))
-    for name, f in (("graf", lambda: len(chart("CEZ.PR", "1mo")["s"])), ("hledání", lambda: len(search("husqvarna")))):
+    for name, f in (("graf", lambda: len(chart("CEZ.PR", "1mo")["s"])), ("hledání", lambda: len(search("husqvarna"))), ("zprávy o Hornbachu", lambda: len(parse_news(net.fetch(news_url("HBH.DE", ""), headers={"User-Agent": UA})[0].decode(), int(time.time() * 1000)))),
+                 ("výsledky VW", lambda: ", ".join(f"{y['d'][:4]} {big(y['r'] or 0, 'EUR')}" for y in parse_results(_json(results_url("VOW3.DE", int(time.time() * 1000))))["y"])),
+                 ("dividendy Hornbach", lambda: len(parse_dividends(_json(dividends_url("HBH.DE")))))):
         try:
             print(f"ok     {name}: {f()}")
         except Exception as e:  # noqa: BLE001

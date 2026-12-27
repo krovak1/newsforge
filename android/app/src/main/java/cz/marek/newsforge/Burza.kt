@@ -30,6 +30,30 @@ class Found(val sym: String, val name: String, val place: String, val kind: Stri
 /** Podrobnosti a průběh za zvolené období. */
 class Detail(val p: Double?, val d: Double?, val c: Double?, val prev: Double?, val hi: Double?, val lo: Double?, val hi52: Double?, val lo52: Double?, val vol: Double?, val t: Long, val cur: String, val place: String, val name: String, val kind: String, val s: List<Pair<Long, Double>>)
 
+/** Jedno období hospodaření: datum konce, tržby, čistý a provozní zisk, vlastní kapitál a dluh. */
+class Period(val d: String, val r: Double?, val n: Double?, val o: Double? = null, val e: Double? = null, val b: Double? = null) {
+    fun map(year: Boolean): Map<String, Any?> = if (year) mapOf("d" to d, "r" to r, "n" to n, "o" to o, "e" to e, "b" to b) else mapOf("d" to d, "r" to r, "n" to n)
+
+    companion object {
+        fun of(x: Any?): Period? {
+            val m = x as? Map<*, *> ?: return null
+            fun n(k: String): Double? = (m[k] as? Number)?.toDouble()
+            return Period(m["d"] as? String ?: return null, n("r"), n("n"), n("o"), n("e"), n("b"))
+        }
+    }
+}
+
+class Results(val cur: String, val years: List<Period>, val quarters: List<Period>) {
+    fun map(): Map<String, Any?> = mapOf("cur" to cur, "y" to years.map { it.map(true) }, "q" to quarters.map { it.map(false) })
+
+    companion object {
+        fun of(x: Any?): Results? {
+            val m = x as? Map<*, *> ?: return null
+            return Results(m["cur"] as? String ?: "", (m["y"] as? List<*>).orEmpty().mapNotNull { Period.of(it) }, (m["q"] as? List<*>).orEmpty().mapNotNull { Period.of(it) })
+        }
+    }
+}
+
 /** Finance z Yahoo Finance a fondy podle ISIN z Vídeňské burzy: stejná pravidla jako market.py v NewsForge pro počítač, obě hlídají příklady priklady.json. */
 object Burza {
     const val FUND = "https://www.wienerborse.at/en/market-data/funds-data-provided-by-oekb/quote/?ISIN="
@@ -40,6 +64,8 @@ object Burza {
     var groups: List<Group> = emptyList(); private set
     var names: Map<String, String> = emptyMap(); private set
     var start: List<Stock> = emptyList(); private set
+    private var reports: Map<*, *> = emptyMap<Any, Any>()
+    private var ask: Map<*, *> = emptyMap<Any, Any>()
 
     @Synchronized
     fun init(d: Any?) {
@@ -48,6 +74,7 @@ object Burza {
         val g = (m["groups"] as List<*>).map { it as Map<*, *> }.map { x -> Group(x["id"] as String, x["name"] as String, (x["items"] as List<*>).map { it as List<*> }.map { Stock(it[0] as String, it[1] as String) }) }
         names = g.flatMap { it.items }.associate { it.sym to it.name }
         start = (m["start"] as List<*>).map { Stock(it as String, names.getValue(it)) }
+        reports = (m["reports"] as? Map<*, *>).orEmpty(); ask = (m["ask"] as? Map<*, *>).orEmpty()
         groups = g
     }
 
@@ -142,6 +169,69 @@ object Burza {
         val w = Core.fold(q).split(' ').filter { it.isNotBlank() }
         return if (w.isEmpty()) emptyList() else groups.flatMap { g -> g.items.filter { s -> Core.fold("${s.name} ${s.sym} ${g.name}").let { t -> w.all { it in t } } }.map { Found(it.sym, it.name, g.name, "") } }
     }
+
+    // ------------------------------------------------------------ firma: výsledky, dividendy, zprávy
+    private val TYPES = listOf("annualOperatingRevenue", "annualTotalRevenue", "annualNetIncome", "annualOperatingIncome", "annualStockholdersEquity", "annualTotalDebt", "quarterlyOperatingRevenue", "quarterlyTotalRevenue", "quarterlyNetIncome")
+
+    /** Má smysl hledat hospodářské výsledky? Indexy, měny, komodity, kryptoměny a fondy je nemají. */
+    fun isCompany(sym: String) = !(isFund(sym) || sym.startsWith("^") || '=' in sym || '.' !in sym && sym.substringAfterLast('-') in setOf("USD", "EUR", "GBP", "CZK") || sym == "WIG20.WA" || groups.any { g -> g.id == "fondy" && g.items.any { it.sym == sym } })
+    fun resultsUrl(sym: String, now: Long) = BASE + "ws/fundamentals-timeseries/v1/finance/timeseries/${enc(sym)}?type=${TYPES.joinToString(",")}&period1=1450000000&period2=${now / 1000}"
+
+    fun results(d: Any?): Results {
+        val get = HashMap<String, HashMap<String, Double>>(); var cur = ""
+        for (x in ((((d as? Map<*, *>)?.get("timeseries") as? Map<*, *>)?.get("result")) as? List<*>).orEmpty()) for (k in TYPES) for (v in ((x as? Map<*, *>)?.get(k) as? List<*>).orEmpty()) {
+            val m = v as? Map<*, *> ?: continue
+            val n = num((m["reportedValue"] as? Map<*, *>)?.get("raw")) ?: continue
+            get.getOrPut(k) { HashMap() }[m["asOfDate"] as? String ?: continue] = n
+            cur = cur.ifEmpty { m["currencyCode"] as? String ?: "" }
+        }
+        fun rows(p: String): List<Period> {
+            val rev = get["${p}TotalRevenue"].orEmpty() + get["${p}OperatingRevenue"].orEmpty(); val net = get["${p}NetIncome"].orEmpty()
+            return (rev.keys + net.keys).sorted().map { Period(it, rev[it], net[it], get["${p}OperatingIncome"]?.get(it), get["${p}StockholdersEquity"]?.get(it), get["${p}TotalDebt"]?.get(it)) }.takeLast(6)
+        }
+        return Results(cur, rows("annual"), rows("quarterly"))
+    }
+
+    fun dividendsUrl(sym: String) = BASE + "v8/finance/chart/${enc(sym)}?range=10y&interval=3mo&events=div"
+    /** Čas v ms a částka na akcii od nejnovější. */
+    fun dividends(d: Any?): List<Pair<Long, Double>> = ((((((d as? Map<*, *>)?.get("chart") as? Map<*, *>)?.get("result") as? List<*>)?.firstOrNull() as? Map<*, *>)?.get("events") as? Map<*, *>)?.get("dividends") as? Map<*, *>).orEmpty().values
+        .mapNotNull { x -> val m = x as? Map<*, *> ?: return@mapNotNull null; val a = num(m["amount"])?.takeIf { it != 0.0 } ?: return@mapNotNull null; ((m["date"] as? Number)?.toLong() ?: return@mapNotNull null) * 1000 to a }.sortedByDescending { it.first }
+
+    /** Velká částka zkráceně: 6,43 mld. €. */
+    fun big(x: Double, cur: String = ""): String {
+        val a = abs(x)
+        val (v, u) = if (a >= 1e12) x / 1e12 to "bil." else if (a >= 1e9) x / 1e9 to "mld." else if (a >= 1e6) x / 1e6 to "mil." else x to ""
+        return listOf(number(v, if (u.isEmpty()) 0 else if (abs(v) < 10) 2 else if (abs(v) < 100) 1 else 0), u, SIGN[cur] ?: cur).filter { it.isNotEmpty() }.joinToString(GAP)
+    }
+
+    /** Změna proti minulému období v %; null, když nejde porovnat (chybí, nebo byla ztráta). */
+    fun growth(a: Double?, b: Double?): Double? = if (a != null && b != null && b > 0) (a - b) / b * 100 else null
+
+    /** Stránka s výročními zprávami: přímo u firmy, u amerických akcií výkazy 10-K u SEC, jinak hledání. */
+    fun reportsUrl(sym: String, name: String): String = reports[sym] as? String ?: if ('.' !in sym && isCompany(sym)) "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=10-K&owner=include&count=10&CIK=" + enc(sym)
+        else "https://duckduckgo.com/?q=" + enc("$name annual report výroční zpráva investor relations")
+    fun newsUrl(sym: String, name: String) = "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=" + enc(ask[sym] as? String ?: "\"$name\"")
+
+    private val ITEM = Regex("<item\\b[^>]*>(.*?)</item\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val TARGET = Regex("[?&]url=([^&]+)")
+
+    /** Zprávy o firmě z kanálu Bing Zprávy; odkaz vede rovnou na článek, zdroj je název webu. */
+    fun news(xml: String, now: Long, days: Long = 400): List<Article> {
+        val seen = HashSet<String>()
+        fun tag(x: String, n: String) = Regex("<$n[^>]*>(.*?)</$n\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)).find(x)?.groupValues?.get(1)?.trim().orEmpty()
+        return ITEM.findAll(xml).mapNotNull { q ->
+            val x = q.groupValues[1]
+            var link = Core.unescape(tag(x, "link"))
+            if ("bing.com/" in link) TARGET.find(link)?.let { link = java.net.URLDecoder.decode(it.groupValues[1].replace("+", "%2B"), "UTF-8") }
+            val title = Core.clean(tag(x, "title")); val ts = Core.date(tag(x, "pubDate"))
+            if (title.isEmpty() || !link.lowercase().let { it.startsWith("http://") || it.startsWith("https://") } || ts == 0L || now - ts > days * 86_400_000 || !seen.add(Core.canonical(link))) return@mapNotNull null
+            val img = Core.unescape(tag(x, "News:Image")).replace("http://", "https://")
+            Article(Core.articleId(link), title, Core.canonical(link), Core.clean(tag(x, "description"), 300), img, minOf(ts, now), Core.clean(tag(x, "News:Source")).ifEmpty { runCatching { java.net.URI(link).host }.getOrNull() ?: "web" }, "ekonomika")
+        }.sortedByDescending { it.ts }.toList()
+    }
+
+    /** Zprávy z vlastních zdrojů, které píší o firmě. */
+    fun about(sym: String, name: String, arts: List<Article>): List<Article> = Core.matcher((ask[sym] as? String ?: name).replace(" akcie", "").trim('"')).let { m -> arts.filter(m) }
 
     /** Seznam [[značka, název]] z nastavení; bez nastavení výchozí výběr. */
     fun watched(saved: Any?): List<Stock> = if (saved !is List<*>) start else saved.mapNotNull { x -> (x as? List<*>)?.takeIf { l -> l.size == 2 && l.all { it is String && it.isNotEmpty() } }?.let { Stock(it[0] as String, it[1] as String) } }.distinctBy { it.sym }

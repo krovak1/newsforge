@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
@@ -82,7 +83,91 @@ private fun Title(t: String, sub: String = "", end: @Composable () -> Unit = {})
 }
 
 @Composable
-fun FinanceTab() {
+fun FinanceTab() = Column(Modifier.fillMaxSize()) {
+    Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) { Chips(listOf("kurzy" to "Kurzy", "zpravy" to "Zprávy", "firmy" to "Moje firmy", "vysledky" to "Výsledky"), Nav.fin) { Nav.fin = it } }
+    when (Nav.fin) { "zpravy" -> FinanceNews(); "firmy" -> FirmNews(); "vysledky" -> FirmResults(); else -> Quotes() }
+}
+
+/** Finanční zpravodajství ze všech zapnutých zdrojů. */
+@Composable
+private fun FinanceNews() {
+    var kind by rememberSaveable { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    var pulled by remember { mutableStateOf(false) }
+    val fin = remember(Store.rev) { News.sources().filter { it.group == "finance" }.map { it.id }.toSet() }
+    val l = remember(News.stories, kind, fin) { News.stories.filter { s -> if (kind == "burza") s.items.any { it.src in fin } else s.lead.cat == "ekonomika" || s.items.any { it.src in fin } }.sortedByDescending { it.lead.ts } }
+    PullToRefreshBox(pulled, { pulled = true; scope.launch { News.refresh(); pulled = false } }, Modifier.fillMaxSize()) {
+        StoryList(l, if (News.busy) "Načítám zprávy…" else "Zatím tu nic není. Finanční zdroje zapnete na kartě Zdroje.", "finance", { Chips(listOf("" to "Ekonomika a firmy", "burza" to "Burza a investice"), kind) { kind = it } })
+    }
+}
+
+/** Zprávy o tom, co uživatel sleduje. */
+@Composable
+private fun FirmNews() {
+    var one by rememberSaveable { mutableStateOf("") }
+    val watch = Market.watch
+    LaunchedEffect(watch.map { it.sym }) { Firms.load(watch, onlyNews = true) }
+    val l = remember(Firms.all, News.arts, watch.map { it.sym }, one) { watch.filter { one.isEmpty() || it.sym == one }.flatMap { Firms.news(it) }.distinctBy { it.id }.sortedByDescending { it.ts }.take(150).map { Story(listOf(it)) } }
+    StoryList(l, if (Firms.busy) "Hledám zprávy o tom, co sledujete…" else Firms.error.ifEmpty { "O tom, co sledujete, teď nikdo nepíše." }, "finance", { Chips(listOf("" to "Všechno sledované") + watch.map { it.sym to it.name }, one.takeIf { o -> watch.any { it.sym == o } }.orEmpty()) { one = it } })
+}
+
+/** Hospodaření, dividendy a výroční zprávy sledovaných firem. */
+@Composable
+private fun FirmResults() {
+    var show by remember { mutableStateOf<Tick?>(null) }
+    val firms = Market.watch.filter { Burza.isCompany(it.sym) }
+    LaunchedEffect(firms.map { it.sym }) { Market.load(); Firms.load(firms, onlyResults = true) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (firms.isEmpty()) item { Center("Mezi sledovanými zatím není žádná firma. Přidejte si akcie na kartě Kurzy.") }
+        items(firms, key = { it.sym }) { s ->
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, Border, RoundedCornerShape(16.dp)).clickable(onClickLabel = "Podrobnosti") { show = Tick(s.sym, s.name, Market.quotes[s.sym]) }.padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) { Text(s.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f).semantics { heading() }); Market.quotes[s.sym]?.let { q -> Text(Burza.percent(q.c), color = trend(q.c), fontWeight = FontWeight.SemiBold, fontSize = 13.sp) } }
+                val f = Firms[s.sym]; val r = f.res; val y = r?.years?.lastOrNull()
+                if (y == null) Text(if (Firms.busy) "Načítám výsledky…" else "Hospodářské výsledky nejsou k dispozici.", color = Dim, fontSize = 13.sp) else {
+                    val o = r.years.getOrNull(r.years.size - 2)
+                    Text("Rok končící ${day(y.d)}, změna proti předchozímu roku", color = Dim, fontSize = 12.sp)
+                    Fact("Tržby", y.r, Burza.growth(y.r, o?.r), r.cur); Fact("Čistý zisk", y.n, Burza.growth(y.n, o?.n), r.cur)
+                }
+                f.div.firstOrNull()?.let { (t, a) -> Row(Modifier.padding(top = 5.dp)) { Text("Poslední dividenda", color = Dim, modifier = Modifier.weight(1f), fontSize = 14.sp); Text("${Burza.money(a, s.sym)}, ${at(t, DAY)}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp) } }
+                Reports(s)
+            }
+        }
+        item { Text("Hospodářské výsledky a dividendy: Yahoo Finance. Zprávy o firmách: vlastní zdroje a Bing Zprávy.", fontSize = 11.sp, color = Dim) }
+    }
+    show?.let { t -> StockSheet(t) { show = null } }
+}
+
+private fun day(d: String) = d.split('-').let { "${it[2].toInt()}. ${it[1].toInt()}. ${it[0]}" }
+
+@Composable
+private fun Fact(n: String, v: Double?, g: Double?, cur: String) {
+    if (v == null) return
+    Row(Modifier.padding(top = 5.dp)) { Text(n, color = Dim, modifier = Modifier.weight(1f), fontSize = 14.sp); if (g != null) Text(Burza.percent(g), color = trend(g), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(end = 10.dp)); Text(Burza.big(v, cur), fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
+}
+
+@Composable
+private fun Reports(s: Stock) {
+    val c = LocalContext.current
+    OutlinedButton(onClick = { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Burza.reportsUrl(s.sym, s.name)))) } }, Modifier.padding(top = 8.dp)) { Icon(Icons.Default.Description, null, Modifier.size(18.dp)); Text(if (Burza.isFund(s.sym)) "Dokumenty fondu" else "Výroční zprávy", Modifier.padding(start = 7.dp)) }
+}
+
+/** Sloupce tržeb nebo zisku po letech. */
+@Composable
+private fun Years(title: String, l: List<Pair<String, Double>>, cur: String) {
+    if (l.size < 2) return
+    val top = l.maxOf { kotlin.math.abs(it.second) }.takeIf { it > 0 } ?: return
+    Text(title, fontSize = 13.sp, color = Dim, modifier = Modifier.padding(top = 12.dp))
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        l.forEach { (n, v) -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(Burza.big(v).replace("\u00a0", "\n"), fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Box(Modifier.padding(top = 3.dp).fillMaxWidth().height((8 + 62 * kotlin.math.abs(v) / top).dp).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)).background(if (v < 0) SolidColor(Bad) else accentBrush()))
+            Text(n, fontSize = 11.sp, color = Dim)
+        } }
+    }
+}
+
+@Composable
+private fun Quotes() {
     val scope = rememberCoroutineScope()
     var edit by remember { mutableStateOf(false) }
     var pick by remember { mutableStateOf(false) }
@@ -188,6 +273,20 @@ fun StockSheet(t0: Tick, close: () -> Unit) {
                 val l = listOfNotNull(x.hi?.let { "Dnes nejvíc" to money(it) }, x.lo?.let { "Dnes nejmíň" to money(it) }, x.hi52?.let { "Nejvíc za rok" to money(it) }, x.lo52?.let { "Nejmíň za rok" to money(it) }, x.vol?.takeIf { it > 0 }?.let { "Objem" to Burza.number(it, 0) }, x.t.takeIf { it > 0 }?.let { "Poslední obchod" to at(it, DM) })
                 l.chunked(2).forEach { r -> Row(Modifier.fillMaxWidth().padding(top = 10.dp)) { r.forEach { (n, y) -> Column(Modifier.weight(1f)) { Text(n, fontSize = 12.sp, color = Dim); Text(y, fontWeight = FontWeight.SemiBold) } }; if (r.size == 1) Spacer(Modifier.weight(1f)) } }
             }
+            val s0 = Stock(t.sym, t.name); val firm = Firms[t.sym]
+            LaunchedEffect(t.sym) { Firms.load(listOf(s0)) }
+            firm.res?.takeIf { it.years.isNotEmpty() }?.let { r ->
+                Title("Hospodaření", if (r.cur.isEmpty()) "" else "roční výsledky v ${r.cur}")
+                Years("Tržby", r.years.takeLast(5).mapNotNull { y -> y.r?.let { y.d.take(4) to it } }, r.cur)
+                Years("Čistý zisk", r.years.takeLast(5).mapNotNull { y -> y.n?.let { y.d.take(4) to it } }, r.cur)
+                val y = r.years.last()
+                Spacer(Modifier.height(6.dp)); Fact("Provozní zisk", y.o, null, r.cur); Fact("Vlastní kapitál", y.e, null, r.cur); Fact("Dluh", y.b, null, r.cur)
+                r.quarters.lastOrNull()?.let { q -> Fact("Čistý zisk za čtvrtletí do ${day(q.d)}", q.n, null, r.cur) }
+            }
+            if (firm.div.isNotEmpty()) { Title("Dividendy na akcii"); firm.div.take(6).forEach { (d0, a) -> Row(Modifier.padding(top = 4.dp)) { Text(at(d0, DAY), color = Dim, modifier = Modifier.weight(1f)); Text(money(a), fontWeight = FontWeight.SemiBold) } } }
+            if (fund || Burza.isCompany(t.sym)) Reports(s0)
+            val nl = remember(firm, News.arts) { Firms.news(s0).take(6) }
+            if (nl.isNotEmpty()) { Title("Zprávy"); Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) { nl.forEach { StoryCard(Story(listOf(it)), "row", Modifier.fillMaxWidth()) } } }
             if (fund) OutlinedButton(onClick = { runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Burza.FUND + t.sym))) } }, Modifier.padding(top = 12.dp)) { Text("Graf na webu Vídeňské burzy") }
         }
     }

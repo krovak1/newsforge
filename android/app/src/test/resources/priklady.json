@@ -2385,6 +2385,398 @@
    "https://query1.finance.yahoo.com/v1/finance/search?quotesCount=12&newsCount=0&q=coca%20cola%20%26%20%C4%8D"
   ]
  },
+ "company": {
+  "funda": {
+   "timeseries": {
+    "result": [
+     {
+      "meta": {
+       "type": [
+        "annualNetIncome"
+       ]
+      },
+      "annualNetIncome": [
+       {
+        "asOfDate": "2025-02-28",
+        "currencyCode": "EUR",
+        "reportedValue": {
+         "raw": 140679000.0
+        }
+       },
+       null,
+       {
+        "asOfDate": "2026-02-28",
+        "currencyCode": "EUR",
+        "reportedValue": {
+         "raw": -138401000.0
+        }
+       }
+      ]
+     },
+     {
+      "annualOperatingRevenue": [
+       {
+        "asOfDate": "2026-02-28",
+        "currencyCode": "EUR",
+        "reportedValue": {
+         "raw": 6433889000.0
+        }
+       },
+       {
+        "asOfDate": "2025-02-28",
+        "currencyCode": "EUR",
+        "reportedValue": {
+         "raw": 6199989000.0
+        }
+       }
+      ]
+     },
+     {
+      "meta": {
+       "type": [
+        "annualTotalRevenue"
+       ]
+      }
+     },
+     {
+      "annualTotalDebt": [
+       {
+        "asOfDate": "2026-02-28",
+        "currencyCode": "EUR",
+        "reportedValue": {
+         "raw": 1652876000.0
+        }
+       }
+      ]
+     },
+     {
+      "quarterlyNetIncome": [
+       {
+        "asOfDate": "2026-08-31",
+        "currencyCode": "EUR",
+        "reportedValue": {
+         "raw": 74900000.0
+        }
+       }
+      ]
+     }
+    ],
+    "error": null
+   }
+  },
+  "funda_out": {
+   "cur": "EUR",
+   "y": [
+    {
+     "d": "2025-02-28",
+     "r": 6199989000.0,
+     "n": 140679000.0,
+     "o": null,
+     "e": null,
+     "b": null
+    },
+    {
+     "d": "2026-02-28",
+     "r": 6433889000.0,
+     "n": -138401000.0,
+     "o": null,
+     "e": null,
+     "b": 1652876000.0
+    }
+   ],
+   "q": [
+    {
+     "d": "2026-08-31",
+     "r": null,
+     "n": 74900000.0
+    }
+   ]
+  },
+  "divi": {
+   "chart": {
+    "result": [
+     {
+      "events": {
+       "dividends": {
+        "1": {
+         "amount": 2.4,
+         "date": 1657522800
+        },
+        "2": {
+         "amount": 2.4,
+         "date": 1783926000
+        },
+        "3": {
+         "amount": 0,
+         "date": 5
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "divi_out": [
+   [
+    1783926000000,
+    2.4
+   ],
+   [
+    1657522800000,
+    2.4
+   ]
+  ],
+  "bing": "<?xml version=\"1.0\" encoding=\"utf-8\" ?><rss version=\"2.0\" xmlns:News=\"https://www.bing.com/news/search\"><channel><title>Hornbach - Zprávy Bing</title><link>https://www.bing.com/news/</link>\n<item><title>Nový obchod u&#160;Brna &amp; okolí</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;aid=&amp;tid=6b3&amp;url=https%3a%2f%2fwww.x.cz%2fclanek%2f1%3futm_source%3dbing%26id%3d5&amp;c=1&amp;mkt=cs</link><description>Stavba roste.</description>\n<pubDate>Thu, 03 Dec 2026 02:58:00 GMT</pubDate><News:Source>Deník</News:Source><News:Image>http://www.bing.com/th?id=OVFT.a&amp;pid=News</News:Image></item>\n<item><title>Znovu</title><link>https://www.x.cz/clanek/1?id=5</link><pubDate>Thu, 03 Dec 2026 02:58:00 GMT</pubDate></item><item><title>Stará</title><link>https://y.cz/2</link><pubDate>Thu, 03 Dec 2020 02:58:00 GMT</pubDate></item>\n<item><title>Bez zdroje</title><link>https://y.cz/3</link><pubDate>Fri, 04 Dec 2026 02:58:00 GMT</pubDate></item><item><title>Skript</title><link>javascript:x</link><pubDate>Fri, 04 Dec 2026 02:58:00 GMT</pubDate></item></channel></rss>",
+  "bing_out": [
+   {
+    "i": "df268caa7f9f54ed",
+    "t": "Bez zdroje",
+    "l": "https://y.cz/3",
+    "d": "",
+    "m": "",
+    "c": 1796353080000,
+    "s": "y.cz",
+    "k": "ekonomika",
+    "g": "cs"
+   },
+   {
+    "i": "ed77f547c82264c8",
+    "t": "Nový obchod u Brna & okolí",
+    "l": "https://www.x.cz/clanek/1?id=5",
+    "d": "Stavba roste.",
+    "m": "https://www.bing.com/th?id=OVFT.a&pid=News",
+    "c": 1796266680000,
+    "s": "Deník",
+    "k": "ekonomika",
+    "g": "cs"
+   }
+  ],
+  "syms": [
+   [
+    "HBH.DE",
+    true,
+    "https://www.hornbach-holding.de/en/investor-relations/reports-presentations/",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=Hornbach",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/HBH.DE?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/HBH.DE?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "AAPL",
+    true,
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=10-K&owner=include&count=10&CIK=AAPL",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=Apple%20akcie",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/AAPL?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "^GSPC",
+    false,
+    "https://duckduckgo.com/?q=Jm%C3%A9no%20%26%20s.%20annual%20report%20v%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1va%20investor%20relations",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=%22Jm%C3%A9no%20%26%20s.%22",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/%5EGSPC?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "EURCZK=X",
+    false,
+    "https://duckduckgo.com/?q=Jm%C3%A9no%20%26%20s.%20annual%20report%20v%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1va%20investor%20relations",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=kurz%20koruny%20euro",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/EURCZK%3DX?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/EURCZK%3DX?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "BTC-USD",
+    false,
+    "https://duckduckgo.com/?q=Jm%C3%A9no%20%26%20s.%20annual%20report%20v%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1va%20investor%20relations",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=%22Jm%C3%A9no%20%26%20s.%22",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/BTC-USD?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/BTC-USD?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "BRK-B",
+    true,
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=10-K&owner=include&count=10&CIK=BRK-B",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=%22Jm%C3%A9no%20%26%20s.%22",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/BRK-B?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/BRK-B?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "AT0000A2STH3",
+    false,
+    "https://www.investicnicentrum.cz/en/instrument?isin=AT0000A2STH3",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=Erste%20Asset%20Management",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/AT0000A2STH3?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/AT0000A2STH3?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "VWCE.DE",
+    false,
+    "https://duckduckgo.com/?q=Jm%C3%A9no%20%26%20s.%20annual%20report%20v%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1va%20investor%20relations",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=%22Jm%C3%A9no%20%26%20s.%22",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/VWCE.DE?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/VWCE.DE?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "NESN.SW",
+    true,
+    "https://duckduckgo.com/?q=Jm%C3%A9no%20%26%20s.%20annual%20report%20v%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1va%20investor%20relations",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=%22Jm%C3%A9no%20%26%20s.%22",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/NESN.SW?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/NESN.SW?range=10y&interval=3mo&events=div"
+   ],
+   [
+    "WIG20.WA",
+    false,
+    "https://duckduckgo.com/?q=Jm%C3%A9no%20%26%20s.%20annual%20report%20v%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1va%20investor%20relations",
+    "https://www.bing.com/news/search?format=rss&setlang=cs&cc=cz&q=%22Jm%C3%A9no%20%26%20s.%22",
+    "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/WIG20.WA?type=annualOperatingRevenue,annualTotalRevenue,annualNetIncome,annualOperatingIncome,annualStockholdersEquity,annualTotalDebt,quarterlyOperatingRevenue,quarterlyTotalRevenue,quarterlyNetIncome&period1=1450000000&period2=1798372800",
+    "https://query1.finance.yahoo.com/v8/finance/chart/WIG20.WA?range=10y&interval=3mo&events=div"
+   ]
+  ],
+  "big": [
+   [
+    6433889000.0,
+    "6,43 mld. €",
+    "6,43 mld."
+   ],
+   [
+    -138401000.0,
+    "−138 mil. €",
+    "−138 mil."
+   ],
+   [
+    321900000000.0,
+    "322 mld. €",
+    "322 mld."
+   ],
+   [
+    1200000000000.0,
+    "1,20 bil. €",
+    "1,20 bil."
+   ],
+   [
+    74900000.0,
+    "74,9 mil. €",
+    "74,9 mil."
+   ],
+   [
+    9996000.0,
+    "10,00 mil. €",
+    "10,00 mil."
+   ],
+   [
+    1500,
+    "1 500 €",
+    "1 500"
+   ],
+   [
+    0,
+    "0 €",
+    "0"
+   ]
+  ],
+  "growth": [
+   [
+    6.4,
+    6.2,
+    3.2258064516129057
+   ],
+   [
+    -1,
+    2,
+    -150.0
+   ],
+   [
+    1,
+    -2,
+    null
+   ],
+   [
+    1,
+    0,
+    null
+   ],
+   [
+    null,
+    1,
+    null
+   ]
+  ],
+  "arts": [
+   {
+    "i": "0",
+    "t": "Hornbach otevřel obchod",
+    "l": "https://a.cz/0",
+    "d": "",
+    "m": "",
+    "c": 1798372800000,
+    "s": "a",
+    "k": "ekonomika",
+    "g": "cs"
+   },
+   {
+    "i": "1",
+    "t": "Akcie rostou",
+    "l": "https://a.cz/1",
+    "d": "Volkswagenu se daří",
+    "m": "",
+    "c": 1798372800000,
+    "s": "a",
+    "k": "ekonomika",
+    "g": "cs"
+   },
+   {
+    "i": "2",
+    "t": "Dukovany dostaví ČEZ",
+    "l": "https://a.cz/2",
+    "d": "",
+    "m": "",
+    "c": 1798372800000,
+    "s": "a",
+    "k": "ekonomika",
+    "g": "cs"
+   },
+   {
+    "i": "3",
+    "t": "Nic",
+    "l": "https://a.cz/3",
+    "d": "",
+    "m": "",
+    "c": 1798372800000,
+    "s": "a",
+    "k": "ekonomika",
+    "g": "cs"
+   }
+  ],
+  "about": [
+   [
+    "HBH.DE",
+    "Hornbach Holding",
+    [
+     "0"
+    ]
+   ],
+   [
+    "VOW3.DE",
+    "Volkswagen",
+    [
+     "1"
+    ]
+   ],
+   [
+    "CEZ.PR",
+    "ČEZ",
+    [
+     "2"
+    ]
+   ],
+   [
+    "KO",
+    "Coca-Cola",
+    []
+   ]
+  ]
+ },
  "fin": [
   [
    "krypto",
@@ -2393,6 +2785,10 @@
   [
    "watch",
    false
+  ],
+  [
+   "news",
+   true
   ],
   [
    "praha",
@@ -2424,10 +2820,6 @@
   ],
   [
    "cnb",
-   true
-  ],
-  [
-   "news",
    true
   ]
  ],

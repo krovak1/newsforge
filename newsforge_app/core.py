@@ -669,8 +669,8 @@ SKY = [("alerts", "Výstrahy a upozornění", True), ("now", "Teď a po hodinác
        ("words", "Slovy meteorologa", True), ("compare", "Srovnání předpovědí", True)]
 
 # karta Finance
-FIN = [("watch", "Sledované", True), ("praha", "Pražská burza", True), ("indexy", "Světové burzy", True), ("meny", "Měny", True), ("komodity", "Komodity", True), ("krypto", "Kryptoměny", True), ("usa", "Americké akcie", True),
-       ("evropa", "Evropské akcie", False), ("fondy", "Fondy", False), ("cnb", "Kurzovní lístek ČNB a převodník", True), ("news", "Zprávy z ekonomiky", True)]
+FIN = [("watch", "Sledované", True), ("news", "Zprávy z ekonomiky", True), ("praha", "Pražská burza", True), ("indexy", "Světové burzy", True), ("meny", "Měny", True), ("komodity", "Komodity", True), ("krypto", "Kryptoměny", True), ("usa", "Americké akcie", True),
+       ("evropa", "Evropské akcie", False), ("fondy", "Fondy", False), ("cnb", "Kurzovní lístek ČNB a převodník", True)]
 
 
 def layout(saved, sections=SECTIONS):

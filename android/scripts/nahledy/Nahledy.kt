@@ -40,7 +40,10 @@ class AwtPen(override val w: Float, override val h: Float, private val k: Float,
     override fun stretch(img: Any, x: Float, y: Float, w: Float, h: Float, alpha: Float) {
         img as BufferedImage; g.composite = AlphaComposite.SrcOver.derive(alpha); g.drawImage(img, AffineTransform(w / img.width, 0f, 0f, h / img.height, x, y), null); g.composite = AlphaComposite.SrcOver
     }
-    override fun clip(x: Float, y: Float, w: Float, h: Float, r: Float, f: () -> Unit) { val o = g.clip; g.clip(rr(x, y, w, h, r)); f(); g.clip = o }
+    override fun clip(x: Float, y: Float, w: Float, h: Float, r: Float, f: () -> Unit) { val o = g.clip; g.clip(rr(x, y, w, h, r)); f(); g.clip = o 
+        // ořez v Javě má zubaté rohy, u celého widgetu se proto vyhladí
+        if (x == 0f && y == 0f && w == this.w && h == this.h) { g.composite = AlphaComposite.DstOut; g.color = Color.BLACK; g.fill(Area(Rectangle2D.Float(-1f, -1f, w + 2, h + 2)).apply { subtract(Area(rr(x, y, w, h, r))) }); g.composite = AlphaComposite.SrcOver }
+    }
     fun put(o: AwtPen, x: Float, y: Float) = g.drawImage(o.img, AffineTransform(1 / k, 0f, 0f, 1 / k, x, y), null)
 }
 
@@ -129,6 +132,17 @@ fun main(a: Array<String>) {
     // náhledy do nabídky widgetů v telefonu
     res.mkdirs()
     for (k in Draw.KINDS) { val (w, h) = size(k); ImageIO.write(widget(k.id, Look(k.bg), data(if (k.id == "w_velke") "snow" else "partly", if (k.id == "w_velke") "sněžení" else "polojasno", if (k.id == "w_velke") -1 else 7, k.id == "w_velke"), w, h, 1.7f).img, "png", File(res, "nahled_${k.id}.png")) }
+
+    // pozadí podle počasí a denní doby
+    val sky = listOf("Slunečno|sun|jasno|24|2026-07-10T13:20", "Polojasno|partly|polojasno|17|2026-05-10T11:05", "Zataženo|cloud|zataženo|7|2026-12-27T14:43", "Déšť|rain|déšť|9|2026-10-12T10:30", "Bouřka|storm|bouřky|21|2026-07-18T17:10", "Sněžení|snow|sněžení|-2|2026-12-27T11:15", "Mlha|fog|mlha|3|2026-11-08T09:40", "Západ slunce|sun|jasno|19|2026-08-20T19:55", "Jasná noc|moon|jasno|2|2026-12-27T22:18", "Sněžení v noci|snow|sněžení|-6|2026-12-27T21:05")
+    val o = AwtPen(752f, 5 * 236f + 16, 2f, face)
+    o.rect(0f, 0f, o.w, o.h, 0f, Fill(0xFF1B2130.toInt()))
+    sky.forEachIndexed { i, s -> val v = s.split('|'); val now = Core.date(v[4] + ":00+02:00")!!.let { if (v[4][5] == '1' && v[4][6] != '0') it + 3600_000 else it }
+        val p = AwtPen(350f, 200f, 2f, face)
+        Draw.paint("w_hodiny", p, Look("obloha"), WData("Lomnice", forecast(v[1], v[2], v[3].toInt()), home = 49.405 to 16.414, now = now))
+        val x = 17f + i % 2 * 367; val y = 14f + i / 2 * 236
+        o.text(v[0], x + 4, y + 11, 13f, -1); o.put(p, x, y + 18) }
+    ImageIO.write(o.img, "png", File(out, "widgety-pozadi.png"))
 
     fun sheet(name: String, cols: Int, cw: Float, list: List<Pair<String, AwtPen>>) {
         val rows = ArrayList<ArrayList<Pair<String, AwtPen>>>(); var x = 0f

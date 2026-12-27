@@ -177,14 +177,69 @@ class Chart(QWidget):
         p.end()
 
 
+class Years(QWidget):
+    """Sloupce tržeb nebo zisku po letech."""
+    def __init__(self, title, l):
+        super().__init__()
+        self.title, self.l = title, l
+        self.setFixedHeight(140)
+        self.setAccessibleName(title + ": " + ", ".join(f"{n} {market.big(v)}" for n, v in l))
+
+    def paintEvent(self, _e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(qc("muted"))
+        p.setFont(font(self.font(), 12))
+        p.drawText(QRectF(0, 0, self.width(), 16), Qt.AlignmentFlag.AlignVCenter, self.title)
+        top, w = max(abs(v) for _n, v in self.l) or 1, self.width() / len(self.l)
+        for i, (n, v) in enumerate(self.l):
+            h, x = 4 + 66 * abs(v) / top, i * w
+            y = 122 - h
+            g = QLinearGradient(x, y, x + w, 122)
+            g.setColorAt(0, qc("accent") if v >= 0 else qc("danger"))
+            g.setColorAt(1, qc("accent2") if v >= 0 else qc("danger"))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(g)
+            p.drawRoundedRect(QRectF(x + 4, y, w - 8, h), 4, 4)
+            p.setPen(qc("text"))
+            p.setFont(font(self.font(), 11, True))
+            p.drawText(QRectF(x - 4, y - 17, w + 8, 16), Qt.AlignmentFlag.AlignCenter, market.big(v))
+            p.setPen(qc("muted"))
+            p.setFont(font(self.font(), 11))
+            p.drawText(QRectF(x, 124, w, 15), Qt.AlignmentFlag.AlignCenter, n)
+        p.end()
+
+
+def day(d):
+    return f"{int(d[8:])}. {int(d[5:7])}. {d[:4]}"
+
+
+def reports_button(sym, name):
+    return button("Dokumenty fondu" if market.is_fund(sym) else "Výroční zprávy", "external", lambda: webbrowser.open(market.reports_url(sym, name)))
+
+
+def firm_news(app, sym, name):
+    """Zprávy o firmě z vlastních zdrojů i z Bing Zpráv, od nejnovější."""
+    l = {a.id: a for a in [*app.firms.news(sym), *market.about(sym, name, app.feeds.visible())]}
+    return sorted(l.values(), key=lambda a: -a.ts)
+
+
 class StockDialog(QDialog):
     """Podrobnosti jednoho kurzu."""
     def __init__(self, page, sym, name):
         super().__init__(page.window())
         self.app, self.page, self.sym, self.name, self.d, self.rng, self.cache = page.app, page, sym, name, None, "1d", {}
         self.setWindowTitle(name)
-        self.resize(660, 590)
-        v = QVBoxLayout(self)
+        self.resize(700, 760)
+        o = QVBoxLayout(self)
+        o.setContentsMargins(0, 0, 0, 0)
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        box = QWidget()
+        sc.setWidget(box)
+        o.addWidget(sc)
+        v = QVBoxLayout(box)
         v.setContentsMargins(22, 18, 22, 18)
         v.setSpacing(8)
         self.star = button("", "star", self.toggle)
@@ -211,9 +266,54 @@ class StockDialog(QDialog):
         self.facts = QGridLayout()
         self.facts.setVerticalSpacing(6)
         v.addLayout(self.facts)
+        self.more = QVBoxLayout()
+        self.more.setSpacing(8)
+        v.addLayout(self.more)
         v.addWidget(label("Ceny mohou být zpožděné a jsou jen pro přehled, nejde o investiční doporučení.", "Version", True))
         self.head()
         self.load("1d")
+        self.firm()
+        if not self.app.demo:
+            workers.run(lambda: self.app.firms.load(sym, name), lambda ch: self.firm() if ch else None, pool="market")
+
+    def firm(self):
+        """Hospodaření, dividendy, výroční zprávy a zprávy o firmě."""
+        try:
+            wipe(self.more)
+        except RuntimeError:            # okno se mezitím zavřelo
+            return
+        f, r = self.app.firms, self.app.firms.results(self.sym)
+        if r and r["y"]:
+            self.more.addWidget(label("Hospodaření", "H2"))
+            h = QHBoxLayout()
+            h.setSpacing(24)
+            for t, k in (("Tržby", "r"), ("Čistý zisk", "n")):
+                l = [(y["d"][:4], y[k]) for y in r["y"][-5:] if y[k] is not None]
+                if len(l) > 1:
+                    h.addWidget(Years(f"{t}, {r['cur']}", l), 1)
+            self.more.addLayout(h)
+            y = r["y"][-1]
+            l = [(n, market.big(y[k], r["cur"])) for n, k in (("Provozní zisk", "o"), ("Vlastní kapitál", "e"), ("Dluh", "b")) if y.get(k) is not None]
+            if r["q"] and r["q"][-1]["n"] is not None:
+                l.append((f"Čistý zisk za čtvrtletí do {day(r['q'][-1]['d'])}", market.big(r["q"][-1]["n"], r["cur"])))
+            for n, x in l:
+                self.more.addLayout(Flow(label(n, "Muted"), None, label(x, "H3"), stretch=False))
+        d = f.dividends(self.sym)
+        if d:
+            self.more.addWidget(label("Dividendy na akcii", "H2"))
+            w = QWidget()
+            wr = Wrap(18)
+            w.setLayout(wr)
+            for t, a in d[:8]:
+                wr.addWidget(label(f"{stamp(t, '%d.%m.%Y')}  {self.money(a)}"))
+            self.more.addWidget(w)
+        if self.fund or market.is_company(self.sym):
+            self.more.addLayout(Flow(reports_button(self.sym, self.name)))
+        l = firm_news(self.app, self.sym, self.name)[:6]
+        if l:
+            self.more.addWidget(label("Zprávy", "H2"))
+            for c in self.page.cards([core.Story([a]) for a in l], "row"):
+                self.more.addWidget(c)
 
     def money(self, x):
         d = self.d
@@ -385,6 +485,7 @@ class OrderDialog(QDialog):
         return [[self.l.item(i).data(256), self.l.item(i).text()] for i in range(self.l.count())]
 
 
+PARTS = [("kurzy", "Kurzy"), ("zpravy", "Zprávy"), ("firmy", "Moje firmy"), ("vysledky", "Výsledky")]
 LOW = {"big": 250, "card": 178, "row": 340, "line": 420}
 
 
@@ -403,7 +504,39 @@ class FinancePage(Page):
         super().__init__(app, "Finance")
         self.head.addWidget(button("Přidat", "plus", self.pick, "Primary", "Přidat akcii, měnu, komoditu nebo fond"))
         self.head.addWidget(button("Upravit", "edit", self.edit, tip="Upravit kartu Finance"))
-        self.busy, self.conv = False, ["100", "EUR", "CZK"]
+        self.busy, self.conv, self.part, self.one = False, ["100", "EUR", "CZK"], "kurzy", ""
+        self.tabs = {}
+        for k, n in PARTS:
+            b = button(n, None, lambda k=k: self.pick_part(k), "Chip")
+            b.setCheckable(True)
+            b.setChecked(k == self.part)
+            self.tabs[k] = b
+        self.v.insertLayout(1, Flow(*self.tabs.values()))
+
+    def pick_part(self, k):
+        self.part = k
+        for q, b in self.tabs.items():
+            b.setChecked(q == k)
+        self.sc.verticalScrollBar().setValue(0)
+        self.dirty()
+        self.load_firms()
+
+    def load_firms(self):
+        """Zprávy nebo výsledky sledovaných firem, postupně po jedné."""
+        if self.app.demo or self.part not in ("firmy", "vysledky"):
+            return
+        news = self.part == "firmy"
+        l = [(s, n) for s, n in self.app.market.watch if news or market.is_company(s)]
+
+        def job():
+            ch = False
+            for s, n in l:
+                try:
+                    ch = self.app.firms.load(s, n, news) or ch
+                except Exception:  # noqa: BLE001 – jedna firma nesmí zdržet ostatní
+                    pass
+            return ch
+        workers.run(job, lambda ch: self.dirty() if ch else None, pool="firms")
 
     def pick(self):
         PickDialog(self).exec()
@@ -425,6 +558,7 @@ class FinancePage(Page):
     def shown(self):
         super().shown()
         self.load()
+        self.load_firms()
 
     def load(self, force=False):
         if self.busy or self.app.demo:
@@ -445,6 +579,9 @@ class FinancePage(Page):
         app, m = self.app, self.app.market
         view = app.view("finance")
         self.sub.setText(f"Kurzy se nepodařilo načíst: {m.err}." if m.err else f"načteno {stamp(m.at * 1000, '%H:%M').lstrip('0')}" if m.at and time.time() - m.at < 86400 else f"načteno {stamp(m.at * 1000)}" if m.at else "načítám kurzy…")
+        if self.part != "kurzy":
+            {"zpravy": self.fill_news, "firmy": self.fill_firms, "vysledky": self.fill_results}[self.part](view)
+            return self.b.addStretch()
         for k, on in core.layout(app.state.get("opt:fin"), core.FIN):
             if not on:
                 continue
@@ -459,7 +596,7 @@ class FinancePage(Page):
             elif k == "news":
                 l = [s for s in app.stories if s.lead.cat == "ekonomika"][:8]
                 if l:
-                    self.title("Zprávy z ekonomiky", button("Všechny", None, lambda: app.show_news("ekonomika")))
+                    self.title("Zprávy z ekonomiky", button("Všechny", None, lambda: self.pick_part("zpravy")))
                     self.b.addWidget(Grid(self.cards(l, "line" if view == "line" else "row"), 5000 if view == "line" else 340))
             else:
                 g = next((g for g in market.GROUPS if g[0] == k), None)
@@ -468,6 +605,66 @@ class FinancePage(Page):
                     self.b.addWidget(quotes(self, g[2], view))
         self.b.addWidget(label("Kurzy: Yahoo Finance, podílové fondy Vídeňská burza (data OeKB), kurzovní lístek ČNB. Ceny mohou být o 15 i víc minut zpožděné a jsou jen pro přehled, nejde o investiční doporučení.", "Version", True))
         self.b.addStretch()
+
+    def stories(self, l, view, none):
+        if l:
+            self.b.addWidget(Grid(self.cards(l, view), {"big": 290, "card": 226, "row": 340, "line": 5000}[view]))
+        else:
+            self.empty(none)
+
+    def fill_news(self, view):
+        """Finanční zpravodajství ze všech zapnutých zdrojů."""
+        fin = {s["id"] for s in self.app.feeds.active() if s["group"] == "finance"}
+        l = [s for s in self.app.stories if s.lead.cat == "ekonomika" or any(a.src in fin for a in s.items)]
+        self.stories(sorted(l, key=lambda s: -s.lead.ts)[:120], view, "Zatím tu nic není. Finanční zdroje zapnete na kartě Zdroje.")
+
+    def fill_firms(self, view):
+        """Zprávy o tom, co uživatel sleduje."""
+        w = self.app.market.watch
+        if self.one not in {s for s, _n in w}:
+            self.one = ""
+        c = QComboBox()
+        for s, n in [("", "Všechno sledované"), *w]:
+            c.addItem(n, s)
+        c.setCurrentIndex(max(0, c.findData(self.one)))
+        c.activated.connect(lambda _i: (setattr(self, "one", c.currentData()), QTimer.singleShot(0, self.dirty)))
+        self.b.addLayout(Flow(c))
+        l = {a.id: a for s, n in w if self.one in ("", s) for a in firm_news(self.app, s, n)}
+        self.stories([core.Story([a]) for a in sorted(l.values(), key=lambda a: -a.ts)[:120]], view, "O tom, co sledujete, teď nikdo nepíše, nebo se zprávy ještě načítají.")
+
+    def fill_results(self, _view):
+        """Hospodaření, dividendy a výroční zprávy sledovaných firem."""
+        firms = [(s, n) for s, n in self.app.market.watch if market.is_company(s)]
+        if not firms:
+            return self.empty("Mezi sledovanými zatím není žádná firma.", button("Přidat", "plus", self.pick, "Primary"))
+        g = QGridLayout()
+        g.setSpacing(12)
+        cols = 2 if self.width() > 860 else 1
+        for i, (s, n) in enumerate(firms):
+            v = QVBoxLayout()
+            v.setContentsMargins(20, 14, 20, 14)
+            v.setSpacing(6)
+            v.addWidget(label(n, "H2"))
+            r = self.app.firms.results(s)
+            if r and r["y"]:
+                y, o = r["y"][-1], r["y"][-2] if len(r["y"]) > 1 else {}
+                v.addWidget(label(f"Rok končící {day(y['d'])}, změna proti předchozímu roku", "Muted"))
+                for t, k in (("Tržby", "r"), ("Čistý zisk", "n")):
+                    if y[k] is not None:
+                        c = market.growth(y[k], o.get(k))
+                        q = label(market.percent(c) if c is not None else "", "H3")
+                        q.setStyleSheet(f"color: {tone(c).name()}")
+                        v.addLayout(Flow(label(t, "Muted"), None, q, label(market.big(y[k], r["cur"]), "H3"), stretch=False))
+            else:
+                v.addWidget(label("Hospodářské výsledky nejsou k dispozici, nebo se ještě načítají.", "Muted", True))
+            d = self.app.firms.dividends(s)
+            if d:
+                v.addLayout(Flow(label("Poslední dividenda", "Muted"), None, label(f"{market.money(d[0][1], s)}, {stamp(d[0][0], '%d.%m.%Y')}", "H3"), stretch=False))
+            v.addStretch()
+            v.addLayout(Flow(reports_button(s, n), button("Podrobnosti", "chart", lambda s=s, n=n: StockDialog(self, s, n).exec())))
+            g.addWidget(card(v), i // cols, i % cols)
+        self.b.addLayout(g)
+        self.b.addWidget(label("Hospodářské výsledky a dividendy: Yahoo Finance. Zprávy o firmách: vlastní zdroje a Bing Zprávy.", "Version", True))
 
     def cnb(self):
         """Kurzovní lístek a převod mezi měnami."""

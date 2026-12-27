@@ -200,14 +200,10 @@ object Draw {
     }
 
     // ============================================================ podklad
-    private fun rnd(i: Int, k: Int) = run {
-        var x = i * 374_761_393 + k * 668_265_263
-        x = (x xor (x ushr 13)) * 1_274_126_177
-        x = (x xor (x ushr 16)) * 1_103_515_245
-        ((x ushr 8) and 1023) / 1023f
-    }
+    /** Místo na slunce nebo měsíc v pozadí: vedle data, nebo mezi názvem města a podrobnostmi. Malé widgety ho nemají, stačí jejich ikona. */
+    fun place(id: String, w: Float, h: Float) = if (w < 300) 0f else if (clock(id)) .74f else if (id in setOf("w_velke", "w_hodin", "w_detail", "w_dny") && h >= 150) .645f else 0f
 
-    fun back(p: Pen, look: Look, fc: Forecast?, now: Long) {
+    fun back(p: Pen, look: Look, fc: Forecast?, now: Long, home: Pair<Double, Double>? = null, /** Kde je místo na slunce, viz Scene. */ at: Float = 0f) {
         val w = p.w; val h = p.h
         val o = look.opacity * 255 / 100
         fun g(a: Long, b: Long) = Fill(argb(o, a.toInt()), argb(o, b.toInt()), 0f, 0f, w * .25f, h)
@@ -217,28 +213,9 @@ object Draw {
             "sklo" -> p.rect(0f, 0f, w, h, R, Fill(argb(o * 42 / 100, 0x0D1014)))
             "barva" -> p.rect(0f, 0f, w, h, R, Fill(argb(o, mix(look.accent, c(0), .22f)), argb(o, mix(look.accent2, c(0), .38f)), 0f, 0f, w, h))
             else -> {
-                val hour = Weather.local(now).second
-                val night = fc?.icon == "moon" || hour < 6 || hour >= 20
-                val ic = fc?.icon ?: "partly"
-                p.rect(0f, 0f, w, h, R, when (ic) {
-                    "sun", "moon" -> if (night) g(0x0F1B3D, 0x2B3A6B) else g(0x1E73C9, 0x6DB6EC)
-                    "partly" -> if (night) g(0x141F3F, 0x3A4668) else g(0x2C76BE, 0x86B4D8)
-                    "rain", "sleet" -> if (night) g(0x141C2A, 0x35445A) else g(0x3A4D63, 0x6C8399)
-                    "snow" -> if (night) g(0x1C2740, 0x4F607C) else g(0x5A7391, 0x9FB3C8)
-                    "storm" -> g(0x1E1B33, 0x4B4568)
-                    "fog" -> if (night) g(0x272D36, 0x4F5760) else g(0x6F7A85, 0xA3ABB3)
-                    else -> if (night) g(0x1D242E, 0x46505C) else g(0x4E5A68, 0x8A95A1)
-                })
-                p.clip(0f, 0f, w, h, R) {
-                    if (night && ic in setOf("sun", "moon", "partly")) for (i in 0 until 46) p.circle(rnd(i, 1) * w, rnd(i, 2) * h * .8f, .5f + rnd(i, 3) * .7f, Fill(argb((90 + rnd(i, 4) * 150).toInt() * o / 255, 0xFFFFFF)))
-                    if (ic !in setOf("sun", "moon")) for (i in 0 until 7) {
-                        val r = h * (.28f + rnd(i, 5) * .3f)
-                        val cx = rnd(i, 6) * w; val cy = h * (.05f + rnd(i, 7) * .9f)
-                        for (k in 0 until 9) { val t = 1 - k / 10f; p.rect(cx - r * 2.2f * t, cy - r * .32f * t, r * 4.4f * t, r * .64f * t, r * .32f * t, Fill(argb(5 * o / 255, 0xFFFFFF))) }
-                    }
-                    if (ic == "rain" || ic == "sleet" || ic == "storm") for (i in 0 until 60) { val x = rnd(i, 8) * w * 1.1f; val y = rnd(i, 9) * h; p.line(x, y, x - 3f, y + 10f, .8f, argb(34, 0xFFFFFF)) }
-                    if (ic == "snow" || ic == "sleet") for (i in 0 until 50) p.circle(rnd(i, 10) * w, rnd(i, 11) * h, .8f + rnd(i, 12) * 1.3f, Fill(argb(70, 0xFFFFFF)))
-                }
+                val (la, lo) = home ?: (49.8 to 15.5)
+                val (up, down) = Weather.sun(Weather.local(now).first, la, lo); val near = 35 * 60_000L
+                Scene.paint(p, fc?.icon ?: "partly", if (now in up - near..up + near || now in down - near..down + near) 1 else if (now in up..down && fc?.icon != "moon") 0 else 2, look.opacity / 100f, R, Weather.angle(now), at)
             }
         }
     }
@@ -947,7 +924,7 @@ object Draw {
         if (id in setOf("n_velka", "n_mala") && i != null) return story(p, i, id == "n_mala", layer)
         val list = id in setOf("n_seznam", "n_titulky", "m_prehled")
         if (layer != TOP) {
-            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now)
+            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now, d.home, place(id, w, h))
             if (id == "m_prehled") listArea(id, h).let { (a, b) -> p.rect(8f, a - 4, w - 16, h - a - b + 6, 16f, Fill(if (l.light) 0x0D000000 else 0x40000000)) }
         }
         if (layer == BACK) return
@@ -1052,7 +1029,7 @@ object Draw {
 
     /** Pruh pod radarem v kombinovaném widgetu. */
     fun strip(p: Pen, l: Look, d: WData, layer: Int = ALL) {
-        if (layer != TOP) back(p, l, d.fc, d.now)
+        if (layer != TOP) back(p, l, d.fc, d.now, d.home)
         if (layer == BACK) return
         if (d.fc == null) return empty(p, l, if (d.city.isEmpty()) "Klepněte a vyberte město" else "Načítám počasí…")
         val s = fit(p, d, p.w - 26, .95f)

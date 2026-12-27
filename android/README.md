@@ -7,7 +7,7 @@
 - **100 zdrojů** z Česka i Slovenska, každý jde vypnout, vlastní přidáte adresou webu nebo RSS. Hvězdičky 1 až 5 podle veřejných hodnocení médií i podle vás.
 - **Domů** s hlavními zprávami, výběrem Pro vás, sledovanými tématy, kategoriemi, svátkem a krátkým počasím. Stejné zprávy z různých médií jsou v jedné kartě.
 - **Vítr, slunce, měsíc a vzduch:** nárazy větru, pravděpodobnost srážek, východ a západ slunce, fáze měsíce, ovzduší, pyl, odhad biozátěže a upozornění na mlhu, ledovku a sníh.
-- **Finance:** akcie, indexy, měny, komodity, kryptoměny a podílové fondy podle vašeho výběru, grafy, kurzovní lístek ČNB a převodník.
+- **Finance:** akcie, indexy, měny, komodity, kryptoměny a podílové fondy podle vašeho výběru, grafy, kurzovní lístek ČNB a převodník, finanční zpravodajství, zprávy o sledovaných firmách, jejich výsledky, dividendy a výroční zprávy.
 - **Sport:** vlastní karta s výběrem odvětví.
 - **Z okolí:** zprávy o vaší obci a okruhu, který si zvolíte.
 - **Počasí:** po hodinách, dny a dlouhodobý výhled, přehrávaný radar, výstrahy a slovní předpověď ČHMÚ, srovnání pěti zdrojů (Yr, ČHMÚ ALADIN, Open-Meteo, DWD, ECMWF).
@@ -28,6 +28,8 @@ Každý má pět podkladů (obloha podle počasí, tmavý, světlý, sklo, barvy
 
 ![Widgety s počasím](docs/widgety-pocasi.png)
 ![Widgety s radarem](docs/widgety-radar.png)
+![Pozadí podle počasí](docs/widgety-pozadi.png)
+
 ![Widgety s financemi](docs/widgety-finance.png)
 ![Widgety se sportem](docs/widgety-sport.png)
 

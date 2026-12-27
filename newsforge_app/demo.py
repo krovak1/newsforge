@@ -74,7 +74,7 @@ def sky(w):
     w.frames = [(now - (12 - i) * 600_000, _blob(i), i > 12) for i in range(19)]
 
 
-def stocks(m, today):
+def stocks(m, today, firms):
     """Smyšlené kurzy: pro každou značku stejná řada při každém spuštění."""
     import random
 
@@ -91,6 +91,13 @@ def stocks(m, today):
             for i in range(33):
                 v.append(v[-1] + (a - v[-1]) / (34 - i) + r.uniform(-1, 1) * a * .002)
             m.q[s] = {"p": a, "d": a - b, "c": (a - b) / b * 100, "s": [*v, a], "t": now, **({"u": "CZK"} if market.is_fund(s) else {})}
+    for s, _n in m.watch:
+        if market.is_company(s):
+            r = random.Random(s)
+            a, cur = r.uniform(3, 60) * 1e9, market.currency(s)
+            y = [{"d": f"{2021 + i}-12-31", "r": a * (1 + .05 * i), "n": a * r.uniform(.02, .07), "o": a * .08, "e": a * .4, "b": a * .3} for i in range(5)]
+            firms.d[s] = {"res": {"cur": cur, "y": y, "q": [{"d": "2026-09-30", "r": a / 4, "n": a * .01}]}, "div": [[now - i * 365 * 86_400_000, 2.4 - i * .1] for i in range(4)],
+                          "news": [core.Article(core.article_id(f"https://example.org/{s}/{i}"), f"{market.NAMES[s]}: ukázková zpráva číslo {i + 1}", f"https://example.org/{s}/{i}", "Smyšlená zpráva do ukázky.", "", now - (i + 1) * 9 * core.HOUR, "Ukázkový web", "ekonomika").json() for i in range(3)]}
     m.at = time.time()
     today.d = {"r": {"EUR": 24.47, "USD": 22.915, "GBP": 29.238, "PLN": 5.522, "CHF": 26.459, "HUF": .06675, "SEK": 2.18, "NOK": 2.302, "DKK": 3.273, "JPY": .14164, "CAD": 15.936}, "r_day": "23.12.2026"}
 

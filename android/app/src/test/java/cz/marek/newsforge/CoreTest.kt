@@ -120,6 +120,15 @@ class CoreTest {
         for (q in m["find"] as List<*>) { val (s, l) = q as List<*>; same(l, Burza.find(s as String).map { it.sym }) }
         same(m["watched_out"], Burza.watched(m["watched"]).map { listOf(it.sym, it.name) }); same(m["start"], Burza.watched(null).map { listOf(it.sym, it.name) })
         same(m["urls"], listOf(Burza.sparkUrl(listOf("^GSPC", "EURCZK=X", "CEZ.PR")), Burza.chartUrl("^GSPC", "1y"), Burza.searchUrl("coca cola & č")))
+        val f2 = d["company"] as Map<*, *>
+        same(f2["funda_out"], Burza.results(f2["funda"]).map()); same(f2["funda_out"], Results.of(f2["funda_out"])!!.map())
+        same(f2["divi_out"], Burza.dividends(f2["divi"]).map { listOf(it.first, it.second) })
+        same(f2["bing_out"], Burza.news(f2["bing"] as String, d["now"] as Long).map { it.map() })
+        for (q in f2["syms"] as List<*>) { val l = q as List<*>; val s = l[0] as String; same(l.drop(1), listOf(Burza.isCompany(s), Burza.reportsUrl(s, "Jméno & s."), Burza.newsUrl(s, "Jméno & s."), Burza.resultsUrl(s, d["now"] as Long), Burza.dividendsUrl(s))) }
+        for (q in f2["big"] as List<*>) { val (x, a, b) = q as List<*>; val v = (x as Number).toDouble(); same(listOf(a, b), listOf(Burza.big(v, "EUR"), Burza.big(v))) }
+        for (q in f2["growth"] as List<*>) { val (a, b, g) = q as List<*>; same(g, Burza.growth((a as? Number)?.toDouble(), (b as? Number)?.toDouble())) }
+        val own = (f2["arts"] as List<*>).map { Article.of(it)!! }
+        for (q in f2["about"] as List<*>) { val (s, n, l) = q as List<*>; same(l, Burza.about(s as String, n as String, own).map { it.id }) }
         same(d["fin"], Core.layout(listOf(listOf("krypto", true), listOf("watch", false)), Core.FIN).map { listOf(it.first, it.second) })
     }
 

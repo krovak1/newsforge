@@ -41,6 +41,8 @@ object Nav {
     var src by mutableStateOf("")
     var newest by mutableStateOf(false)
     var topic by mutableStateOf("")
+    /** Část karty Finance: kurzy, zpravy, firmy, vysledky. */
+    var fin by mutableStateOf("kurzy")
     var group by mutableStateOf("")
     /** Otevřené přehledy „kdo o tom píše“. */
     val stories = mutableStateListOf<Story>()

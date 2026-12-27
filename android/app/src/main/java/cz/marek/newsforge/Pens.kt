@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -54,9 +56,13 @@ class BitmapPen(override val w: Float, override val h: Float, private val k: Flo
     override fun stretch(img: Any, x: Float, y: Float, w: Float, h: Float, alpha: Float) { p.reset2p(); p.alpha = (alpha * 255).toInt(); g.drawBitmap(img as Bitmap, null, RectF(x, y, x + w, y + h), p); p.alpha = 255 }
 
     override fun clip(x: Float, y: Float, w: Float, h: Float, r: Float, f: () -> Unit) {
-        g.save()
-        g.clipPath(Path().apply { addRoundRect(RectF(x, y, x + w, y + h), r, r, Path.Direction.CW) })
+        // clipPath má zubaté okraje, proto se rohy odmažou až z hotové vrstvy
+        val a = RectF(x, y, x + w, y + h)
+        g.saveLayer(a, null); g.clipRect(a)
         f()
+        fill(Fill(-1)); p.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+        g.drawPath(Path().apply { fillType = Path.FillType.EVEN_ODD; addRect(RectF(x - 1, y - 1, x + w + 1, y + h + 1), Path.Direction.CW); addRoundRect(a, r, r, Path.Direction.CW) }, p)
+        p.xfermode = null
         g.restore()
     }
 

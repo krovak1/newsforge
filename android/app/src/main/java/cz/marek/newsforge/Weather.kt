@@ -292,6 +292,7 @@ object Weather {
         return ms(-w) to ms(w)
     }
 
+    fun angle(ts: Long) = r(phase(ts))
     private fun phase(ts: Long): Double {
         val t = (ts / 1000.0 - 946728000) / 86400 / 36525
         val d = 297.8501921 + 445267.1114034 * t; val m = 357.5291092 + 35999.0502909 * t; val q = 134.9633964 + 477198.8675055 * t

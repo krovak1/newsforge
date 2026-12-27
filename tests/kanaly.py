@@ -152,6 +152,25 @@ FIND = {"quotes": [{"symbol": "HUSQ-B.ST", "longname": "Husqvarna AB (publ)", "s
 FUND = """<html><head><title>AT0000A2STH3 • ERSTE STOCK VALUE (CZK) CZK R01 • Price Data</title><script>var x = "Net Asset Value";</script></head><body><h1 class="a">ERSTE STOCK VALUE (CZK) CZK R01 <small>Price data</small></h1><span>&middot; ISIN: AT0000A2STH3</span>
 <table><thead><tr><th>Net Asset Value</th><th>Chg. % 1D</th><th>Chg. Abs.</th><th>Date, Time</th></tr></thead><tbody><tr><td><i class="down">&#xe900;</i> 1,139.27</td><td>-0.01%</td><td>-0.01</td><td>12/23/2026, 16:00:08</td></tr></tbody></table></body></html>"""
 
+FUNDA = {"timeseries": {"result": [{"meta": {"type": ["annualNetIncome"]}, "annualNetIncome": [{"asOfDate": "2025-02-28", "currencyCode": "EUR", "reportedValue": {"raw": 1.40679E8}}, None, {"asOfDate": "2026-02-28", "currencyCode": "EUR", "reportedValue": {"raw": -1.38401E8}}]},
+         {"annualOperatingRevenue": [{"asOfDate": "2026-02-28", "currencyCode": "EUR", "reportedValue": {"raw": 6.433889E9}}, {"asOfDate": "2025-02-28", "currencyCode": "EUR", "reportedValue": {"raw": 6.199989E9}}]}, {"meta": {"type": ["annualTotalRevenue"]}},
+         {"annualTotalDebt": [{"asOfDate": "2026-02-28", "currencyCode": "EUR", "reportedValue": {"raw": 1.652876E9}}]}, {"quarterlyNetIncome": [{"asOfDate": "2026-08-31", "currencyCode": "EUR", "reportedValue": {"raw": 7.49E7}}]}], "error": None}}
+DIVI = {"chart": {"result": [{"events": {"dividends": {"1": {"amount": 2.4, "date": 1657522800}, "2": {"amount": 2.4, "date": 1783926000}, "3": {"amount": 0, "date": 5}}}}]}}
+BING = """<?xml version="1.0" encoding="utf-8" ?><rss version="2.0" xmlns:News="https://www.bing.com/news/search"><channel><title>Hornbach - Zprávy Bing</title><link>https://www.bing.com/news/</link>
+<item><title>Nový obchod u&#160;Brna &amp; okolí</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;aid=&amp;tid=6b3&amp;url=https%3a%2f%2fwww.x.cz%2fclanek%2f1%3futm_source%3dbing%26id%3d5&amp;c=1&amp;mkt=cs</link><description>Stavba roste.</description>
+<pubDate>Thu, 03 Dec 2026 02:58:00 GMT</pubDate><News:Source>Deník</News:Source><News:Image>http://www.bing.com/th?id=OVFT.a&amp;pid=News</News:Image></item>
+<item><title>Znovu</title><link>https://www.x.cz/clanek/1?id=5</link><pubDate>Thu, 03 Dec 2026 02:58:00 GMT</pubDate></item><item><title>Stará</title><link>https://y.cz/2</link><pubDate>Thu, 03 Dec 2020 02:58:00 GMT</pubDate></item>
+<item><title>Bez zdroje</title><link>https://y.cz/3</link><pubDate>Fri, 04 Dec 2026 02:58:00 GMT</pubDate></item><item><title>Skript</title><link>javascript:x</link><pubDate>Fri, 04 Dec 2026 02:58:00 GMT</pubDate></item></channel></rss>"""
+
+
+def company():
+    syms = ["HBH.DE", "AAPL", "^GSPC", "EURCZK=X", "BTC-USD", "BRK-B", "AT0000A2STH3", "VWCE.DE", "NESN.SW", "WIG20.WA"]
+    l = [core.Article(str(i), t, f"https://a.cz/{i}", d, "", NOW, "a", "ekonomika") for i, (t, d) in enumerate((("Hornbach otevřel obchod", ""), ("Akcie rostou", "Volkswagenu se daří"), ("Dukovany dostaví ČEZ", ""), ("Nic", "")))]
+    return {"funda": FUNDA, "funda_out": market.parse_results(FUNDA), "divi": DIVI, "divi_out": market.parse_dividends(DIVI), "bing": BING, "bing_out": [a.json() for a in market.parse_news(BING, NOW)],
+            "syms": [[s, market.is_company(s), market.reports_url(s, "Jméno & s."), market.news_url(s, "Jméno & s."), market.results_url(s, NOW), market.dividends_url(s)] for s in syms],
+            "big": [[x, market.big(x, "EUR"), market.big(x)] for x in (6.433889e9, -1.38401e8, 3.219e11, 1.2e12, 74.9e6, 9.996e6, 1500, 0)], "growth": [[a, b, market.growth(a, b)] for a, b in ((6.4, 6.2), (-1, 2), (1, -2), (1, 0), (None, 1))],
+            "arts": [a.json() for a in l], "about": [[s, n, [a.id for a in market.about(s, n, l)]] for s, n in (("HBH.DE", "Hornbach Holding"), ("VOW3.DE", "Volkswagen"), ("CEZ.PR", "ČEZ"), ("KO", "Coca-Cola"))]}
+
 
 def finance():
     old = {"p": 1139.28, "d": 1.0, "c": .1, "s": [1138.28, 1139.28], "t": NOW - 5 * 24 * H, "u": "CZK"}
@@ -186,7 +205,7 @@ def build():
         "views": [[p, v, core.view_of({"opt:view": "line", "opt:view.src": "card", "opt:view.news": v}.get, p)] for p, v in (("news", "big"), ("news", "nic"), ("home", ""), ("sport", ""), ("weather", ""), ("src", ""), ("story", ""))],
         "sport": [[t, u, core.sport_of(core.Article("", t, u, "", "", 0, "", "sport"))] for t, u in SPORT],
         "near": near(),
-        "market": finance(), "fin": [[k, on] for k, on in core.layout([["krypto", True], ["watch", False]], core.FIN)],
+        "market": finance(), "company": company(), "fin": [[k, on] for k, on in core.layout([["krypto", True], ["watch", False]], core.FIN)],
         "merge": {"a": s1, "b": {"items": s2}, "now": NOW, "out": state.prune(state.merge([s1, state.parse({"items": s2})]), NOW)},
         "weather": {"yr": yr(), "yr_out": weather.parse_yr(yr(), NOW), "om": om(), "om_out": weather.parse_om("om", om(), NOW),
                     "cap": CAP, "cap_out": {k: weather.parse_cap(CAP, k, NOW) for k in ("RPJM", "RPKV", "RPSC", "RPPH", "")}, "words": WORDS, "words_out": weather.parse_words(WORDS),

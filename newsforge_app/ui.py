@@ -41,9 +41,10 @@ class MainWindow(QMainWindow):
         self.today = today.Today()
         self.weather = weather.Weather(self.state)
         self.market = market.Market(self.state)
+        self.firms = market.Company()
         if demo_mode:
             demo.sky(self.weather)
-            demo.stocks(self.market, self.today)
+            demo.stocks(self.market, self.today, self.firms)
         self.stories, self.busy, self.gen, self.really, self.back = [], False, 0, False, "home"
         self.names, self.rates, self.near = {}, {}, []
         self.setWindowTitle(config.APP)

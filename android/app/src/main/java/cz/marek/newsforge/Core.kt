@@ -579,8 +579,8 @@ object Core {
         Triple("words", "Slovy meteorologa", true), Triple("compare", "Srovnání předpovědí", true))
 
     /** Karta Finance. */
-    val FIN = listOf(Triple("watch", "Sledované", true), Triple("praha", "Pražská burza", true), Triple("indexy", "Světové burzy", true), Triple("meny", "Měny", true), Triple("komodity", "Komodity", true), Triple("krypto", "Kryptoměny", true), Triple("usa", "Americké akcie", true),
-        Triple("evropa", "Evropské akcie", false), Triple("fondy", "Fondy", false), Triple("cnb", "Kurzovní lístek ČNB a převodník", true), Triple("news", "Zprávy z ekonomiky", true))
+    val FIN = listOf(Triple("watch", "Sledované", true), Triple("news", "Zprávy z ekonomiky", true), Triple("praha", "Pražská burza", true), Triple("indexy", "Světové burzy", true), Triple("meny", "Měny", true), Triple("komodity", "Komodity", true), Triple("krypto", "Kryptoměny", true), Triple("usa", "Americké akcie", true),
+        Triple("evropa", "Evropské akcie", false), Triple("fondy", "Fondy", false), Triple("cnb", "Kurzovní lístek ČNB a převodník", true))
 
     /** Uložené pořadí karty doplněné o řady z novějších verzí. */
     fun layout(saved: Any?, sections: List<Triple<String, String, Boolean>> = SECTIONS): List<Pair<String, Boolean>> {

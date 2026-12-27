@@ -257,6 +257,7 @@ def test_vzhled_na_vsech_kartach():
 
 def test_finance():
     from newsforge_app import finance_page as fp
+    from newsforge_app.widgets import StoryCard
 
     def seen(q, cls):
         app.processEvents()
@@ -284,6 +285,14 @@ def test_finance():
         d.g.at = 3
         assert not d.grab().isNull()
         d.close()
+    for part in ("zpravy", "firmy", "vysledky"):
+        p.pick_part(part)
+        assert not p.tabs["kurzy"].isChecked() and p.tabs[part].isChecked()
+        if part == "vysledky":
+            assert sum(b.text().strip() == "Výroční zprávy" for b in seen(p, fp.button("").__class__)) == 5
+        else:
+            assert len(seen(p, StoryCard)) >= 3, part
+    p.pick_part("kurzy")
     k = fp.PickDialog(p)
     assert len(k.findChildren(fp.QCheckBox)) > 70
     k.e.setText("husq")
