@@ -480,8 +480,8 @@ private fun NewsTab(sport: Boolean) {
                 Chips(listOf("sport" to "Všechen sport") + Core.SPORTS.filter { it.first in have || "sport:" + it.first == cat }.map { "sport:" + it.first to it.second }, cat) { Nav.sport = it }
             } else Chips(listOf("" to "Všechno", "near" to "Okolí") + Core.CATS, cat) { Nav.cat = it }
             if (cat == "near") TextButton(onClick = { place = true }) { Icon(if (Where.follow) Icons.Default.MyLocation else Icons.Default.Place, null, Modifier.size(18.dp)); Text((Sky.city?.name ?: "Vybrat místo") + " a okolí ${Store.int("opt:near", 25)} km", Modifier.padding(start = 6.dp)) }
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(!new, { Nav.newest = false }, { Text("Důležité") }); FilterChip(new, { Nav.newest = true }, { Text("Nejnovější") }); FilterChip(unread, { unread = !unread }, { Text("Nepřečtené") })
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(!new, { Nav.newest = false }, { Text("Důležité") }); FilterChip(new, { Nav.newest = true }, { Text("Nejnovější") }); FilterChip(unread, { unread = !unread }, { Text("Nepřečtené", maxLines = 1, softWrap = false) })
             }
             if (src.isNotEmpty()) InputChip(true, { Nav.src = "" }, { Text("Jen " + News.name(src)) }, trailingIcon = { Icon(Icons.Default.Close, "Zrušit filtr", Modifier.size(16.dp)) })
         }

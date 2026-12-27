@@ -150,10 +150,14 @@ private fun RiskCard() = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(
     Text("Odvozeno z předpovědi, není to výstraha ČHMÚ. Co hlídat, vyberete v Nastavení.", fontSize = 11.sp, color = Dim)
 }
 
+/** Tři sloupce jen tam, kde se do nich vejdou celá slova i v širším písmu. */
+@Composable
+private fun factCols(v: String) = LocalConfiguration.current.let { if (wide()) 6 else if (v == "big" || it.screenWidthDp / it.fontScale < 400) 2 else 3 }
+
 /** Údaje ve sloupcích: nadpis, hodnota, poznámka. */
 @Composable
-private fun Facts(l: List<Triple<String, String, String>>, v: String) = FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (wide()) 6 else if (v == "big") 2 else 3, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    val n = if (wide()) 6 else if (v == "big") 2 else 3
+private fun Facts(l: List<Triple<String, String, String>>, v: String) = FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = factCols(v), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val n = factCols(v)
     l.forEach { (a, b, c) -> Column(Modifier.weight(1f)) { Text(a, fontSize = 12.sp, color = Dim); Text(b, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp); if (c.isNotEmpty() && v != "line") Text(c, fontSize = 11.sp, lineHeight = 14.sp, color = Dim) } }
     repeat((n - l.size % n) % n) { Spacer(Modifier.weight(1f)) }
 }

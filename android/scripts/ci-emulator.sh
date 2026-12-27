@@ -47,11 +47,10 @@ text 06-pocasi | grep -q "Pocitově" || fail "Předpověď se nenačetla" "$(tex
 for n in 1 2 3 4; do adb shell input swipe 160 520 160 120 300; sleep 2; shot "06-pocasi$n"; done; crash "Počasí dole"
 cat shots/06-pocasi?.xml | grep -q "Další dny" || fail "Chybí Další dny" ""
 for n in 5 6 7 8; do adb shell input swipe 160 520 160 120 300; sleep 2; shot "06-pocasi$n"; done; crash "Počasí úplně dole"
-cat shots/06-pocasi?.xml | grep -q "Slunce a měsíc" || fail "Chybí Slunce a měsíc" ""
+cat shots/06-pocasi?.xml | grep -q "Východ" || fail "Chybí Slunce a měsíc" ""
 for v in "Velké karty" Karty Kompaktní Řádky; do go "--es karta weather" 2; ui 06v; tap "Vzhled karty" 06v; sleep 2; ui 06v; tap "$v" 06v; sleep 3; shot "06-$v"; crash "Počasí: $v"; done
 for m in Letecká Šedá Tmavá Mapa; do ui 06m; text 06m | grep -q "$m" && { tap "$m" 06m; sleep 7; shot "06-mapa-$m"; crash "mapa $m"; }; done
-nahoru() { for _ in $(seq 10); do adb shell input swipe 160 180 160 560 120; done; sleep 1; }
-nahoru
+adb shell am force-stop $PKG; go "--es karta weather" 8          # znovu od začátku stránky
 # místo podle GPS: povolit, podstrčit polohu v Brně a zkontrolovat název
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION; adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION
 adb emu geo fix 16.607 49.195 >/dev/null; go "--ez gps true --es karta weather" 6; for _ in 1 2 3 4; do adb emu geo fix 16.607 49.195 >/dev/null; sleep 4; done
@@ -60,7 +59,7 @@ go "--es karta news:near" 5; shot 06-okoli; has 06-okoli "a okolí"; crash "zpr�
 # widgety nakreslené stejně jako na ploše
 for g in pocasi radar zpravy sport; do
   go "--es widgety $g" 14; shot "07-widgety-$g"; crash "widgety $g"
-  for n in 1 2 3; do adb shell input swipe 160 480 160 140 300; sleep 2; shot "07-widgety-$g$n"; done; crash "widgety $g dole"; adb shell input keyevent 4; sleep 1
+  for n in 1 2 3 4; do adb shell input swipe 160 520 160 140 400; sleep 2; shot "07-widgety-$g$n"; done; crash "widgety $g dole"; adb shell input keyevent 4; sleep 1
 done
 adb shell dumpsys appwidget | grep -c "$PKG" | tee /tmp/w; [ "$(cat /tmp/w)" -ge 22 ] || fail "Nabídka widgetů je neúplná" "$(cat /tmp/w)"
 # společný stav přes oba cloudy

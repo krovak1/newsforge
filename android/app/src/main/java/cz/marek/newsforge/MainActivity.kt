@@ -91,16 +91,25 @@ class MainActivity : ComponentActivity() {
         i?.removeExtra("widgety")
     }
 
-    /** Jen ladicí sestavení: nakreslí widgety jedné skupiny do okna, aby je zkouška v emulátoru viděla. */
+    /** Jen ladicí sestavení: vloží widgety jedné skupiny do okna stejně, jako to dělá plocha, aby je zkouška v emulátoru viděla ve skutečné velikosti. */
     private fun showWidgets(group: String) = App.scope.launch {
         News.load(); Sky.load()
         if (group == "radar") Sky.radar()
-        val v = Draw.KINDS.filter { it.group == group }.mapIndexed { n, k -> Triple(k, Widgets.views(k, 900 + n, if (k.w == 4) 320f else 160f, listOf(0f, 66f, 180f, 200f, 260f, 300f)[k.h]), if (k.w == 4) 320 else 160) }
+        fun h(k: Kind) = listOf(0, 66, if (k.w == 4) 200 else 150, 220, 290, 330)[k.h]
+        // hlášená velikost se od skutečné záměrně liší, jako u mnoha ploch
+        val v = Draw.KINDS.filter { it.group == group }.mapIndexed { n, k -> Triple(k, Widgets.views(k, 900 + n, if (k.w == 4) 300f else 150f, h(k) * .9f), if (k.w == 4) 300 else 150) }
         App.ui {
             val d = resources.displayMetrics.density
-            val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF26334D.toInt()) }
-            for ((k, r, w) in v) box.addView(r.apply(applicationContext, box), LinearLayout.LayoutParams((w * d).toInt(), (listOf(0, 66, 180, 200, 260, 300)[k.h] * d).toInt()).apply { setMargins(10, 10, 10, 10) })
-            Dialog(this@MainActivity).apply { setContentView(ScrollView(this@MainActivity).apply { addView(box) }); show() }
+            val all = android.appwidget.AppWidgetManager.getInstance(this@MainActivity).installedProviders
+            val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF26334D.toInt()); setPadding(0, (30 * d).toInt(), 0, 0) }
+            for ((k, r, w) in v) {
+                val host = android.appwidget.AppWidgetHostView(this@MainActivity)
+                host.setAppWidget(900, all.first { it.provider.className == CLASSES.getValue(k.id).name })
+                host.setPadding(0, 0, 0, 0)
+                host.updateAppWidget(r)
+                box.addView(host, LinearLayout.LayoutParams((w * d).toInt(), (h(k) * d).toInt()).apply { setMargins((8 * d).toInt(), 10, 0, 10) })
+            }
+            Dialog(this@MainActivity, android.R.style.Theme_Black_NoTitleBar).apply { setContentView(ScrollView(this@MainActivity).apply { addView(box) }); show() }
         }
     }
 
