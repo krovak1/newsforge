@@ -27,6 +27,23 @@ interface Pen {
     /** Celý obrázek roztažený do obdélníku (radar). */
     fun stretch(img: Any, x: Float, y: Float, w: Float, h: Float, alpha: Float)
     fun clip(x: Float, y: Float, w: Float, h: Float, r: Float, f: () -> Unit)
+    /** Místo, které zabírá ikona nebo fotka; využívá ho jen zkouška překryvů. */
+    fun zone(name: String, x: Float, y: Float, w: Float, h: Float) {}
+}
+
+/** Část plochy s vlastním počátkem. */
+class Part(private val p: Pen, private val x0: Float, private val y0: Float, override val w: Float, override val h: Float) : Pen {
+    private fun f(f: Fill) = Fill(f.a, f.b, f.x1 + x0, f.y1 + y0, f.x2 + x0, f.y2 + y0)
+    override fun rect(x: Float, y: Float, w: Float, h: Float, r: Float, f: Fill) = p.rect(x + x0, y + y0, w, h, r, f(f))
+    override fun circle(x: Float, y: Float, r: Float, f: Fill) = p.circle(x + x0, y + y0, r, f(f))
+    override fun line(x1: Float, y1: Float, x2: Float, y2: Float, width: Float, c: Int) = p.line(x1 + x0, y1 + y0, x2 + x0, y2 + y0, width, c)
+    override fun poly(p: FloatArray, f: Fill?, stroke: Float, c: Int) = this.p.poly(FloatArray(p.size) { p[it] + if (it % 2 == 0) x0 else y0 }, f?.let { f(it) }, stroke, c)
+    override fun text(s: String, x: Float, base: Float, size: Float, c: Int, bold: Boolean, align: Int, shadow: Boolean) = p.text(s, x + x0, base + y0, size, c, bold, align, shadow)
+    override fun measure(s: String, size: Float, bold: Boolean) = p.measure(s, size, bold)
+    override fun image(img: Any, x: Float, y: Float, w: Float, h: Float, r: Float) = p.image(img, x + x0, y + y0, w, h, r)
+    override fun stretch(img: Any, x: Float, y: Float, w: Float, h: Float, alpha: Float) = p.stretch(img, x + x0, y + y0, w, h, alpha)
+    override fun clip(x: Float, y: Float, w: Float, h: Float, r: Float, f: () -> Unit) = p.clip(x + x0, y + y0, w, h, r, f)
+    override fun zone(name: String, x: Float, y: Float, w: Float, h: Float) = p.zone(name, x + x0, y + y0, w, h)
 }
 
 /** Zpráva ve widgetu. */
@@ -57,7 +74,7 @@ class Kind(val id: String, val name: String, val desc: String, val w: Int, val h
 
 object Draw {
     val KINDS = listOf(
-        Kind("w_hodiny", "Počasí s hodinami", "Hodiny, počasí teď a šest dní", 4, 3, "pocasi", "obloha"),
+        Kind("w_hodiny", "Počasí s hodinami", "Hodiny, počasí teď a týden", 4, 2, "pocasi", "obloha"),
         Kind("w_hodin", "Počasí po hodinách", "Teď a křivka teploty na dalších hodin", 4, 2, "pocasi", "obloha"),
         Kind("w_dny", "Počasí na týden", "Teď a sedm dní pod sebou", 4, 3, "pocasi", "tmavy"),
         Kind("w_velke", "Počasí velké", "Teď, po hodinách, dny a výstrahy", 4, 4, "pocasi", "obloha"),
@@ -65,7 +82,7 @@ object Draw {
         Kind("w_male", "Počasí malé", "Teplota, ikona a dnešní rozsah", 2, 2, "pocasi", "obloha"),
         Kind("w_mini", "Počasí mini", "Jen ikona a teplota", 2, 1, "pocasi", "sklo"),
         Kind("w_detail", "Počasí podrobně", "Vítr, srážky, slunce, měsíc, ovzduší a biozátěž", 4, 3, "pocasi", "obloha"),
-        Kind("r_mapa", "Radar", "Přehrávaný radar celého Česka", 4, 3, "radar", "puvodni"),
+        Kind("r_mapa", "Radar", "Přehrávaný radar celého Česka", 4, 2, "radar", "puvodni"),
         Kind("r_okoli", "Radar okolí", "Radar přiblížený na vaše město", 2, 2, "radar", "puvodni"),
         Kind("r_pocasi", "Radar a počasí", "Radar a pod ním počasí teď a dny", 4, 4, "radar", "puvodni"),
         Kind("n_seznam", "Seznam zpráv", "Posuvný seznam s fotkami", 4, 4, "zpravy", "tmavy"),
@@ -154,6 +171,7 @@ object Draw {
 
     /** Barevná ikona počasí do čtverce s × s. */
     fun icon(p: Pen, name: String, x: Float, y: Float, s: Float) {
+        p.zone("ikona", x + s * .1f, y + s * .12f, s * .8f, s * .78f)
         val front = Fill(c(0xF1F6FC), c(0xBCCDE0), x, y + s * .2f, x, y + s * .78f)
         val back = Fill(c(0xAFC1D6), c(0x8FA5BE), x, y + s * .4f, x, y + s * .78f)
         val grey = Fill(c(0xC6D0DC), c(0x8C9CAF), x, y + s * .1f, x, y + s * .7f)
@@ -231,20 +249,30 @@ object Draw {
 
     private fun days(p: Pen, l: Look, d: WData, x: Float, y: Float, w: Float, h: Float, from: Int, most: Int) {
         val f = d.fc ?: return
-        val s = min(1.25f, h / 72f)
-        val n = min(most, min(f.days.size - from, (w / (46 * s)).toInt()))
-        if (n > 0) for (i in 0 until n) f.days[from + i].let { col(dayShort(it.d), l, p, x + i * w / n, y + (h - 72 * s) / 2, w / n, it, s) }
+        val v = f.days.drop(from)
+        if (v.isEmpty()) return
+        // sloupec musí pobrat obě teploty i v širokém písmu
+        val one = max(38f, v.take(most).maxOf { p.measure(deg(it.hi), 17f, true) + p.measure(deg(it.lo), 12f) } + 9)
+        val s0 = min(1.35f, h / 74f)
+        val n = min(min(most, v.size), max(1, (w / (one * min(s0, 1f))).toInt()))
+        val s = min(s0, w / n / one)
+        for (i in 0 until n) col(dayShort(v[i].d), l, p, x + i * w / n, y + (h - 72 * s) / 2, w / n, v[i], s)
     }
 
     fun chart(p: Pen, l: Look, hs: List<Hour>, x: Float, y: Float, w: Float, h: Float) {
-        val n = min(hs.size, max(4, (w / 40).toInt()))
-        if (n < 2) return
+        val label = hs.take(24).maxOfOrNull { p.measure(deg(it.t), 12f, true) } ?: return
+        val n = min(hs.size, max(3, (w / max(38f, label + 8)).toInt()))
+        if (n < 2 || h < 34) return
         val step = w / n
         val v = hs.take(n)
         val lo = v.minOf { it.t }; val hi = v.maxOf { it.t }
-        val top = y + (if (h > 74) 40 else 16); val bot = y + h - 18
+        val icons = h > 74
+        // nízký pruh: jen teploty a hodiny, na křivku není místo
+        if (h < 52) return v.forEachIndexed { i, q -> val cx = x + (i + .5f) * step
+            p.text(deg(q.t), cx, y + h / 2 - 1, 12.5f, l.text, true, 1, l.shadow); p.text("${Weather.local(q.h).second}", cx, y + h / 2 + 14, 11f, l.dim, false, 1, l.shadow) }
+        val top = y + if (icons) 42 else 18; val bot = y + h - 18
         val pts = FloatArray(n * 2)
-        v.forEachIndexed { i, q -> pts[i * 2] = x + (i + .5f) * step; pts[i * 2 + 1] = bot - 4 - (q.t - lo).toFloat() / max(1, hi - lo) * (bot - 4 - top) }
+        v.forEachIndexed { i, q -> pts[i * 2] = x + (i + .5f) * step; pts[i * 2 + 1] = bot - 3 - (q.t - lo).toFloat() / max(1, hi - lo) * (bot - 3 - top) }
         val mx = max(2.0, v.maxOf { it.mm })
         v.forEachIndexed { i, q -> if (q.mm > 0) { val k = max(2.5f, (q.mm / mx).toFloat() * (bot - top) * .8f); p.rect(x + i * step + step * .28f, bot - k, step * .44f, k, 2.5f, Fill(argb(150, 0x4FB6F7))) } }
         val sm = FloatArray((n - 1) * 20 + 2)
@@ -256,32 +284,43 @@ object Draw {
         p.poly(sm, null, 2f, line)
         v.forEachIndexed { i, q ->
             val cx = pts[i * 2]
-            if (h > 74) icon(p, q.icon, cx - 11, y, 22f)
-            p.text(deg(q.t), cx, pts[i * 2 + 1] - 6, 12f, l.text, true, 1, l.shadow)
-            p.text("${Weather.local(q.h).second}", cx, y + h - 4, 11f, l.dim, false, 1, l.shadow)
+            if (icons) icon(p, q.icon, cx - 11, y, 22f)
+            // popisek nad nejvyšším místem křivky pod sebou, aby ho čára neškrtala
+            val half = p.measure(deg(q.t), 12f, true) / 2 + 1
+            val ly = (0 until sm.size / 2).filter { kotlin.math.abs(sm[it * 2] - cx) <= half }.minOf { sm[it * 2 + 1] }
+            p.text(deg(q.t), cx, ly - 6, 12f, l.text, true, 1, l.shadow)
+            p.text("${Weather.local(q.h).second}", cx, y + h - 3, 11f, l.dim, false, 1, l.shadow)
         }
     }
 
+    /** Počasí teď v jednom řádku vysokém 48·s. Údaje, na které není místo, se vynechají. */
     private fun nowRow(p: Pen, l: Look, d: WData, x: Float, y: Float, w: Float, s: Float, extra: Boolean) {
         val f = d.fc ?: return
-        icon(p, f.icon, x, y, 48 * s)
         val t = deg(f.t)
-        p.text(t, x + 52 * s, y + 36 * s, 38 * s, l.text, false, 0, l.shadow)
-        val tx = x + 52 * s + p.measure(t, 38 * s) + 8 * s
-        val right = if (extra) 62 * s else 0f
-        p.text(cut(p, d.city, w - (tx - x) - right, 14.5f * s, true), tx, y + 20 * s, 14.5f * s, l.text, true, 0, l.shadow)
+        val used = 52 * s + p.measure(t, 38 * s)
+        icon(p, f.icon, x, y, 48 * s)
+        p.text(t, x + 52 * s, y + 38 * s, 38 * s, l.text, false, 0, l.shadow)
+        val tx = x + used + 9 * s
+        val side = listOfNotNull(f.feels?.let { "pocit ${deg(it)}" }, f.wind?.let { "vítr $it m/s" })
+        val sideW = (side.maxOfOrNull { p.measure(it, 12.5f * s) } ?: 0f) + 10 * s
+        val more = extra && side.isNotEmpty() && w - used - 9 * s - sideW > 84 * s
+        val room = x + w - tx - if (more) sideW else 0f
+        if (room < 34 * s) return
         val a = d.alerts.firstOrNull()
         val sub = a?.event ?: f.text.ifEmpty { "teď" }.replaceFirstChar { it.uppercase() }
-        if (a != null) warn(p, tx, y + 26 * s, 13 * s, a.level)
-        p.text(cut(p, sub, w - (tx - x) - right - if (a != null) 17 * s else 0f, 13.5f * s), tx + if (a != null) 17 * s else 0f, y + 38 * s, 13.5f * s, if (a != null && l.bg == "tmavy") LEVEL.getValue(a.level) else if (a != null) l.text else l.dim, a != null, 0, l.shadow)
-        if (extra) {
-            f.feels?.let { p.text("pocit ${deg(it)}", x + w, y + 20 * s, 12.5f * s, l.dim, false, 2, l.shadow) }
-            f.wind?.let { p.text("vítr $it m/s", x + w, y + 38 * s, 12.5f * s, l.dim, false, 2, l.shadow) }
-        }
+        p.text(cut(p, d.city, room, 14.5f * s, true), tx, y + 20 * s, 14.5f * s, l.text, true, 0, l.shadow)
+        val sx = if (a != null) 17 * s else 0f
+        if (a != null) warn(p, tx, y + 27 * s, 13 * s, a.level)
+        p.text(cut(p, sub, room - sx, 13.5f * s, a != null), tx + sx, y + 39 * s, 13.5f * s, if (a != null && l.bg == "tmavy") LEVEL.getValue(a.level) else if (a != null) l.text else l.dim, a != null, 0, l.shadow)
+        if (more) side.forEachIndexed { i, v -> p.text(v, x + w, y + (20 + i * 19) * s, 12.5f * s, l.dim, false, 2, l.shadow) }
     }
+
+    /** Měřítko řádku s počasím, aby se do šířky vešla ikona, teplota a aspoň kus názvu. */
+    private fun fit(p: Pen, d: WData, w: Float, most: Float) = d.fc?.let { min(most, w / (61 + p.measure(deg(it.t), 38f) + p.measure(d.city, 14.5f, true).coerceIn(50f, 92f) + 2)) } ?: most
 
     val LEVEL = mapOf(2 to c(0xFACC15), 3 to c(0xFB923C), 4 to c(0xF87171))
     fun warn(p: Pen, x: Float, y: Float, s: Float, level: Int) {
+        p.zone("výstraha", x, y, s, s)
         p.poly(floatArrayOf(x + s / 2, y, x + s, y + s * .92f, x, y + s * .92f), Fill(LEVEL[level] ?: LEVEL.getValue(2)))
         p.line(x + s / 2, y + s * .34f, x + s / 2, y + s * .6f, s * .1f, c(0x201000)); p.circle(x + s / 2, y + s * .76f, s * .06f, Fill(c(0x201000)))
     }
@@ -292,22 +331,31 @@ object Draw {
         if (n < 1) return
         val v = f.days.take(n)
         val lo = v.minOf { it.lo }; val hi = v.maxOf { it.hi }
-        val rh = h / n
+        val rh = min(34f, h / n); val y0 = y + (h - rh * n) / 2
+        val s = min(24f, rh)
+        // sloupce podle skutečné šířky textu; když se nevejdou, ustoupí nejdřív dlouhé názvy, pak srážky a nakonec pruh
+        fun names(long: Boolean) = v.mapIndexed { i, q -> if (i == 0) "Dnes" else if (long) LONG[LocalDate.parse(q.d).dayOfWeek.value - 1] else dayShort(q.d) }
+        fun wide(l: List<String>, size: Float, bold: Boolean = false) = l.maxOf { p.measure(it, size, bold) }
+        val rain = v.map { if (it.mm > 0) mm(it.mm) + " mm" else "" }
+        val loW = wide(v.map { deg(it.lo) }, 12.5f); val hiW = wide(v.map { deg(it.hi) }, 13f, true)
+        fun rest(long: Boolean, wet: Boolean) = w - max(wide(names(long), 13f), p.measure("Dnes", 13f, true)) - 8 - s - (if (wet) wide(rain, 11f) + 12 else 6f) - loW - hiW - 14
+        val long = rest(true, true) >= 56
+        val wet = long || rest(false, true) >= 40
+        val bw = rest(long, wet)
+        val name = names(long)
+        val ix = x + max(wide(name, 13f), p.measure("Dnes", 13f, true)) + 8
         v.forEachIndexed { i, q ->
-            val b = y + i * rh + rh / 2 + 4.6f
-            p.text(if (i == 0) "Dnes" else if (w > 230) LONG[LocalDate.parse(q.d).dayOfWeek.value - 1] else dayShort(q.d), x, b, 13f, l.text, i == 0, 0, l.shadow)
-            val s = min(24f, rh)
-            val ix = x + if (w > 230) 70 else 40
-            icon(p, q.icon, ix, y + i * rh + (rh - s) / 2, s)
-            if (q.mm > 0 && w > 200) p.text(mm(q.mm) + " mm", ix + 30, b, 11f, if (l.light) c(0x0284C7) else if (l.bg == "tmavy") c(0x7CC7FA) else c(0xE2F3FF), false, 0, l.shadow)
-            val bx = ix + if (w > 200) 92 else 52
-            val bw = x + w - 32 - bx
-            p.text(deg(q.lo), bx - 6, b, 12.5f, l.dim, false, 2, l.shadow)
-            if (bw > 10) {
+            val b = y0 + i * rh + rh / 2 + 4.6f
+            p.text(name[i], x, b, 13f, l.text, i == 0, 0, l.shadow)
+            icon(p, q.icon, ix, y0 + i * rh + (rh - s) / 2, s)
+            if (wet && rain[i].isNotEmpty()) p.text(rain[i], ix + s + 6, b, 11f, if (l.light) c(0x0284C7) else if (l.bg == "tmavy") c(0x7CC7FA) else c(0xE2F3FF), false, 0, l.shadow)
+            val bx = x + w - hiW - 7 - max(0f, bw)
+            p.text(deg(q.lo), bx - 7, b, 12.5f, l.dim, false, 2, l.shadow)
+            if (bw > 14) {
                 val r = max(1, hi - lo).toFloat()
                 p.rect(bx, b - 7, bw, 5f, 2.5f, Fill(l.hair))
                 val a = bx + (q.lo - lo) / r * bw; val e = bx + (q.hi - lo) / r * bw
-                p.rect(a, b - 7, max(5f, e - a), 5f, 2.5f, Fill(tone(q.lo), tone(q.hi), a, 0f, max(a + 5, e), 0f))
+                p.rect(min(a, bx + bw - 5), b - 7, max(5f, e - a), 5f, 2.5f, Fill(tone(q.lo), tone(q.hi), a, 0f, max(a + 5, e), 0f))
             }
             p.text(deg(q.hi), x + w, b, 13f, l.text, true, 2, l.shadow)
         }
@@ -321,6 +369,7 @@ object Draw {
     }
 
     fun refresh(p: Pen, x: Float, y: Float, s: Float, col: Int) {
+        p.zone("obnovit", x + 2, y + 2, s - 4, s - 4)
         val r = s * .36f
         val pts = FloatArray(50) { i -> val a = Math.toRadians(-20.0 + 300.0 * (i / 2) / 24); (if (i % 2 == 0) x + s / 2 + r * cos(a) else y + s / 2 + r * sin(a)).toFloat() }
         p.poly(pts, null, s * .095f, col)
@@ -330,7 +379,7 @@ object Draw {
         p.poly(floatArrayOf(ex + tx * .27f, ey + ty * .27f, ex + nx * .19f, ey + ny * .19f, ex - nx * .19f, ey - ny * .19f), Fill(col))
     }
 
-    private fun empty(p: Pen, l: Look, s: String) = wrap(p, s, p.w - 40, 14f, 3).let { v -> v.forEachIndexed { i, t -> p.text(t, p.w / 2, p.h / 2 + 5 + (i - (v.size - 1) / 2f) * 19, 14f, l.text, false, 1, l.shadow) } }
+    private fun empty(p: Pen, l: Look, s: String) = wrap(p, s, p.w - 32, 14f, max(1, min(3, (p.h / 20).toInt()))).let { v -> v.forEachIndexed { i, t -> p.text(t, p.w / 2, p.h / 2 + 5 + (i - (v.size - 1) / 2f) * 19, 14f, l.text, false, 1, l.shadow) } }
 
     // ============================================================ vítr, slunce a měsíc
     /** Měsíc při úhlu fáze a (0 nov, 90 první čtvrť, 180 úplněk), jak ho vidíme od nás. */
@@ -396,30 +445,36 @@ object Draw {
 
     private fun detail(p: Pen, l: Look, d: WData, y0: Float) {
         val hs = (d.more?.get("hours") as? List<*>).orEmpty().map { it as Map<*, *> }
-        val wide = p.w > 300
         val a = d.alerts.firstOrNull()
+        val v = facts(d)
         var y = y0
-        if (a != null && p.h - y > 130) {
+        // šířka políčka podle nejdelší hodnoty
+        val one = 37f + max(v.maxOf { p.measure(it.third, 11.2f, true) }, v.maxOf { p.measure(it.second, 11f) })
+        val cols = if (p.w - 24 >= 3 * one) 3 else if (p.w - 24 >= 2 * min(one, 104f)) 2 else 1
+        if (a != null && p.h - y > 6 / cols * 38 + 40) {
             p.rect(12f, y, p.w - 24, 26f, 9f, Fill(if (l.light) argb(60, LEVEL.getValue(a.level)) else 0x55000000)); warn(p, 20f, y + 6, 14f, a.level)
             p.text(cut(p, a.text.ifEmpty { a.event }, p.w - 62, 11.5f), 40f, y + 17.5f, 11.5f, l.text, false, 0, l.shadow); y += 32
         }
-        val cols = if (wide) 3 else 2; val rows = 6 / cols
-        val cw = (p.w - 24) / cols; val ch = min(64f, (p.h - y - 8) / rows)
+        val rows = min(6 / cols, max(1, ((p.h - y - 8) / 34).toInt()))
+        val cw = (p.w - 24) / cols; val ch = min(58f, (p.h - y - 8) / rows)
         val gap = (p.h - y - 8 - ch * rows) / 2
-        facts(d).forEachIndexed { i, (k, n, x) ->
+        if (ch < 26) return
+        v.take(cols * rows).forEachIndexed { i, (k, n, x) ->
             val cx = 12 + i % cols * cw; val cy = y + gap + i / cols * ch
-            val s = min(26f, ch - 14); val m = cy + ch / 2; val q = cx + 6 + s / 2
+            val s = min(if (cw < 122) 22f else 26f, ch - 8); val m = cy + ch / 2; val q = cx + 4 + s / 2
+            p.zone("ikona", q - s / 2 + 2, m - s / 2 + 2, s - 4, s - 4)
             when (k) {
                 "vitr" -> { p.circle(q, m, s / 2, Fill(if (l.light) 0x1A000000 else 0x33FFFFFF)); arrow(p, q, m, s * .3f, (hs.lastOrNull { (it["h"] as Long) <= d.now } ?: hs.firstOrNull())?.get("dir") as? Long ?: 270, l.text) }
                 "dest" -> icon(p, "rain", q - s / 2, m - s / 2, s)
                 "slunce" -> icon(p, "sun", q - s / 2, m - s / 2, s)
                 "mesic" -> moon(p, q, m, s / 2 - 1, Weather.moon(d.now).a)
-                "vzduch" -> { val v = ((d.more?.get("air") as? Map<*, *>)?.get("aqi") as? Long ?: 0).toInt(); p.circle(q, m, s / 2 - 1, Fill(c(if (v <= 20) 0x34D399 else if (v <= 40) 0xA3E635 else if (v <= 60) 0xFACC15 else if (v <= 80) 0xFB923C else 0xEF4444))) }
-                else -> { val v = ((d.more?.get("bio") as? Map<*, *>)?.get("level") as? Long ?: 0).toInt(); for (z in 0..2) { val bh = s * (.35f + z * .28f); p.rect(q - s / 2 + 1 + z * s / 3, m + s / 2 - bh, s / 3 - 3, bh, 2f, Fill(if (z <= v) c(listOf(0x34D399, 0xFACC15, 0xEF4444)[v].toLong()) else if (l.light) 0x22000000 else 0x40FFFFFF)) } }
+                "vzduch" -> { val z = ((d.more?.get("air") as? Map<*, *>)?.get("aqi") as? Long ?: 0).toInt(); p.circle(q, m, s / 2 - 1, Fill(c(if (z <= 20) 0x34D399 else if (z <= 40) 0xA3E635 else if (z <= 60) 0xFACC15 else if (z <= 80) 0xFB923C else 0xEF4444))) }
+                else -> { val b = ((d.more?.get("bio") as? Map<*, *>)?.get("level") as? Long ?: 0).toInt(); for (z in 0..2) { val bh = s * (.35f + z * .28f); p.rect(q - s / 2 + 1 + z * s / 3, m + s / 2 - bh, s / 3 - 3, bh, 2f, Fill(if (z <= b) c(listOf(0x34D399, 0xFACC15, 0xEF4444)[b].toLong()) else if (l.light) 0x22000000 else 0x40FFFFFF)) } }
             }
-            val tw = cw - s - 18
-            p.text(cut(p, n, tw, 11f), cx + s + 13, m - 3, 11f, l.dim, false, 0, l.shadow)
-            p.text(cut(p, x, tw, min(14f, 14f * tw / max(1f, p.measure(x, 14f, true))), true), cx + s + 13, m + 13, min(14f, 14f * tw / max(1f, p.measure(x, 14f, true))), l.text, true, 0, l.shadow)
+            val tx = cx + s + 10; val tw = cw - s - 14
+            val z = min(14f, 14f * tw / max(1f, p.measure(x, 14f, true)))
+            p.text(cut(p, n, tw, 11f), tx, m - 3, 11f, l.dim, false, 0, l.shadow)
+            max(10.5f, z).let { p.text(cut(p, x, tw + .5f, it, true), tx, m + 12, it, l.text, true, 0, l.shadow) }
         }
     }
 
@@ -491,9 +546,11 @@ object Draw {
         d.home?.let { h -> Weather.pixel(h.first, h.second).let { (x, y) -> val a = (x.toFloat() - v[0]) * v[2]; val b = (y.toFloat() - v[1]) * v[2]; boxes += floatArrayOf(a - 7, b - 7, a + 7, b + 7) } }
         // popisky se nesmějí překrývat, ani lézt pod čas a přes okraj
         boxes += floatArrayOf(p.w - 135, p.h - 42, p.w, p.h)
-        if (d.base != null) boxes += floatArrayOf(0f, 0f, 190f, 18f)
+        if (d.base != null) boxes += floatArrayOf(0f, 0f, min(p.w, 200f), 24f)
+        // plocha může ukázat výřez o něco užší nebo nižší, než jaký nahlásila
+        val mx = p.w * .055f; val my = p.h * .055f
         fun free(x: Float, y: Float, w: Float, h: Float): Boolean {
-            if (x < 3 || y < 3 || x + w > p.w - 3 || y + h > p.h - 3 || boxes.any { x < it[2] && x + w > it[0] && y < it[3] && y + h > it[1] }) return false
+            if (x < mx || y < my || x + w > p.w - mx || y + h > p.h - my || boxes.any { x < it[2] && x + w > it[0] && y < it[3] && y + h > it[1] }) return false
             boxes += floatArrayOf(x, y, x + w, y + h)
             return true
         }
@@ -502,7 +559,7 @@ object Draw {
             if (grey && !near) for ((n, la, lo) in LANDS) {
                 val (x, y) = Weather.pixel(la, lo); val z = if (p.w < 220) 10f else 13f; val tw = p.measure(n, z)
                 val a = (x.toFloat() - v[0]) * v[2] - tw / 2; val b = (y.toFloat() - v[1]) * v[2]
-                if (free(a, b - z, tw, z + 3)) halo(p, l, n, a, b, z, false); p.text(n, a, b, z, argb(200, ink))
+                if (free(a, b - z, tw, z + 3)) { halo(p, l, n, a, b, z, false); p.text(n, a, b, z, argb(200, ink)) }
             }
             var left = if (near) 14 else 99
             if (!map) for ((n, x, y) in if (near) m.cities + m.towns else m.cities) {
@@ -514,12 +571,17 @@ object Draw {
                 p.circle(a, b, 1.6f, Fill(ink)); halo(p, l, n, a + 4, b + 4, 10.5f, d.base != null); p.text(n, a + 4, b + 4, 10.5f, argb(235, ink), d.base != null, 0, ink == -1)
             }
             d.home?.let { h -> Weather.pixel(h.first, h.second).let { (x, y) -> val a = (x.toFloat() - v[0]) * v[2]; val b = (y.toFloat() - v[1]) * v[2]; p.circle(a, b, 5.5f, Fill(-1)); p.circle(a, b, 3.8f, Fill(c(0xEF4444))) } }
-            d.base?.let { b ->
-                val s = if (b.kind == "mapa") "© OpenStreetMap contributors" else "Sentinel-2 cloudless 2017, EOX"
-                val z = if (p.w < 220) 7f else 8.5f
-                p.rect(0f, 0f, p.measure(s, z) + 26, z + 7, 0f, Fill(if (map) 0xA6FFFFFF.toInt() else 0x66000000)); p.text(s, 20f, z + 2.5f, z, if (map) c(0x333333) else -1)
-            }
         }
+    }
+
+    /** Kdo je autorem mapy; ve widgetu má vlastní místo v rohu, aby ho nic neuřízlo. */
+    fun credit(kind: String?) = when (kind) { "mapa" -> "© OpenStreetMap contributors"; "letecka" -> "Sentinel-2 cloudless 2017, EOX"; else -> "" }
+    fun creditSize(p: Pen, kind: String, w: Float): Float { val s = credit(kind); return min(if (w < 220) 7.5f else 8.5f, 8.5f * (w - 34) / p.measure(s, 8.5f)) }
+    fun drawCredit(p: Pen, kind: String?, w: Float) {
+        val s = credit(kind)
+        if (s.isEmpty()) return
+        val z = creditSize(p, kind!!, w)
+        p.rect(12f, 6f, p.measure(s, z) + 12, z + 7, (z + 7) / 2, Fill(if (kind == "mapa") 0xB3FFFFFF.toInt() else 0x73000000)); p.text(s, 18f, 6 + z + 2.2f, z, if (kind == "mapa") c(0x333333) else -1)
     }
 
     fun chip(p: Pen, s: String, right: Float, y: Float, future: Boolean, play: Int) {
@@ -537,6 +599,7 @@ object Draw {
     fun tile(cat: String) = (TILES[cat] ?: (0x14B8A6 to 0x0EA5E9)).let { (0xFF shl 24 or it.first) to (0xFF shl 24 or it.second) }
 
     private fun photo(p: Pen, i: Item, x: Float, y: Float, w: Float, h: Float, r: Float) {
+        if (w < p.w) p.zone("fotka", x, y, w, h)
         if (i.image != null) return p.image(i.image, x, y, w, h, r)
         val (a, b) = tile(i.cat)
         p.rect(x, y, w, h, r, Fill(mix(a, c(0), .15f), mix(b, c(0), .15f), x, y, x + w, y + h))
@@ -549,13 +612,15 @@ object Draw {
     fun star(p: Pen, cx: Float, cy: Float, r: Float, col: Int) =
         p.poly(FloatArray(20) { i -> val t = -PI / 2 + (i / 2) * PI / 5; val q = if (i / 2 % 2 == 0) r else r * .45f; (if (i % 2 == 0) cx + q * cos(t) else cy + q * sin(t)).toFloat() }, Fill(col))
 
-    /** Zdroj s hvězdičkami a čas. */
+    /** Zdroj s hvězdičkami a čas. V úzkém widgetu ustoupí nejdřív hvězdičky, pak zdroj. */
     private fun meta(p: Pen, i: Item, src: Boolean, x: Float, base: Float, w: Float, size: Float, col: Int, shadow: Boolean) {
-        val ago = i.ago
-        if (!src) return p.text(cut(p, ago, w, size), x, base, size, col, false, 0, shadow)
-        val st = if (i.stars.isEmpty()) 0f else size * 1.55f + p.measure(i.stars, size)
-        val tail = "  ·  $ago"
-        val n = cut(p, i.source, w - st - p.measure(tail, size), size)
+        val tail = "  ·  ${i.ago}"
+        val room = w - p.measure(tail, size)
+        val star = if (i.stars.isEmpty()) 0f else size * 1.55f + p.measure(i.stars, size)
+        val full = p.measure(i.source, size)
+        if (!src || room < min(full, 44f)) return p.text(cut(p, i.ago, w, size), x, base, size, col, false, 0, shadow)
+        val st = if (room - star >= min(full, 44f)) star else 0f
+        val n = cut(p, i.source, room - st, size)
         p.text(n, x, base, size, col, false, 0, shadow)
         var a = x + p.measure(n, size)
         if (st > 0) { star(p, a + size * .95f, base - size * .36f, size * .46f, if (i.stars == "1") LEVEL.getValue(4) else c(0xF5B301)); p.text(i.stars, a + size * 1.55f, base, size, col, false, 0, shadow); a += st }
@@ -568,13 +633,13 @@ object Draw {
     /** Řádek posuvného seznamu: fotka vlevo, titulek na tři řádky, zdroj a čas. */
     fun row(p: Pen, l: Look, i: Item) {
         val x = 16f
-        val iw = if (p.w < 300) 64f else 92f
-        photo(p, i, x, 7f, iw, ROW - 14, 7f)
-        val tx = x + iw + 12; val tw = p.w - tx - 14
+        val iw = if (p.w < 215) 0f else if (p.w < 300) 64f else 92f
+        if (iw > 0) photo(p, i, x, 7f, iw, ROW - 14, 7f)
+        val tx = if (iw > 0) x + iw + 12 else x; val tw = p.w - tx - 14
         val t = wrap(p, i.title, tw, 14f, 3, true)
-        val y = if (t.size == 3) 5f else 9f
+        val y = (ROW - t.size * 17.2f - 15) / 2 - 1
         p.lines(t, tx, y, 14f, 17.2f, l.text, true, l.shadow)
-        meta(p, i, true, tx, y + t.size * 17.2f + 11.5f, tw, 11.5f, l.dim, l.shadow)
+        meta(p, i, true, tx, y + t.size * 17.2f + 12f, tw, 11.5f, l.dim, l.shadow)
     }
 
     fun line(p: Pen, l: Look, i: Item) {
@@ -587,6 +652,7 @@ object Draw {
     /** Značka aplikace v rohu. */
     private fun mark(p: Pen, l: Look, right: Float, y: Float, sport: Boolean) {
         val s = 24f; val x = right - s
+        p.zone("značka", x, y, s, s)
         if (sport) {
             val (a, b) = tile("sport"); val q = x + 12; val z = y + 12
             p.rect(x, y, s, s, 7f, Fill(a, b, x, y, x + s, y + s)); p.circle(q, z, 8f, Fill(-1))
@@ -600,31 +666,63 @@ object Draw {
         p.poly(floatArrayOf(x + 3.5f, y + 14.6f, x + 20.5f, y + 14.6f, x + 20.5f, y + 16f, x + 15.4f, y + 18.4f, x + 17.6f, y + 20.6f, x + 7.6f, y + 20.6f, x + 10f, y + 18.4f, x + 5.6f, y + 17f), Fill(-1))
     }
 
-    private fun story(p: Pen, i: Item, small: Boolean, layer: Int) {
+    private fun story(p: Pen, i: Item, small0: Boolean, layer: Int) {
         if (layer != TOP) {
             photo(p, i, 0f, 0f, p.w, p.h, R)
             p.rect(0f, 0f, p.w, p.h, R, Fill(0x14000000, 0xF0000000.toInt(), 0f, p.h * .18f, 0f, p.h))
         }
         if (layer == BACK) return
-        val m = if (small) 12f else 18f
-        val size = if (small) 13.5f else if (p.h < 150) 16f else 18.5f
-        val t = wrap(p, i.title, p.w - 2 * m, size, if (small) 4 else 3, true)
-        val foot = if (small) 24f else 40f
-        p.lines(t, m, p.h - foot - t.size * size * 1.22f - 4, size, size * 1.22f, -1, true, true)
+        val small = small0 || p.w < 210
+        val m = if (small) 13f else 18f
+        val size = if (small) min(17f, max(13f, p.w / 12.5f)) else if (p.h < 150) 16f else min(22f, max(18f, p.w / 19))
+        val foot = if (small) 26f else 40f
+        val lh = size * 1.22f
+        val most = max(1, min(if (small) 5 else 4, ((p.h - foot - 16) / lh).toInt()))
+        val t = wrap(p, i.title, p.w - 2 * m, size, most, true)
+        val top = p.h - foot - t.size * lh - 4
+        p.lines(t, m, top, size, lh, -1, true, true)
         if (!small) p.line(m, p.h - foot + 1, p.w - m, p.h - foot + 1, .7f, 0x55FFFFFF)
-        meta(p, i, !small || p.w > 170, m, p.h - if (small) 11f else 15f, p.w - 2 * m - if (small) 0f else 60f, if (small) 11f else 13f, 0xEBFFFFFF.toInt(), true)
-        if (!small) {
-            for (k in 0..1) { val x = p.w - m - 38 + k * 28; val y = p.h - 20; val s = if (k == 0) -1 else 1; p.poly(floatArrayOf(x - 3.5f * s, y - 7, x + 3.5f * s, y, x - 3.5f * s, y + 7), null, 2.6f, -1) }
-            if (i.more > 0) { val s = "+ " + Core.plural(i.more, "zdroj", "zdroje", "zdrojů"); val w = p.measure(s, 11.5f, true) + 18; p.rect(m, 14f, w, 22f, 11f, Fill(0x99000000.toInt())); p.text(s, m + w / 2, 29f, 11.5f, -1, true, 1) }
+        meta(p, i, true, m, p.h - if (small) 12f else 15f, p.w - 2 * m - if (small0) 0f else 62f, if (small) 11f else 13f, 0xEBFFFFFF.toInt(), true)
+        if (!small0) {
+            // šipky mají stálé místo v rohu, stejné jako průhledná tlačítka nad nimi
+            for (k in 0..1) { val x = p.w - 56 + k * 28; val y = p.h - if (small) 16f else 20f; val s = if (k == 0) -1 else 1; p.zone("šipka", x - 5, y - 7, 10f, 14f); p.poly(floatArrayOf(x - 3.5f * s, y - 7, x + 3.5f * s, y, x - 3.5f * s, y + 7), null, 2.6f, -1) }
+            if (i.more > 0 && top > 44) { val s = "+ " + Core.plural(i.more, "zdroj", "zdroje", "zdrojů"); val w = p.measure(s, 11.5f, true) + 18; p.rect(m, 14f, w, 22f, 11f, Fill(0x99000000.toInt())); p.text(s, m + w / 2, 29f, 11.5f, -1, true, 1) }
         }
     }
 
     // ============================================================ widgety
-    /** Horní a dolní okraj místa pro posuvný seznam. */
-    fun listArea(id: String): Pair<Float, Float> = if (id == "m_prehled") 118f to 36f else 50f to 36f
+    const val CLOCK = 60f          // výška řádku s hodinami
+    const val HEAD = 50f
+    const val FOOT = 36f
+    private const val NOW = 56f
+
+    /** Horní a dolní okraj místa pro posuvný seznam; v nízkém widgetu ustoupí patička a počasí. */
+    fun listArea(id: String, h: Float): Pair<Float, Float> = (if (id == "m_prehled") CLOCK + (if (h >= 210) NOW + 4 else 2f) else HEAD) to if (h >= 165) FOOT else 10f
+    fun hasNow(h: Float) = h >= 210
+    fun hasFoot(h: Float) = h >= 165
 
     /** Výška hodin; v rozložení widgetu je na jejich místě skutečné TextClock. */
     fun clock(id: String) = id == "w_hodiny" || id == "m_prehled"
+
+    /** Velikost hodin a data, aby se vešly vedle tlačítka; podoba data: 0 celé, 1 jen den a měsíc, 2 žádné. */
+    class ClockSize(val time: Float, val day: Float, val form: Int)
+    fun clockSize(p: Pen, w: Float, now: Long): ClockSize {
+        val room = w - 14 - 50
+        val t = min(48f, 48f * room / p.measure("00:00", 48f))
+        val left = room - p.measure("00:00", t) - 10
+        val s = listOf(dateLong(now), dateShort(now))
+        for ((i, q) in s.withIndex()) { val z = min(18f, 18f * left / (p.measure(q, 18f) * 1.06f)); if (z >= 13f) return ClockSize(t, z, i) }
+        return ClockSize(t, 0f, 2)
+    }
+
+    /** Hodiny do náhledu, stejně velké jako skutečné. */
+    private fun drawClock(p: Pen, l: Look, d: WData) {
+        val c = clockSize(p, p.w, d.now)
+        val t = Instant.ofEpochMilli(d.now).atZone(Weather.PRAGUE).let { "%d:%02d".format(it.hour, it.minute) }
+        p.text(t, 14f, 48f, c.time, l.text, false, 0, l.shadow)
+        if (c.form < 2) p.text(if (c.form == 0) dateLong(d.now) else dateShort(d.now), 14 + p.measure(t, c.time) + 9, 48f, c.day, l.text, false, 0, l.shadow)
+        refresh(p, p.w - 38, 12f, 22f, l.text)
+    }
 
     const val ALL = 0
     /** Jen podklad: ten se smí roztáhnout na skutečnou velikost widgetu. */
@@ -632,108 +730,134 @@ object Draw {
     /** Jen obsah na průhledném pozadí: ten se nesmí deformovat nikdy. */
     const val TOP = 2
 
-    /** Nakreslí celý widget nebo jednu jeho vrstvu (u radaru podklad a vrch zvlášť, u seznamů bez řádků). */
+    /** Hlavička seznamu, na ploše vysoká HEAD. */
+    fun head(p: Pen, l: Look, d: WData) { p.text(cut(p, d.title, p.w - 66, 19f, true), 16f, 32f, 19f, l.text, true, 0, l.shadow); mark(p, l, p.w - 14, 13f, d.sport) }
+
+    /** Patička seznamu, na ploše vysoká FOOT. */
+    fun foot(p: Pen, l: Look, d: WData, line: Boolean) {
+        if (line) p.line(0f, .7f, p.w, .7f, .7f, l.hair)
+        p.text(cut(p, d.updated, p.w - 90, 13f), p.w / 2, FOOT - 13, 13f, l.text, false, 1, l.shadow)
+        refresh(p, p.w - 38, FOOT - 29.5f, 22f, l.text)
+    }
+
+    /** Řádek s počasím pod hodinami, na ploše vysoký 56. */
+    fun now(p: Pen, l: Look, d: WData) {
+        if (d.fc == null) return p.text(cut(p, if (d.city.isEmpty()) "Klepněte a vyberte město" else "Načítám počasí…", p.w - 32, 14f), 16f, 32f, 14f, l.text, false, 0, l.shadow)
+        val s = fit(p, d, p.w - 28, 1.05f)
+        nowRow(p, l, d, 14f, (p.h - 50 * s) / 2, p.w - 28, s, true)
+    }
+
+    /** Dny pod řádkem s počasím. */
+    fun week(p: Pen, l: Look, d: WData) { if (p.h > 46) days(p, l, d, 6f, 0f, p.w - 12, p.h - 6, 0, 7) }
+
+    /** Nakreslí celý widget nebo jednu jeho vrstvu (u radaru podklad a vrch zvlášť). Hodiny a seznam má plocha jako skutečné prvky, tady jsou jen v náhledu. */
     fun paint(id: String, p: Pen, l: Look, d: WData, layer: Int = ALL) {
         val w = p.w; val h = p.h
         if (id.startsWith("r_")) return
         val f = d.fc
         val i = d.items.getOrNull(d.index) ?: d.items.firstOrNull()
         if (id in setOf("n_velka", "n_mala") && i != null) return story(p, i, id == "n_mala", layer)
-        if (layer != TOP) back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now)
+        val list = id in setOf("n_seznam", "n_titulky", "m_prehled")
+        if (layer != TOP) {
+            back(p, if (id.startsWith("n_") && l.bg == "obloha" && f == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, f, d.now)
+            if (id == "m_prehled") listArea(id, h).let { (a, b) -> p.rect(8f, a - 4, w - 16, h - a - b + 6, 16f, Fill(if (l.light) 0x0D000000 else 0x40000000)) }
+        }
         if (layer == BACK) return
-        if (id.startsWith("w_") && f == null) return empty(p, l, if (d.city.isEmpty()) "Klepněte a vyberte město" else "Načítám počasí…")
+        if (id.startsWith("w_") && f == null && !clock(id)) return empty(p, l, if (d.city.isEmpty()) "Klepněte a vyberte město" else "Načítám počasí…")
+        if (list) {
+            val (a, b) = listArea(id, h)
+            if (id == "m_prehled") { drawClock(p, l, d); if (hasNow(h)) now(Part(p, 0f, CLOCK, w, NOW), l, d) } else head(p, l, d)
+            if (hasFoot(h)) foot(Part(p, 0f, h - FOOT, w, FOOT), l, d, id != "m_prehled")
+            val line = id == "n_titulky"; val rh = if (line) LINE else ROW
+            val side = if (id == "m_prehled") 8f else 0f
+            p.clip(side, a, w - 2 * side, h - a - b, 0f) { var y = a; for (q in d.items) { if (y > h - b) break; Part(p, side, y, w - 2 * side, rh).let { if (line) line(it, l, q) else row(it, l, q) }; y += rh } }
+            if (d.items.isEmpty()) empty(Part(p, 0f, a, w, h - a - b), l, "Klepněte a zprávy se načtou")
+            return
+        }
         when (id) {
-            "w_hodiny" -> {
-                refresh(p, w - 38, 12f, 22f, l.text)
-                val low = h < 190
-                val y = if (low) 54f else 60f; val s = if (low) min(.85f, w / 320) else min(1.1f, w / 320)
-                nowRow(p, l, d, 14f, y, w - 30, s, w > 280)
-                val rest = h - y - 54 * s
-                if (rest > 50) days(p, l, d, 6f, y + 52 * s, w - 12, rest - 2, 0, 7)
-            }
-            "m_prehled" -> {
-                refresh(p, w - 38, 12f, 22f, l.text)
-                nowRow(p, l, d, 14f, 58f, w - 30, 1f, w > 280)
-                if (f == null) p.text(if (d.city.isEmpty()) "Klepněte a vyberte město pro počasí" else "Načítám počasí…", 16f, 88f, 14f, l.text, false, 0, l.shadow)
-                p.rect(8f, 112f, w - 16, h - 112 - 32, 16f, Fill(if (l.light) 0x0D000000 else 0x40000000))
-                p.text(d.updated, w / 2, h - 12, 12f, l.dim, false, 1, l.shadow)
-                if (d.items.isEmpty()) p.text("Klepněte a zprávy se načtou", w / 2, 160f, 14f, l.text, false, 1, l.shadow)
-            }
+            "w_hodiny" -> { drawClock(p, l, d); now(Part(p, 0f, CLOCK, w, min(NOW, h - CLOCK)), l, d); week(Part(p, 0f, CLOCK + NOW, w, h - CLOCK - NOW), l, d) }
             "w_hodin" -> {
-                val s = if (h < 120) .85f else 1f
-                nowRow(p, l, d, 14f, 8f, w - 28, s, w > 280)
-                chart(p, l, f!!.hours, 6f, 8 + 52 * s, w - 12, h - 14 - 52 * s)
+                val s = min(fit(p, d, w - 28, 1f), if (h < 120) .85f else 1f)
+                if (h - 14 - 52 * s < 34) return nowRow(p, l, d, 14f, (h - 50 * s) / 2, w - 28, s, true)
+                nowRow(p, l, d, 14f, 8f, w - 28, s, true)
+                chart(p, l, f!!.hours, 6f, 10 + 52 * s, w - 12, min(150f, h - 18 - 52 * s))
             }
-            "w_dny" -> { nowRow(p, l, d, 14f, 8f, w - 28, 1f, w > 280); p.line(16f, 62f, w - 16, 62f, .7f, l.hair); bars(p, l, d, 16f, 66f, w - 32, h - 74) }
+            "w_dny" -> { val s = fit(p, d, w - 28, 1f); nowRow(p, l, d, 14f, 8f, w - 28, s, true); p.line(16f, 12 + 50 * s, w - 16, 12 + 50 * s, .7f, l.hair); bars(p, l, d, 16f, 16 + 50 * s, w - 32, h - 24 - 50 * s) }
             "w_velke" -> {
+                val s = fit(p, d, w - 28, 1.1f)
                 var y = 8f
-                nowRow(p, l, d, 14f, y, w - 28, 1.1f, w > 280); y += 60
+                nowRow(p, l, d, 14f, y, w - 28, s, true); y += 52 * s + 4
                 d.alerts.firstOrNull()?.takeIf { h > 260 }?.let { a ->
                     val c = LEVEL.getValue(a.level)
                     p.rect(12f, y, w - 24, 38f, 10f, Fill(if (l.light) argb(60, c) else 0x55000000)); warn(p, 21f, y + 11, 16f, a.level)
                     wrap(p, a.text.ifEmpty { a.event }, w - 24 - 46, 11.5f, 2).let { t -> p.lines(t, 45f, y + if (t.size > 1) 5f else 12f, 11.5f, 14f, l.text, false, l.shadow) }
                     y += 46
                 }
-                chart(p, l, f!!.hours, 6f, y, w - 12, 100f); y += 106
+                val left = h - y - 8
+                // na dny pod grafem musí zbýt místo aspoň na dva řádky
+                if (left < 34) return
+                if (left < 150) return chart(p, l, f!!.hours, 6f, y, w - 12, left)
+                val ch = min(112f, left * .5f)
+                chart(p, l, f!!.hours, 6f, y, w - 12, ch); y += ch + 6
                 p.line(16f, y, w - 16, y, .7f, l.hair)
                 bars(p, l, d, 16f, y + 4, w - 32, h - y - 12)
             }
-            "w_detail" -> { val s = if (h < 150) .85f else 1f; nowRow(p, l, d, 14f, 8f, w - 28, s, w > 280); p.line(16f, 12 + 50 * s, w - 16, 12 + 50 * s, .7f, l.hair); detail(p, l, d, 17 + 50 * s) }
+            "w_detail" -> { val s = min(fit(p, d, w - 28, 1f), if (h < 150) .85f else 1f); nowRow(p, l, d, 14f, 8f, w - 28, s, true); p.line(16f, 12 + 50 * s, w - 16, 12 + 50 * s, .7f, l.hair); detail(p, l, d, 17 + 50 * s) }
             "w_radek" -> {
-                val s = min(1f, h / 62)
+                val s = min(min(1.5f, h / 62), fit(p, d, w - 24, 9f))
+                val v = f!!.days.drop(1)
                 // dny jen tehdy, když vedle nich zbude místo na název
-                val n = ((w - 24 - 60 * s - p.measure(deg(f!!.t), 38 * s) - 92 * s) / 46).toInt().coerceIn(0, 4)
-                val dw = n * 46f
-                nowRow(p, l, d, 10f, (h - 48 * s) / 2, w - 20 - dw, s, false)
-                for (k in 0 until min(n, f.days.size - 1)) f.days[k + 1].let { q ->
-                    val x = w - 8 - dw + k * 46
-                    p.text(dayShort(q.d), x + 23, h / 2 - 15, 11f, l.dim, false, 1, l.shadow); icon(p, q.icon, x + 11, h / 2 - 13, 24f)
-                    p.text("${deg(q.hi)} ${deg(q.lo)}", x + 23, h / 2 + 23, 11f, l.text, true, 1, l.shadow)
+                val dw = max(40 * s, (v.maxOfOrNull { p.measure("${deg(it.hi)} ${deg(it.lo)}", 11 * s, true) } ?: 0f) + 10 * s)
+                val n = if (s < .8f) 0 else ((w - 24 - 60 * s - p.measure(deg(f.t), 38 * s) - max(74 * s, min(120 * s, p.measure(d.city, 14.5f * s, true) + 6))) / dw).toInt().coerceIn(0, min(5, v.size))
+                nowRow(p, l, d, 12f, (h - 49 * s) / 2, w - 24 - n * dw, s, false)
+                for (k in 0 until n) v[k].let { q ->
+                    val cx = w - 10 - n * dw + (k + .5f) * dw
+                    p.text(dayShort(q.d), cx, h / 2 - 15 * s, 11 * s, l.dim, false, 1, l.shadow); icon(p, q.icon, cx - 12 * s, h / 2 - 13 * s, 24 * s)
+                    p.text("${deg(q.hi)} ${deg(q.lo)}", cx, h / 2 + 23 * s, 11 * s, l.text, true, 1, l.shadow)
                 }
             }
             "w_male" -> {
                 val q = f!!.days[0]
                 val a = d.alerts.firstOrNull()
-                val low = h < 135
-                val s = if (low) h / 120 else min(w / 150, 1.2f)
+                val low = h < 135 && w > h * 1.15f
+                val s = if (low) min(h / 108, w / 150) else min(min(w, h) / 150, 1.5f)
                 val m = 14 * s
-                val ic = if (low) 50 * s else if (h > w * 1.15f) 76 * s else 62 * s
-                p.text(cut(p, d.city, w - 2 * m, 13.5f * s, true), m, 24 * s, 13.5f * s, l.text, true, 0, l.shadow)
-                icon(p, f.icon, w - ic - 8 * s, if (low) 16 * s else 28 * s, ic)
-                // ve vysokém widgetu je teplota pod ikonou, jinak vedle ní a zmenší se, aby se nepřekrývaly
-                val tall = h > w * 1.15f
-                val room = if (tall) w - 2 * m else w - ic - 8 * s - m
                 val t = deg(f.t)
-                val ts = min((if (low) 38f else 48f) * s, 48 * s * room / max(1f, p.measure(t, 48 * s)))
-                p.text(t, m - 1, if (tall) max(142 * s, h - 66 * s) else if (low) 64 * s else 84 * s, ts, l.text, false, 0, l.shadow)
-                if (a != null) warn(p, m, h - 44 * s, 13 * s, a.level)
-                p.text(cut(p, a?.event ?: f.text.replaceFirstChar { it.uppercase() }, w - (if (a != null) 46 else 28) * s, 13 * s), (if (a != null) 32 else 14) * s, h - 33 * s, 13 * s, l.text, a != null, 0, l.shadow)
+                val y0 = 24 * s
+                p.text(cut(p, d.city, w - 2 * m, 13.5f * s, true), m, y0, 13.5f * s, l.text, true, 0, l.shadow)
+                // mezi názvem a spodními řádky je místo pro teplotu a ikonu; vedle sebe, ve vysokém widgetu pod sebou
+                val top = 32 * s; val bot = h - 48 * s
+                val tall = bot - top > 118 * s
+                val ic = if (tall) min(w - 2 * m, (bot - top) * .5f) else min(bot - top + 8 * s, w * .42f)
+                val room = if (tall) w - 2 * m else w - ic - 12 * s - m
+                val ts = min(min(if (tall) 60 * s else 50 * s, (if (tall) (bot - top) * .4f else bot - top) * 1.2f), 48 * s * room / p.measure(t, 48 * s))
+                if (tall) icon(p, f.icon, (w - ic) / 2, top, ic) else icon(p, f.icon, w - ic - 8 * s, top + (bot - top - ic) / 2, ic)
+                p.text(t, m - 1, if (tall) bot - 8 * s else (top + bot) / 2 + ts * .36f, ts, l.text, false, 0, l.shadow)
+                if (a != null) warn(p, m, h - 43 * s, 12 * s, a.level)
+                val sx = if (a != null) 17 * s else 0f
+                p.text(cut(p, a?.event ?: f.text.replaceFirstChar { it.uppercase() }, w - 2 * m - sx, 13 * s, a != null), m + sx, h - 32 * s, 13 * s, l.text, a != null, 0, l.shadow)
                 p.text("${deg(q.hi)} / ${deg(q.lo)}", m, h - 14 * s, 13 * s, l.dim, false, 0, l.shadow)
             }
             "w_mini" -> {
                 val t = deg(f!!.t)
-                val s = min(min(h / 60, 1.8f), (w - 14) / (51 + p.measure(t, 32f)))
+                val s = min(min(h / 56, 2.4f), (w - 20) / (53 + p.measure(t, 32f)))
                 val tw = p.measure(t, 32 * s)
-                val x = (w - 46 * s - tw - 5) / 2
-                icon(p, f.icon, x, h / 2 - 24 * s, 46 * s); p.text(t, x + 46 * s + 5, h / 2 + 11 * s, 32 * s, l.text, false, 0, l.shadow)
-            }
-            "n_seznam", "n_titulky" -> {
-                p.text(cut(p, d.title, w - 70, 19f, true), 16f, 32f, 19f, l.text, true, 0, l.shadow)
-                mark(p, l, w - 14, 13f, d.sport)
-                p.line(0f, h - 35, w, h - 35, .7f, l.hair)
-                p.text(d.updated, w / 2, h - 12, 13f, l.text, false, 1, l.shadow)
-                refresh(p, w - 38, h - 28.5f, 22f, l.text)
-                if (d.items.isEmpty()) empty(p, l, "Klepněte a zprávy se načtou")
+                val x = (w - 47 * s - tw - 4) / 2
+                icon(p, f.icon, x, h / 2 - 24 * s, 46 * s); p.text(t, x + 47 * s + 4, h / 2 + 11 * s, 32 * s, l.text, false, 0, l.shadow)
             }
             else -> {
                 if (i == null) return empty(p, l, "Klepněte a zprávy se načtou")
                 val s = h - 16
-                photo(p, i, 8f, 8f, s * 1.25f, s, 16f)
-                val x = 8 + s * 1.25f + 11; val tw = w - x - 14
-                val t = wrap(p, i.title, tw, 13.5f, if (h > 74) 3 else 2, true)
-                val y = (h - t.size * 16.5f - 14) / 2
-                p.lines(t, x, y - 1, 13.5f, 16.5f, l.text, true, l.shadow)
-                meta(p, i, true, x, y + t.size * 16.5f + 10.5f, tw, 11.5f, l.dim, l.shadow)
+                // titulek musí mít aspoň 120 bodů šířky, jinak ustoupí fotka
+                val pw = min(min(s * 1.25f, 150f), w - 8 - 25 - 120)
+                val img = pw >= 40
+                if (img) photo(p, i, 8f, 8f, pw, s, 16f)
+                val x = if (img) 8 + pw + 11 else 16f; val tw = w - x - 14
+                val z = if (h > 100) 16f else 13.5f; val lh = z * 1.22f
+                val t = wrap(p, i.title, tw, z, max(1, min(4, ((h - 24) / lh).toInt())), true)
+                val y = (h - t.size * lh - 14) / 2
+                p.lines(t, x, y - 1, z, lh, l.text, true, l.shadow)
+                meta(p, i, true, x, y + t.size * lh + 10.5f, tw, 11.5f, l.dim, l.shadow)
             }
         }
     }
@@ -743,9 +867,11 @@ object Draw {
         if (layer != TOP) back(p, l, d.fc, d.now)
         if (layer == BACK) return
         if (d.fc == null) return empty(p, l, if (d.city.isEmpty()) "Klepněte a vyberte město" else "Načítám počasí…")
-        nowRow(p, l, d, 12f, 6f, w = p.w - 26, s = .95f, extra = p.w > 280)
-        if (p.h > 110) days(p, l, d, 4f, 54f, p.w - 8, p.h - 58, 0, 7)
+        val s = fit(p, d, p.w - 26, .95f)
+        nowRow(p, l, d, 12f, 6f, p.w - 26, s, true)
+        if (p.h > 100) days(p, l, d, 4f, 8 + 48 * s, p.w - 8, p.h - 14 - 48 * s, 0, 7)
     }
 
-    fun date(now: Long): String = Instant.ofEpochMilli(now).atZone(Weather.PRAGUE).let { "${DAYS[it.dayOfWeek.value - 1].lowercase()} ${it.dayOfMonth}. ${MON[it.monthValue - 1]}" }
+    fun dateLong(now: Long): String = Instant.ofEpochMilli(now).atZone(Weather.PRAGUE).let { "${DAYS[it.dayOfWeek.value - 1].lowercase()} ${it.dayOfMonth}. ${MON[it.monthValue - 1]}" }
+    fun dateShort(now: Long): String = Instant.ofEpochMilli(now).atZone(Weather.PRAGUE).let { "${it.dayOfMonth}. ${it.monthValue}." }
 }

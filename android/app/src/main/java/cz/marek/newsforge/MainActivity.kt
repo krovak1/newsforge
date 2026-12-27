@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
 
     private fun open(i: Intent?) {
         if (BuildConfig.DEBUG) i?.getStringExtra("test")?.let { App.prefs.put("test", it) }
-        if (BuildConfig.DEBUG) i?.getStringExtra("ucet")?.split('|')?.let { (id, tok) -> Clouds.ALL.first { it.id == id }.inject(if (id == "pc") """{"token":"$tok","host":"x","user":"zkouska"}""" else """{"refresh":"$tok","user":"zkouska"}"""); App.scope.launch { Sync.run() } }
+        if (BuildConfig.DEBUG) i?.getStringExtra("ucet")?.split('|')?.let { (id, tok) -> Clouds.ALL.first { it.id == id }.inject(if (id == "pc") """{"token":"$tok","host":"x","user":"zkouska"}""" else """{"refresh":"$tok","user":"zkouska"}"""); App.prefs.put("cloud", id); App.scope.launch { Sync.run() } }
         if (BuildConfig.DEBUG) i?.getStringExtra("mesto")?.split('|')?.let { (n, a, o, k) -> Store.put("opt:city", City(n, "", a.toDouble(), o.toDouble(), k).map()) }
         if (BuildConfig.DEBUG && i?.hasExtra("gps") == true) Store.put("mob:gps", i.getBooleanExtra("gps", false))
         if (BuildConfig.DEBUG) i?.getStringExtra("widgety")?.let { g -> showWidgets(g) }
@@ -95,11 +95,11 @@ class MainActivity : ComponentActivity() {
     private fun showWidgets(group: String) = App.scope.launch {
         News.load(); Sky.load()
         if (group == "radar") Sky.radar()
-        val v = Draw.KINDS.filter { it.group == group }.mapIndexed { n, k -> Triple(k, Widgets.views(k, 900 + n, if (k.w == 4) 320f else 160f, listOf(0f, 66f, 150f, 200f, 260f, 300f)[k.h]), if (k.w == 4) 320 else 160) }
+        val v = Draw.KINDS.filter { it.group == group }.mapIndexed { n, k -> Triple(k, Widgets.views(k, 900 + n, if (k.w == 4) 320f else 160f, listOf(0f, 66f, 180f, 200f, 260f, 300f)[k.h]), if (k.w == 4) 320 else 160) }
         App.ui {
             val d = resources.displayMetrics.density
             val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF26334D.toInt()) }
-            for ((k, r, w) in v) box.addView(r.apply(applicationContext, box), LinearLayout.LayoutParams((w * d).toInt(), (listOf(0, 66, 150, 200, 260, 300)[k.h] * d).toInt()).apply { setMargins(10, 10, 10, 10) })
+            for ((k, r, w) in v) box.addView(r.apply(applicationContext, box), LinearLayout.LayoutParams((w * d).toInt(), (listOf(0, 66, 180, 200, 260, 300)[k.h] * d).toInt()).apply { setMargins(10, 10, 10, 10) })
             Dialog(this@MainActivity).apply { setContentView(ScrollView(this@MainActivity).apply { addView(box) }); show() }
         }
     }

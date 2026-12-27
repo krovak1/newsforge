@@ -5,6 +5,7 @@
         <FrameLayout android:id="@+id/w_stop" android:layout_width="match_parent" android:layout_height="match_parent" />
         <ViewFlipper android:id="@+id/w_film" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="420" android:inAnimation="@null" android:outAnimation="@null" android:visibility="gone" />
         <ImageView android:id="@+id/w_vrch" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="Radar srážek" />
+        <ImageView android:id="@+id/w_autor" android:layout_width="wrap_content" android:layout_height="26dp" android:layout_gravity="top|start" android:adjustViewBounds="true" android:scaleType="fitStart" android:importantForAccessibility="no" android:visibility="gone" />
         <ImageView android:id="@+id/w_hraj" android:layout_width="140dp" android:layout_height="48dp" android:layout_gravity="bottom|end" android:contentDescription="Přehrát nebo pozastavit radar" />
         <TextView android:id="@+id/w_prazdno" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="20dp" android:textSize="14sp" android:visibility="gone" />
     </FrameLayout>

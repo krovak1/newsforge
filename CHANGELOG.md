@@ -1,5 +1,9 @@
 # Změny
 
+## 1.2.1 – 27. 12. 2026
+
+- Společné vydání s verzí pro Android, obě mají stejné číslo
+
 ## 1.2.0 – 27. 12. 2026
 
 - Nová karta Sport s výběrem odvětví (fotbal, hokej, tenis, motorsport, zimní sporty a další), nové zdroje Hokej.cz a Sportnet

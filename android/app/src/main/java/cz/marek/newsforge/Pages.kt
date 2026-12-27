@@ -371,7 +371,7 @@ class WidgetConfig : ComponentActivity() {
 /** Živý náhled widgetu se skutečnými zprávami a počasím. */
 @Composable
 private fun Preview(kind: Kind, bg: String, op: Int, cat: String, zoom: Int, map: String) {
-    val h = when (kind.h) { 1 -> 66; 2 -> 160; 3 -> 210; else -> 290 }
+    val h = when (kind.h) { 1 -> 70; 2 -> 180; 3 -> 210; else -> 290 }
     val sts = remember(News.stories, cat) { if (kind.draw[0] in "nm") News.pick(cat, 6) else emptyList() }
     val mk = Maps.kind(map)
     val at = Sky.city?.let { it.lat to it.lon }
@@ -383,9 +383,8 @@ private fun Preview(kind: Kind, bg: String, op: Int, cat: String, zoom: Int, map
     val fr = Sky.frames.lastOrNull { !it.future }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFF1B2A6B), Color(0xFF1E7F8C)))).padding(16.dp), contentAlignment = Alignment.Center) {
         Painted((if (kind.w == 2) Modifier.width(170.dp) else Modifier.fillMaxWidth()).height(h.dp)) { p ->
-            if (kind.id[0] == 'r') { Draw.mapBase(p, l, d, zoom); fr?.let { Draw.mapFrame(p, it.img, d, zoom) }; Draw.mapTop(p, l, d, zoom) } else {
+            if (kind.id[0] == 'r') { Draw.mapBase(p, l, d, zoom); fr?.let { Draw.mapFrame(p, it.img, d, zoom) }; Draw.mapTop(p, l, d, zoom); Draw.drawCredit(p, d.base?.kind, p.w) } else {
                 Draw.paint(kind.draw, p, l, d)
-                if (Draw.clock(kind.id)) { val t = java.time.LocalTime.now().let { "%d:%02d".format(it.hour, it.minute) }; p.text(t, 14f, 48f, 48f, l.text, false, 0, l.shadow); p.text(Draw.date(d.now), 22f + p.measure(t, 48f), 48f, 18f, l.text, false, 0, l.shadow) }
             }
         }
     }

@@ -263,6 +263,7 @@ private fun RadarCard(city: City, v: String) {
                 Draw.mapBase(p, look, data, zoom)
                 fr.getOrNull(at)?.let { Draw.mapFrame(p, it.img, data, zoom) }
                 Draw.mapTop(p, look, data, zoom)
+                Draw.drawCredit(p, base?.kind, p.w)
                 fr.getOrNull(at)?.let { Draw.chip(p, Instant.ofEpochMilli(it.ts).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("H:mm")) + if (it.future) " výhled" else "", p.w - 10, p.h - 36, it.future, 0) }
             }
             if (fr.isEmpty()) Text(Sky.radarError.ifEmpty { "Načítám radar…" }, color = Dim, modifier = Modifier.align(Alignment.Center))

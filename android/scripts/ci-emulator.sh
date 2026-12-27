@@ -50,6 +50,8 @@ for n in 5 6 7 8; do adb shell input swipe 160 520 160 120 300; sleep 2; shot "0
 cat shots/06-pocasi?.xml | grep -q "Slunce a měsíc" || fail "Chybí Slunce a měsíc" ""
 for v in "Velké karty" Karty Kompaktní Řádky; do go "--es karta weather" 2; ui 06v; tap "Vzhled karty" 06v; sleep 2; ui 06v; tap "$v" 06v; sleep 3; shot "06-$v"; crash "Počasí: $v"; done
 for m in Letecká Šedá Tmavá Mapa; do ui 06m; text 06m | grep -q "$m" && { tap "$m" 06m; sleep 7; shot "06-mapa-$m"; crash "mapa $m"; }; done
+nahoru() { for _ in $(seq 10); do adb shell input swipe 160 180 160 560 120; done; sleep 1; }
+nahoru
 # místo podle GPS: povolit, podstrčit polohu v Brně a zkontrolovat název
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION; adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION
 adb emu geo fix 16.607 49.195 >/dev/null; go "--ez gps true --es karta weather" 6; for _ in 1 2 3 4; do adb emu geo fix 16.607 49.195 >/dev/null; sleep 4; done
@@ -69,7 +71,7 @@ import json, sys
 f = json.load(sys.stdin)['${c%|*}']; m = [v for k, v in f.items() if 'pocitac1' not in k]
 assert len(m) == 1 and m[0]['type'] == 'android' and m[0]['items']['opt:city'][1]['name'] == 'Lomnice' and 'topic:zkušební téma' in m[0]['items'], list(f)" || fail "Stav telefonu se nenahrál (${c%|*})" "$(tail -3 server.log)"
 done
-go "--es karta set" 3; shot 09-nastaveni; has 09-nastaveni "OneDrive"; has 09-nastaveni "Widgety"; crash "Nastavení"
+go "--es karta set" 3; shot 09-nastaveni; has 09-nastaveni "OneDrive"; has 09-nastaveni "Aktualizace"; adb shell input swipe 160 520 160 120 300; adb shell input swipe 160 520 160 120 300; sleep 2; shot 09-nastaveni2; has 09-nastaveni2 "Widgety"; crash "Nastavení"
 adb shell input keyevent 4; sleep 1
 # otočení a návrat
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; go "--es karta home" 3; shot 10-nalezato; crash "naležato"; adb shell settings put system user_rotation 0; sleep 3

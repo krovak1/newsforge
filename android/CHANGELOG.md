@@ -1,5 +1,12 @@
 # Změny
 
+## 1.2.1 – 27. 12. 2026
+
+- Widgety: texty a údaje se nepřekrývají v žádné velikosti ani se širokým písmem telefonu, rozložení se počítá podle skutečného místa
+- Widgety s hodinami, seznamy a přehled: hlavička, obsah a patička mají pevné místo a při roztahování se nerozjedou
+- Android 12 a novější: widget se přizpůsobuje už během roztahování
+- Počasí s hodinami a Radar jsou připravené na velikost 4×2, popisky mapy nic neuřízne
+
 ## 1.2.0 – 27. 12. 2026
 
 - Oprava: změna mapy a podkladu radaru se projeví i na widgetu na ploše

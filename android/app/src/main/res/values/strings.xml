@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">NewsForge</string>
     <string name="w_hodiny">Počasí s hodinami</string>
-    <string name="w_hodiny_popis">Hodiny, počasí teď a šest dní</string>
+    <string name="w_hodiny_popis">Hodiny, počasí teď a týden</string>
     <string name="w_hodin">Počasí po hodinách</string>
     <string name="w_hodin_popis">Teď a křivka teploty na dalších hodin</string>
     <string name="w_dny">Počasí na týden</string>

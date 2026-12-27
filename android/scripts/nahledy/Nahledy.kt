@@ -109,20 +109,15 @@ fun main(a: Array<String>) {
         if (id.startsWith("r_")) {
             val mh = if (id == "r_pocasi" && h >= 240) h - 132 else h
             val q = AwtPen(w, mh, k, face); val zoom = if (id == "r_okoli") 3 else 1
-            Draw.mapBase(q, l, d, zoom); Draw.mapFrame(q, img, d, zoom); Draw.mapTop(q, l, d, zoom); Draw.chip(q, "14:40", w - 10, mh - 36, false, if (w < 220) 0 else 1)
+            Draw.mapBase(q, l, d, zoom); Draw.mapFrame(q, img, d, zoom); Draw.mapTop(q, l, d, zoom); Draw.drawCredit(q, d.base?.kind, w); Draw.chip(q, "14:40", w - 10, mh - 36, false, if (w < 220) 0 else 1)
             p.put(q, 0f, 0f)
             if (mh < h) { val s = AwtPen(w, 126f, k, face); Draw.strip(s, Look("obloha"), d); p.put(s, 0f, mh + 6) }
             return p
         }
         Draw.paint(id, p, l, d)
-        if (Draw.clock(id)) { p.text("14:43", 14f, 48f, 48f, l.text, false, 0, l.shadow); p.text(Draw.date(NOW), 22f + p.measure("14:43", 48f), 48f, if (w < 300) 13f else 18f, l.text, false, 0, l.shadow) }
-        if (id in setOf("n_seznam", "n_titulky", "m_prehled")) {
-            val (t, b) = Draw.listArea(id); val rh = if (id == "n_titulky") Draw.LINE else Draw.ROW
-            p.clip(0f, t, w, h - t - b, 0f) { var y = t; for (i in rowsOf) { if (y > h - b) break; val r = AwtPen(w, rh, k, face); if (id == "n_titulky") Draw.line(r, l, i) else Draw.row(r, l, i); p.put(r, 0f, y); y += rh } }
-        }
         return p
     }
-    fun size(k: Kind) = (if (k.w == 4) 350f else 168f) to when (k.h) { 1 -> 66f; 2 -> 160f; 3 -> 210f; 4 -> 310f; else -> 400f }
+    fun size(k: Kind) = (if (k.w == 4) 350f else 168f) to when (k.h) { 1 -> 70f; 2 -> if (k.w == 4) 200f else 168f; 3 -> 230f; 4 -> 310f; else -> 400f }
 
     // náhledy do nabídky widgetů v telefonu
     res.mkdirs()
@@ -140,7 +135,7 @@ fun main(a: Array<String>) {
     }
     // zkouška všech druhů v různých poměrech stran, jak je umí roztáhnout plocha
     if (a.size > 5) for ((g, l) in Draw.KINDS.groupBy { it.group }) {
-        val sizes = mapOf(1 to listOf(357f to 58f, 300f to 92f, 260f to 66f), 2 to listOf(357f to 106f, 357f to 160f, 280f to 214f), 3 to listOf(357f to 214f, 357f to 160f, 250f to 260f), 4 to listOf(357f to 322f, 357f to 240f, 250f to 330f), 5 to listOf(357f to 430f, 280f to 330f))
+        val sizes = mapOf(1 to listOf(357f to 58f, 300f to 92f, 260f to 66f), 2 to listOf(333f to 200f, 381f to 229f, 250f to 120f, 200f to 200f), 3 to listOf(357f to 214f, 357f to 160f, 250f to 260f), 4 to listOf(357f to 322f, 357f to 240f, 250f to 330f), 5 to listOf(357f to 430f, 280f to 330f))
         val small = listOf(170f to 106f, 170f to 214f, 120f to 120f)
         val o = "obloha"
         sheet("zkouska-$g.png", 3, 366f, l.flatMap { k -> (if (k.w == 2) (if (k.h == 1) listOf(170f to 60f, 170f to 106f, 84f to 60f) else small) else sizes.getValue(k.h)).map { (x, y) -> "${k.id} ${x.toInt()}x${y.toInt()}" to widget(k.id, Look(if (k.id[0] == 'w') o else k.bg), data("rain", "déšť se sněhem", -12, k.id != "w_hodiny"), x, y, 1.6f) } })
@@ -157,7 +152,7 @@ fun main(a: Array<String>) {
         val towns = (Json.parse(File(a[4]).resolveSibling("obce.json").readText()) as List<*>).map { it as List<*> }.filter { (it[4] as Number).toInt() > 800 }.sortedByDescending { (it[4] as Number).toInt() }
             .map { t -> Weather.pixel((t[1] as Number).toDouble(), (t[2] as Number).toDouble()).let { Triple(t[0] as String, it.first.toFloat(), it.second.toFloat()) } }
         val d = WData(map = RadarMap(map.states, map.regions, map.cities, towns), base = if (b) Base("letecka", fake, 0f, 0f, 598f, 378f) else null, home = 49.405 to 16.414, now = NOW, style = style)
-        Draw.mapBase(q, l, d, z); Draw.mapFrame(q, img, d, z); Draw.mapTop(q, l, d, z); Draw.chip(q, "14:40", w - 10, h - 36, false, 1)
+        Draw.mapBase(q, l, d, z); Draw.mapFrame(q, img, d, z); Draw.mapTop(q, l, d, z); Draw.drawCredit(q, d.base?.kind, w); Draw.chip(q, "14:40", w - 10, h - 36, false, 1)
         return q
     }
     sheet("widgety-radar.png", 2, 366f, listOf("Šedá, celé Česko" to rad(1, "puvodni", "seda", false), "Tmavá, kraj" to rad(2, "puvodni", "tmava", false), "Šedá světlá, okolí" to rad(3, "svetly", "seda", false), "Šedá, město" to rad(4, "puvodni", "seda", false), w("r_pocasi", Look("puvodni"), day)))

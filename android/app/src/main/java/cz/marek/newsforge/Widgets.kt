@@ -216,49 +216,99 @@ object Widgets {
         return minOf(d.density, kotlin.math.sqrt(most / (w * h)))
     }
 
+    /** Velikosti, pro které se widget nakreslí. Plocha často hlásí jinou, než jakou widget má; Android 12 si z nich vybere podle skutečnosti, a to i během roztahování. */
+    private fun sizes(a: Float, b: Float): List<Pair<Float, Float>> = if (android.os.Build.VERSION.SDK_INT < 31) listOf(a to b) else listOf(a * .88f to b * .82f, a to b, a to b * 1.14f, a * 1.08f to b * 1.3f)
+
     suspend fun views(kind: Kind, w: Int, a: Float, b: Float, q: Float = 1f): RemoteViews = withContext(Dispatchers.Default) {
         val l = look(w, kind)
         if (kind.id.startsWith("r_")) return@withContext radar(kind, w, a, b, l, q)
-        val v = RemoteViews(App.ctx.packageName, if (kind.id in LISTS) R.layout.widget_seznam else R.layout.widget_platno)
-        val k = density(a, b, .4f * q)
         val cat = WidgetPrefs.cat(w, kind)
         val sts = if (kind.draw[0] in "nm") News.pick(cat, STORIES) else emptyList()
         val i = if (sts.isEmpty()) 0 else WidgetPrefs.index(w) % sts.size
         val single = kind.draw in setOf("n_velka", "n_mala", "n_radek")
-        val items = if (single && sts.isNotEmpty()) listOf(item(sts[i], picture(sts[i].lead.image, (a * k).toInt().coerceAtMost(1000)))) else sts.map { item(it, null) }
-        val d0 = data(items, cat, 0, w in busy)
-        // podklad se smí roztáhnout, fotka oříznout a obsah drží poměr stran, i kdyby plocha nahlásila jinou velikost, než jakou widget má
-        val photo = single && kind.draw != "n_radek" && items.isNotEmpty()
-        v.setImageViewBitmap(if (photo) R.id.w_foto else R.id.w_podklad, BitmapPen(a, b, if (photo) k else minOf(k, 1.5f)).also { Draw.paint(kind.draw, it, l, d0, Draw.BACK) }.bitmap)
-        v.setViewVisibility(R.id.w_foto, if (photo) View.VISIBLE else View.GONE)
-        v.setViewVisibility(R.id.w_podklad, if (photo) View.GONE else View.VISIBLE)
-        v.setImageViewBitmap(R.id.w_img, BitmapPen(a, b, k).also { Draw.paint(kind.draw, it, l, d0, Draw.TOP) }.bitmap)
+        val items = if (single && sts.isNotEmpty()) listOf(item(sts[i], picture(sts[i].lead.image, (a * density(a, b, .3f * q)).toInt().coerceAtMost(900)))) else sts.map { item(it, null) }
+        val d = data(items, cat, 0, w in busy)
+        // seznam drží pohromadě rozložení samo: hlavička, řádky a patička mají pevnou výšku
+        if (kind.id in LISTS) return@withContext list(kind, w, a, b, l, d, sts, q)
+        val v = sizes(a, b)
+        if (v.size == 1) one(kind, w, a, b, l, d, sts.getOrNull(i), q) else RemoteViews(v.associate { (x, y) -> android.util.SizeF(x, y) to one(kind, w, x, y, l, d, sts.getOrNull(i), q / v.size) })
+    }
+
+    private fun pen(a: Float, b: Float, k: Float, f: (BitmapPen) -> Unit) = BitmapPen(a, b, k).also(f).bitmap
+
+    /** Hodiny s datem v takové velikosti, aby nelezly přes tlačítko ani v širokém písmu telefonu. */
+    private fun clock(v: RemoteViews, a: Float, l: Look) {
+        val c = Draw.clockSize(MEASURE, a, System.currentTimeMillis())
+        v.setTextViewTextSize(R.id.w_cas, TypedValue.COMPLEX_UNIT_DIP, c.time)
+        v.setViewVisibility(R.id.w_den, if (c.form < 2) View.VISIBLE else View.GONE)
+        if (c.form < 2) { v.setTextViewTextSize(R.id.w_den, TypedValue.COMPLEX_UNIT_DIP, c.day); for (m in listOf("setFormat24Hour", "setFormat12Hour")) v.setCharSequence(R.id.w_den, m, if (c.form == 0) "EEE d. MMM" else "d. M.") }
+        v.setTextColor(R.id.w_cas, l.text); v.setTextColor(R.id.w_den, l.text)
+        v.setImageViewBitmap(R.id.w_znovu, pen(22f, 22f, 3f) { Draw.refresh(it, 0f, 0f, 22f, l.text) })
+    }
+    private val MEASURE by lazy { BitmapPen(1f, 1f, 1f) }
+
+    /** Widget z jednoho obrázku; podklad se smí roztáhnout, fotka oříznout a obsah drží poměr stran. */
+    private fun one(kind: Kind, w: Int, a: Float, b: Float, l: Look, d: WData, s: Story?, q: Float): RemoteViews {
         val clock = Draw.clock(kind.id)
-        v.setViewVisibility(R.id.w_clock, if (clock) View.VISIBLE else View.GONE)
-        if (clock) v.setTextViewTextSize(R.id.w_den, TypedValue.COMPLEX_UNIT_DIP, if (a < 300) 13f else 18f)
-        if (clock) { v.setTextColor(R.id.w_cas, l.text); v.setTextColor(R.id.w_den, l.text) }
-        v.setContentDescription(R.id.w_img, if (single) items.firstOrNull()?.title ?: kind.name else kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
-        v.setOnClickPendingIntent(R.id.w_img, if (single && sts.isNotEmpty()) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(sts[i].lead), FLAGS)
-            else open(if (kind.draw[0] == 'n') if (sts.isEmpty()) "home" else "news:$cat" else "weather"))
-        // průhledná tlačítka nad nakreslenými
-        val refresh = clock || kind.id in LISTS
-        v.setViewVisibility(R.id.w_vpravo_nahore, if (clock) View.VISIBLE else View.GONE)
-        v.setViewVisibility(R.id.w_vpravo_dole, if (kind.draw in setOf("n_seznam", "n_titulky", "n_velka")) View.VISIBLE else View.GONE)
-        v.setViewVisibility(R.id.w_vedle, if (kind.draw == "n_velka") View.VISIBLE else View.GONE)
-        if (refresh) { v.setOnClickPendingIntent(R.id.w_vpravo_nahore, tell(kind, w, LOAD)); v.setOnClickPendingIntent(R.id.w_vpravo_dole, tell(kind, w, LOAD)); v.setContentDescription(R.id.w_vpravo_dole, "Načíst nové") }
-        if (kind.draw == "n_velka") {
-            v.setOnClickPendingIntent(R.id.w_vpravo_dole, tell(kind, w, STEP, 1)); v.setContentDescription(R.id.w_vpravo_dole, "Další zpráva")
-            v.setOnClickPendingIntent(R.id.w_vedle, tell(kind, w, STEP, -1))
+        val v = RemoteViews(App.ctx.packageName, if (clock) R.layout.widget_hodiny else R.layout.widget_platno)
+        val k = density(a, b, .45f * q)
+        val photo = kind.draw in setOf("n_velka", "n_mala") && s != null
+        v.setImageViewBitmap(if (photo) R.id.w_foto else R.id.w_podklad, pen(a, b, if (photo) k else minOf(k, 1.2f)) { Draw.paint(kind.draw, it, l, d, Draw.BACK) })
+        if (!clock) { v.setViewVisibility(R.id.w_foto, if (photo) View.VISIBLE else View.GONE); v.setViewVisibility(R.id.w_podklad, if (photo) View.GONE else View.VISIBLE) }
+        val tap = if (s != null) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(s.lead), FLAGS) else open(if (kind.draw[0] == 'n') "home" else "weather")
+        val name = s?.lead?.title ?: (kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
+        if (clock) {
+            clock(v, a, l)
+            v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
+            val rest = b - Draw.CLOCK - 56
+            v.setViewVisibility(R.id.w_img, if (rest > 46) View.VISIBLE else View.GONE)
+            if (rest > 46) v.setImageViewBitmap(R.id.w_img, pen(a, rest, k) { Draw.week(it, l, d) })
+            v.setOnClickPendingIntent(R.id.w_ted, tap); v.setOnClickPendingIntent(R.id.w_podklad, tap); v.setContentDescription(R.id.w_ted, name)
+            v.setOnClickPendingIntent(R.id.w_vpravo_nahore, tell(kind, w, LOAD))
+        } else v.setImageViewBitmap(R.id.w_img, pen(a, b, k) { Draw.paint(kind.draw, it, l, d, Draw.TOP) })
+        v.setOnClickPendingIntent(R.id.w_img, tap)
+        if (!clock) {
+            v.setContentDescription(R.id.w_img, name)
+            val more = kind.draw == "n_velka"
+            for (x in listOf(R.id.w_vpravo_dole, R.id.w_vedle)) v.setViewVisibility(x, if (more) View.VISIBLE else View.GONE)
+            if (more) { v.setOnClickPendingIntent(R.id.w_vpravo_dole, tell(kind, w, STEP, 1)); v.setOnClickPendingIntent(R.id.w_vedle, tell(kind, w, STEP, -1)) }
         }
-        if (kind.id in LISTS) {
-            val d = App.ctx.resources.displayMetrics.density
-            val (t, e) = Draw.listArea(kind.draw)
-            v.setViewPadding(R.id.w_misto, if (kind.id == "m_prehled") (8 * d).toInt() else 0, (t * d).toInt(), if (kind.id == "m_prehled") (8 * d).toInt() else 0, (e * d).toInt())
-            v.setRemoteAdapter(R.id.w_list, Intent(App.ctx, ListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, w).putExtra("druh", kind.id).setData(Uri.parse("newsforge://widget/$w")))
-            v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(App.ctx, w * 8 + 1, Intent(App.ctx, OpenActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0))
-            v.setViewVisibility(R.id.w_list, if (sts.isEmpty()) View.GONE else View.VISIBLE)
+        return v
+    }
+
+    /** Posuvný seznam: hlavička nahoře, patička dole a mezi nimi skutečné řádky. */
+    private fun list(kind: Kind, w: Int, a: Float, b: Float, l: Look, d: WData, sts: List<Story>, q: Float): RemoteViews {
+        val over = kind.id == "m_prehled"
+        val v = RemoteViews(App.ctx.packageName, if (over) R.layout.widget_prehled else R.layout.widget_seznam)
+        val k = density(a, b, .5f * q)
+        val dp = App.ctx.resources.displayMetrics.density
+        val (top, end) = Draw.listArea(kind.draw, b)
+        val foot = Draw.hasFoot(b)
+        v.setImageViewBitmap(R.id.w_podklad, pen(a, b, minOf(k, 1.5f)) { Draw.back(it, if (!over && l.bg == "obloha" && d.fc == null) Look("tmavy", l.opacity, l.accent, l.accent2) else l, d.fc, d.now) })
+        val cat = WidgetPrefs.cat(w, kind)
+        if (over) {
+            clock(v, a, l)
+            v.setViewVisibility(R.id.w_ted, if (Draw.hasNow(b)) View.VISIBLE else View.GONE)
+            v.setImageViewBitmap(R.id.w_ted, pen(a, 56f, k) { Draw.now(it, l, d) })
+            v.setOnClickPendingIntent(R.id.w_ted, open("weather")); v.setContentDescription(R.id.w_ted, "Počasí")
+            v.setOnClickPendingIntent(R.id.w_vpravo_nahore, tell(kind, w, LOAD))
+            v.setInt(R.id.w_ramec, "setBackgroundResource", if (l.light) R.drawable.w_ramec_svetly else R.drawable.w_ramec)
+        } else {
+            v.setImageViewBitmap(R.id.w_img, pen(a, Draw.HEAD, k) { Draw.head(it, l, d) })
+            v.setOnClickPendingIntent(R.id.w_img, open("news:$cat")); v.setContentDescription(R.id.w_img, d.title)
         }
-        v
+        v.setViewVisibility(R.id.w_pata, if (foot) View.VISIBLE else View.GONE)
+        v.setImageViewBitmap(R.id.w_pata, pen(a, Draw.FOOT, k) { Draw.foot(it, l, d, !over) })
+        v.setContentDescription(R.id.w_pata, "Načíst nové")
+        v.setOnClickPendingIntent(R.id.w_pata, tell(kind, w, LOAD))
+        val side = if (over) (8 * dp).toInt() else 0
+        v.setViewPadding(R.id.w_misto, side, (top * dp).toInt(), side, (end * dp).toInt())
+        v.setViewVisibility(R.id.w_prazdno, if (sts.isEmpty()) View.VISIBLE else View.GONE)
+        v.setTextColor(R.id.w_prazdno, l.text); v.setOnClickPendingIntent(R.id.w_prazdno, tell(kind, w, LOAD))
+        v.setRemoteAdapter(R.id.w_list, Intent(App.ctx, ListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, w).putExtra("druh", kind.id).setData(Uri.parse("newsforge://widget/$w")))
+        v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(App.ctx, w * 8 + 1, Intent(App.ctx, OpenActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0))
+        v.setViewVisibility(R.id.w_list, if (sts.isEmpty()) View.GONE else View.VISIBLE)
+        return v
     }
 
     private suspend fun radar(kind: Kind, w: Int, a: Float, b: Float, l: Look, q: Float): RemoteViews {
@@ -276,6 +326,9 @@ object Widgets {
         fun pic(f: (BitmapPen) -> Unit) = BitmapPen(a, h, k).also(f).bitmap
         v.setImageViewBitmap(R.id.w_dole, pic { Draw.mapBase(it, l, d, zoom) })
         v.setImageViewBitmap(R.id.w_vrch, pic { Draw.mapTop(it, l, d, zoom) })
+        // autor mapy má vlastní místo v rohu, aby ho ořez mapy nikdy neuřízl
+        v.setViewVisibility(R.id.w_autor, if (base != null) View.VISIBLE else View.GONE)
+        if (base != null) v.setImageViewBitmap(R.id.w_autor, BitmapPen(minOf(a, 240f), 26f, minOf(3f, c.resources.displayMetrics.density)).also { Draw.drawCredit(it, base.kind, it.w) }.bitmap)
         v.setViewPadding(R.id.w_mapa, 0, 0, 0, (low * c.resources.displayMetrics.density).toInt())
         v.removeAllViews(R.id.w_film)
         v.removeAllViews(R.id.w_stop)
