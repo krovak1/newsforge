@@ -93,7 +93,11 @@ done
 # obnova na pozadí: naplánovaná a při otevřené domovské ploše opravdu proběhne
 adb shell dumpsys jobscheduler | grep -q "$PKG/androidx.work.impl.background.systemjob.SystemJobService" || fail "Obnova na pozadí není naplánovaná" ""
 go "--ez pozadi true" 1; adb shell input keyevent 3; sleep 25; crash "na pozadí"
-go "--es karta set" 3; shot 09-nastaveni; has 09-nastaveni "OneDrive"; has 09-nastaveni "Aktualizace"; has 09-nastaveni "Naposledy"; has 09-nastaveni "Běh na pozadí není omezený"; for _ in 1 2 3 4 5 6 7; do ui 09s; text 09s | grep -q "Počasí s hodinami" && break; adb shell input swipe 160 520 160 240 500; done; sleep 2; shot 09-nastaveni2; has 09-nastaveni2 "Počasí s hodinami"; crash "Nastavení"
+go "--es karta set" 3; shot 09-nastaveni; has 09-nastaveni "OneDrive"; V=""
+# nastavení je delší než obrazovka: posbírat texty během posouvání
+for n in 1 2 3 4 5 6 7 8 9; do ui 09s; V="$V $(text 09s)"; echo "$V" | grep -q "Počasí s hodinami" && break; adb shell input swipe 160 520 160 280 500; sleep 1; done
+for t in "Aktualizace" "Naposledy" "Běh na pozadí není omezený" "Počasí s hodinami"; do echo "$V" | grep -q "$t" || fail "V nastavení chybí: $t" "$V"; done
+shot 09-nastaveni2; crash "Nastavení"
 adb shell input keyevent 4; sleep 1
 # otočení a návrat
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; go "--es karta home" 3; shot 10-nalezato; crash "naležato"; adb shell settings put system user_rotation 0; sleep 3
