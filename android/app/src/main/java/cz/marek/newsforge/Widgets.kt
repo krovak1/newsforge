@@ -217,7 +217,7 @@ object Widgets {
     }
 
     /** Velikosti, pro které se widget nakreslí. Plocha často hlásí jinou, než jakou widget má; Android 12 si z nich vybere podle skutečnosti, a to i během roztahování. */
-    private fun sizes(a: Float, b: Float): List<Pair<Float, Float>> = if (android.os.Build.VERSION.SDK_INT < 31) listOf(a to b) else listOf(a * .88f to b * .82f, a to b, a to b * 1.14f, a * 1.08f to b * 1.3f)
+    private fun sizes(a: Float, b: Float): List<Pair<Float, Float>> = if (android.os.Build.VERSION.SDK_INT < 31) listOf(a to b) else listOf(a * .9f to b * .85f, a to b, a to b * 1.12f, a * 1.04f to b * 1.25f)
 
     suspend fun views(kind: Kind, w: Int, a: Float, b: Float, q: Float = 1f): RemoteViews = withContext(Dispatchers.Default) {
         val l = look(w, kind)
@@ -231,7 +231,11 @@ object Widgets {
         // seznam drží pohromadě rozložení samo: hlavička, řádky a patička mají pevnou výšku
         if (kind.id in LISTS) return@withContext list(kind, w, a, b, l, d, sts, q)
         val v = sizes(a, b)
-        if (v.size == 1) one(kind, w, a, b, l, d, sts.getOrNull(i), q) else RemoteViews(v.associate { (x, y) -> android.util.SizeF(x, y) to one(kind, w, x, y, l, d, sts.getOrNull(i), q / v.size) })
+        // podklad mají všechny velikosti společný, takže se do limitu paměti počítá jen jednou a na text zbude plná ostrost
+        val photo = single && kind.draw != "n_radek" && sts.isNotEmpty()
+        val back = density(a, b, .2f * q).let { k -> pen(a, b, if (photo) k else minOf(k, 1.2f)) { Draw.paint(kind.draw, it, l, d, Draw.BACK) } }
+        val share = if (v.size == 1) .5f * q else .19f * q
+        if (v.size == 1) one(kind, w, a, b, l, d, sts.getOrNull(i), back, photo, share) else RemoteViews(v.associate { (x, y) -> android.util.SizeF(x, y) to one(kind, w, x, y, l, d, sts.getOrNull(i), back, photo, share) })
     }
 
     private fun pen(a: Float, b: Float, k: Float, f: (BitmapPen) -> Unit) = BitmapPen(a, b, k).also(f).bitmap
@@ -248,12 +252,11 @@ object Widgets {
     private val MEASURE by lazy { BitmapPen(1f, 1f, 1f) }
 
     /** Widget z jednoho obrázku; podklad se smí roztáhnout, fotka oříznout a obsah drží poměr stran. */
-    private fun one(kind: Kind, w: Int, a: Float, b: Float, l: Look, d: WData, s: Story?, q: Float): RemoteViews {
+    private fun one(kind: Kind, w: Int, a: Float, b: Float, l: Look, d: WData, s: Story?, back: Bitmap?, photo: Boolean, share: Float): RemoteViews {
         val clock = Draw.clock(kind.id)
         val v = RemoteViews(App.ctx.packageName, if (clock) R.layout.widget_hodiny else R.layout.widget_platno)
-        val k = density(a, b, .45f * q)
-        val photo = kind.draw in setOf("n_velka", "n_mala") && s != null
-        v.setImageViewBitmap(if (photo) R.id.w_foto else R.id.w_podklad, pen(a, b, if (photo) k else minOf(k, 1.2f)) { Draw.paint(kind.draw, it, l, d, Draw.BACK) })
+        val k = density(a, b, share)
+        v.setImageViewBitmap(if (photo) R.id.w_foto else R.id.w_podklad, back)
         if (!clock) { v.setViewVisibility(R.id.w_foto, if (photo) View.VISIBLE else View.GONE); v.setViewVisibility(R.id.w_podklad, if (photo) View.GONE else View.VISIBLE) }
         val tap = if (s != null) PendingIntent.getActivity(App.ctx, w * 8, OpenActivity.intent(s.lead), FLAGS) else open(if (kind.draw[0] == 'n') "home" else "weather")
         val name = s?.lead?.title ?: (kind.name + (Sky.now?.let { if (kind.draw[0] != 'n') ", ${it.t} °C, ${it.text}" else "" } ?: ""))
