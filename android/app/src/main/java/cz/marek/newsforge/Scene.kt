@@ -41,7 +41,7 @@ object Scene {
         val (a, b) = when (part) { 0 -> 0xEDF4FA to 0x9DC1DF; 1 -> 0xF0BC95 to 0x9B5E7A; else -> 0x546289 to 0x23305A }
         if (ic == "partly") {
             if (!tight) cloud(p, x + 45, 60f, 26f, argb(o, mix(a, b, .35f)), argb(o, b), 11)
-            cloud(p, x - (if (tight) 0 else 5), 53f, if (tight) 24f else 32f, argb(o, a), argb(o, b), 5)
+            cloud(p, x + (if (tight) 0 else 4), 53f, if (tight) 24f else 28f, argb(o, a), argb(o, b), 5)
         } else if (ic == "sun" && !tight) cloud(p, x + 38, 57f, 23f, argb(o, a), argb(o, b), 3)
     }
 
