@@ -1,0 +1,12 @@
+České a slovenské zprávy ze zhruba stovky zdrojů. Každý si můžete zapnout, vypnout nebo přidat vlastní.
+
+• Hlavní zprávy dne a výběr podle toho, co čtete
+• Jedna událost, jedna karta: vidíte, kdo všechno o ní píše
+• Vlastní témata, filtry a skrytá slova
+• Počasí po hodinách i dnech, radar a výstrahy
+• Sport, finance a zprávy z okolí
+• Zprávy uložené na později a widget na plochu
+
+Ukazuje se titulek, úvod a obrázek z veřejného kanálu. Celý článek se otevře na webu vydavatele, jemuž patří práva.
+
+Aplikace je zdarma, bez reklam a nákupů. Zdrojový kód: github.com/krovak1/newsforge
